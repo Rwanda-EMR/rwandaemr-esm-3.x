@@ -1,0 +1,22 @@
+{
+  "all": "All",
+  "checkFilters": "Check the filters above",
+  "dateAndTime": "Date & time",
+  "deleteThisEncounter": "Delete this encounter",
+  "editThisEncounter": "Edit this encounter",
+  "encounterDeleted": "Encounter deleted",
+  "encounters": "Encounters",
+  "encounters__lower": "encounters",
+  "encounterType": "Encounter type",
+  "error": "Error",
+  "failedDeleting": "couldn't be deleted",
+  "filterByEncounterType": "Filter by encounter type",
+  "form": "Form name",
+  "loading": "Loading",
+  "noEncountersFound": "No encounters found",
+  "noEncountersToDisplay": "No encounters to display",
+  "provider": "Provider",
+  "searchThisList": "Search this list",
+  "successfullyDeleted": "successfully deleted",
+  "viewThisEncounter": "View this encounter"
+}

@@ -1,0 +1,220 @@
+{
+  "menuId": "careAndTreatment",
+  "tabDefinitions": [
+    {
+      "tabName": "New Visit",
+      "headerTitle": "New Visit",
+      "displayText": "New Visit",
+      "encounterType": "visitEncounterType",
+      "columns": [
+        {
+          "id": "weight",
+          "title": "Weight",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "weightConcept"
+        },
+        {
+          "id": "tbScreening",
+          "title": "Tb Screening",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "tbScreeningConcept"
+        },
+        {
+          "id": "contraception",
+          "title": "Contraception",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "contraceptionConcept"
+        },
+        {
+          "id": "pregnant",
+          "title": "Pregnant",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "pregnantConcept"
+        },
+        {
+          "id": "nextVisit",
+          "isDate": true,
+          "title": "Next Visit",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "nextVisitConcept"
+        },
+        {
+          "id": "actions",
+          "title": "Actions",
+          "actionOptions": [
+            {
+              "formName": "visitFormName",
+              "package": "care-treatment",
+              "label": "View Details",
+              "mode": "view"
+            },
+            {
+              "formName": "visitFormName",
+              "package": "care-treatment",
+              "label": "Edit Form",
+              "mode": "edit"
+            }
+          ]
+        }
+      ],
+      "launchOptions": {
+        "displayText": "Add",
+        "moduleName": "@rwanda/esm-rwanda-app"
+      },
+      "formList": [
+        {
+          "name": "visitFormName",
+          "uuid": "visitFormUuid"
+        }
+      ]
+    },
+    {
+      "tabName": "Opportunistic Infections",
+      "headerTitle": "Opportunistic Infections",
+      "displayText": "Opportunistic Infections",
+      "encounterType": "oiEncounterType",
+      "columns": [
+        {
+          "id": "encounterDate",
+          "isDate": true,
+          "title": "Encounter Date",
+          "encounterTypes": [
+            "oiEncounterType"
+          ],
+          "concept": "encounterDate"
+        },
+        {
+          "id": "chronicCareDx",
+          "title": "Suspected Drug",
+          "encounterTypes": [
+            "oiEncounterType"
+          ],
+          "concept": "chronicCareDxConcept"
+        },
+        {
+          "id": "whoStage",
+          "title": "WHO Stage",
+          "encounterTypes": [
+            "oiEncounterType"
+          ],
+          "concept": "whoStageConcept"
+        },
+        {
+          "id": "criteria",
+          "title": "Criteria",
+          "encounterTypes": [
+            "oiEncounterType"
+          ],
+          "concept": "criteriaConcept"
+        },
+        {
+          "id": "actions",
+          "title": "Actions",
+          "actionOptions": [
+            {
+              "formName": "oiFormName",
+              "package": "care-treatment",
+              "label": "View Details",
+              "mode": "view"
+            },
+            {
+              "formName": "oiFormName",
+              "package": "care-treatment",
+              "label": "Edit Form",
+              "mode": "edit"
+            }
+          ]
+        }
+      ],
+      "launchOptions": {
+        "displayText": "Add",
+        "moduleName": "@rwanda/esm-rwanda-app"
+      },
+      "formList": [
+        {
+          "name": "oiFormName",
+          "uuid": "oiFormUuid"
+        }
+      ]
+    },
+    {
+      "tabName": "Hospitalization",
+      "headerTitle": "Hospitalization",
+      "displayText": "Hospitalization",
+      "encounterType": "hospitalizationEncounterType",
+      "columns": [
+        {
+          "id": "encounterDate",
+          "isDate": true,
+          "title": "Encounter Date",
+          "encounterTypes": [
+            "hospitalizationEncounterType"
+          ],
+          "concept": "encounterDate"
+        },
+        {
+          "id": "reasonForHospitalization",
+          "title": "Reason For Hospitalization",
+          "encounterTypes": [
+            "hospitalizationEncounterType"
+          ],
+          "concept": "reasonForHospitalizationConcept"
+        },
+        {
+          "id": "duration",
+          "title": "Duration",
+          "encounterTypes": [
+            "hospitalizationEncounterType"
+          ],
+          "concept": "durationConcept"
+        },
+        {
+          "id": "durationUnit",
+          "title": "Duration Unit",
+          "encounterTypes": [
+            "hospitalizationEncounterType"
+          ],
+          "concept": "durationUnitConcept"
+        },
+        {
+          "id": "actions",
+          "title": "Actions",
+          "actionOptions": [
+            {
+              "formName": "hospitalizationFormName",
+              "package": "care-treatment",
+              "label": "View Details",
+              "mode": "view"
+            },
+            {
+              "formName": "hospitalizationFormName",
+              "package": "care-treatment",
+              "label": "Edit Form",
+              "mode": "edit"
+            }
+          ]
+        }
+      ],
+      "launchOptions": {
+        "displayText": "Add",
+        "moduleName": "@rwanda/esm-rwanda-app"
+      },
+      "formList": [
+        {
+          "name": "hospitalizationFormName",
+          "uuid": "hospitalizationFormUuid"
+        }
+      ]
+    }
+  ]
+}

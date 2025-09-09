@@ -1,0 +1,22 @@
+{
+  "all": "Tout",
+  "checkFilters": "Vérifiez les filtres ci-dessus",
+  "dateAndTime": "Date et heure",
+  "deleteThisEncounter": "Supprimer cette rencontre",
+  "editThisEncounter": "Modifier cette rencontre",
+  "encounterDeleted": "Rencontre supprimée",
+  "encounters": "Rencontres",
+  "encounters__lower": "rencontres",
+  "encounterType": "Type de rencontre",
+  "error": "Erreur",
+  "failedDeleting": "n'a pas pu être supprimé",
+  "filterByEncounterType": "Filtrer par type de rencontre",
+  "form": "Nom de forme",
+  "loading": "Chargement",
+  "noEncountersFound": "Aucune rencontre trouvée",
+  "noEncountersToDisplay": "Aucune rencontre à afficher",
+  "provider": "Fournisseur",
+  "searchThisList": "Rechercher dans cette liste",
+  "successfullyDeleted": "supprimé avec succès",
+  "viewThisEncounter": "Voir cette rencontre"
+}

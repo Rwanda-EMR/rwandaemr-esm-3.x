@@ -1,0 +1,22 @@
+{
+  "all": "ሁሉም",
+  "checkFilters": "ከላይ ያሉትን ማጣሪያዎች ይፈትሹ",
+  "dateAndTime": "ቀን እና ሰዓት",
+  "deleteThisEncounter": "ይህን ገጠመኝ ሰርዝ",
+  "editThisEncounter": "ይህንን ገጠመኝ ያርትዑ",
+  "encounterDeleted": "ግጥሚያ ተሰርዟል።",
+  "encounters": "ይገናኛል።",
+  "encounters__lower": "ያጋጥማል",
+  "encounterType": "የግንኙነቶች አይነት",
+  "error": "ስህተት",
+  "failedDeleting": "ሊሰረዝ አልቻለም",
+  "filterByEncounterType": "በግንኙነት አይነት አጣራ",
+  "form": "የቅጽ ስም",
+  "loading": "በመጫን ላይ",
+  "noEncountersFound": "ምንም ግጥሚያዎች አልተገኙም።",
+  "noEncountersToDisplay": "የሚታዩ ገጠመኞች የሉም",
+  "provider": "አቅራቢ",
+  "searchThisList": "ይህንን ዝርዝር ይፈልጉ",
+  "successfullyDeleted": "በተሳካ ሁኔታ ተሰርዟል።",
+  "viewThisEncounter": "ይህንን ገጠመኝ ይመልከቱ"
+}

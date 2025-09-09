@@ -1,0 +1,58 @@
+{
+  "name": "@rwanda/esm-radiology-app",
+  "version": "3.1.2",
+  "description": "An OpenMRS seed application for building microfrontends",
+  "license": "MPL-2.0",
+  "main": "src/index.ts",
+  "source": true,
+  "browser": "dist/openmrs-esm-radiology-app.js",
+  "scripts": {
+    "analyze": "webpack --mode=production --env analyze=true",
+    "build": "webpack --mode production",
+    "coverage": "yarn test --coverage",
+    "extract-translations": "i18next 'src/**/*.component.tsx' 'src/**/*.extension.tsx' 'src/**/*.workspace.tsx' 'src/index.ts' --config ./i18next-parser.config.js",
+    "lint": "TIMING=1 eslint src --ext js,jsx,ts,tsx",
+    "prepare": "husky install",
+    "prettier": "prettier --write \"src/**/*.{ts,tsx}\" --list-different",
+    "serve": "webpack serve --mode=development",
+    "start": "openmrs develop --port=8090 --config-url=https://rwandaemr.globalhealthapp.net/openmrs/spa/config.json --backend https://rwandaemr.globalhealthapp.net",
+    "test": "jest --config jest.config.js --passWithNoTests",
+    "test-e2e": "playwright test",
+    "typescript": "tsc",
+    "verify": "turbo lint typescript coverage"
+  },
+  "keywords": [
+    "openmrs",
+    "microfrontends"
+  ],
+  "homepage": "https://github.com/openmrs/openmrs-esm-radiology-app#readme",
+  "bugs": {
+    "url": "https://github.com/openmrs/openmrs-esm-template-app/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openmrs/openmrs-esm-radiology-app.git"
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "pretty-quick --staged && yarn verify"
+    }
+  },
+  "browserslist": [
+    "extends browserslist-config-openmrs"
+  ],
+  "dependencies": {
+    "lodash-es": "^4.17.15"
+  },
+  "peerDependencies": {
+    "@carbon/react": "1.x",
+    "@openmrs/esm-framework": "7.x",
+    "react": "^18.1.0",
+    "react-i18next": "11.x",
+    "react-router-dom": "6.x",
+    "swr": "2.x"
+  },
+  "devDependencies": {
+    "webpack": "^5.99.9"
+  }
+}

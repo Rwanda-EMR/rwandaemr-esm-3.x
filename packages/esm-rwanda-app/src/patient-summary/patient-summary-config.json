@@ -1,0 +1,113 @@
+{
+  "menuId": "careAndTreatment",
+  "cardDefinitions": [
+    {
+      "cardId": "treatment",
+      "cardTitle": "Treatment",
+      "columns": [
+        {
+          "id": "artCohort",
+          "title": "ART Cohort",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "15 - May - 2024"
+        },
+        {
+          "id": "currentRegimen",
+          "title": "Current Regimen",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "ABC + 3TC + ATVr"
+        },
+        {
+          "id": "dsdModel",
+          "title": "DSD Model",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "Community medication distribution"
+        },
+        {
+          "id": "populationType",
+          "title": "Population Type",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "General Population"
+        }
+      ]
+    },
+    {
+      "cardId": "hivMonitoring",
+      "cardTitle": "Hiv Monitoring",
+      "columns": [
+        {
+          "id": "viralLoad",
+          "title": "Viral Load",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "Undetected"
+        },
+        {
+          "id": "vlReason",
+          "title": "Reason For Current VL",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "Routine"
+        },
+        {
+          "id": "lastCd4Count",
+          "title": "Last Cd4 Count",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "252"
+        }
+      ]
+    },
+    {
+      "cardId": "previousVisit",
+      "cardTitle": "Previous Visit",
+      "columns": [
+        {
+          "id": "tbScreening",
+          "title": "Tb Screening",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "Positive"
+        },
+        {
+          "id": "oi",
+          "title": "Opportunistic Infections",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "None"
+        },
+        {
+          "id": "nextVisit",
+          "isDate": true,
+          "title": "Next Visit",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "2024-09-01"
+        },
+        {
+          "id": "programStatus",
+          "title": "Program Status",
+          "encounterTypes": [
+            "visitEncounterType"
+          ],
+          "concept": "Active"
+        }
+      ]
+    }
+  ]
+}
+  

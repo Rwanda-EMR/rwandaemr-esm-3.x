@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json.openmrs.org/routes.schema.json",
+  "backendDependencies": {
+    "fhir2": ">=1.2.0",
+    "webservices.rest": "^2.24.0"
+  },
+  "pages": [],
+  "extensions": [
+    {
+      "name": "all-encounters",
+      "component": "encountersDashboardLink",
+      "slot": "patient-chart-dashboard-slot",
+      "meta": {
+        "slot": "patient-chart-all-encounters-dashboard-slot",
+        "columns": 1,
+        "path": "Encounters"
+      },
+      "order": 13
+    },
+    {
+      "name": "encounters-view",
+      "slot": "patient-chart-all-encounters-dashboard-slot",
+      "component": "allEncounters",
+      "meta": {
+        "columnSpan": 1
+      },
+      "order": 13
+    },
+    {
+      "name": "hiv-patient-summary-ext",
+      "slot": "hiv-patient-summary-slot",
+      "component": "hivPatientSummary"
+    },
+    {
+      "name": "hiv-patient-program-ext",
+      "slot": "hiv-patient-program-management-slot",
+      "component": "hivProgramManagementSummary"
+    },
+    {
+      "name": "version-two-link",
+      "slot": "app-menu-slot",
+      "component": "versionTwoNavLink",
+      "online": true,
+      "offline": true
+    },
+    {
+      "name": "create-appointment-link",
+      "slot": "app-menu-slot",
+      "component": "createAppointmentNavLink",
+      "online": true,
+      "offline": true
+    },
+    {
+      "name": "find-appointment-link",
+      "slot": "app-menu-slot",
+      "component": "findAppointmentNavLink",
+      "online": true,
+      "offline": true
+    },
+    {
+      "name": "pharmacy-management-link",
+      "slot": "app-menu-slot",
+      "component": "pharmacyManagementNavLink",
+      "online": true,
+      "offline": true
+    },
+    {
+      "name": "primary-care-link",
+      "slot": "app-menu-slot",
+      "component": "primaryCareNavLink",
+      "online": true,
+      "offline": true
+    }
+  ]
+}

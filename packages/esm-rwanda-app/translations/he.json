@@ -1,0 +1,22 @@
+{
+  "all": "את כל",
+  "checkFilters": "בדוק את המסננים למעלה",
+  "dateAndTime": "תאריך שעה",
+  "deleteThisEncounter": "מחק את המפגש הזה",
+  "editThisEncounter": "ערוך את המפגש הזה",
+  "encounterDeleted": "המפגש נמחק",
+  "encounters": "מפגשים",
+  "encounters__lower": "מפגשים",
+  "encounterType": "סוג מפגש",
+  "error": "שְׁגִיאָה",
+  "failedDeleting": "לא ניתן היה למחוק",
+  "filterByEncounterType": "סנן לפי סוג מפגש",
+  "form": "שם טופס",
+  "loading": "טוען",
+  "noEncountersFound": "לא נמצאו מפגשים",
+  "noEncountersToDisplay": "אין מפגשים להצגה",
+  "provider": "ספק",
+  "searchThisList": "חפש ברשימה הזו",
+  "successfullyDeleted": "נמחק בהצלחה",
+  "viewThisEncounter": "הצג את המפגש הזה"
+}

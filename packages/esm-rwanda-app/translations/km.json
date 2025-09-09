@@ -1,0 +1,22 @@
+{
+  "all": "ទាំងអស់។",
+  "checkFilters": "ពិនិត្យតម្រងខាងលើ",
+  "dateAndTime": "ពេល\u200bណាត់ជួប",
+  "deleteThisEncounter": "លុបការជួបនេះ។",
+  "editThisEncounter": "កែសម្រួលការជួបនេះ។",
+  "encounterDeleted": "ការជួបត្រូវបានលុប",
+  "encounters": "ការជួប",
+  "encounters__lower": "ជួប",
+  "encounterType": "ប្រភេទជួប",
+  "error": "កំហុស",
+  "failedDeleting": "មិនអាចលុបបានទេ។",
+  "filterByEncounterType": "ត្រងតាមប្រភេទជួប",
+  "form": "ឈ្មោះទម្រង់",
+  "loading": "កំពុងផ្ទុក",
+  "noEncountersFound": "រកមិនឃើញការជួបគ្នាទេ។",
+  "noEncountersToDisplay": "គ្មានការជួបគ្នាដែលត្រូវបង្ហាញទេ។",
+  "provider": "អ្នកផ្តល់សេវា",
+  "searchThisList": "ស្វែងរកបញ្ជីនេះ។",
+  "successfullyDeleted": "បានលុបដោយជោគជ័យ",
+  "viewThisEncounter": "មើលការជួបនេះ។"
+}

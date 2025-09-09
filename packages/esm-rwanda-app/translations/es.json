@@ -1,0 +1,22 @@
+{
+  "all": "Todo",
+  "checkFilters": "Comprueba los filtros de arriba",
+  "dateAndTime": "Fecha y hora",
+  "deleteThisEncounter": "Eliminar este encuentro",
+  "editThisEncounter": "Editar este encuentro",
+  "encounterDeleted": "Encuentro eliminado",
+  "encounters": "Encuentros",
+  "encounters__lower": "encuentros",
+  "encounterType": "Tipo de encuentro",
+  "error": "Error",
+  "failedDeleting": "no se pudo eliminar",
+  "filterByEncounterType": "Filtrar por tipo de encuentro",
+  "form": "Nombre del formulario",
+  "loading": "Cargando",
+  "noEncountersFound": "No se encontraron encuentros",
+  "noEncountersToDisplay": "No hay encuentros para mostrar",
+  "provider": "Proveedor",
+  "searchThisList": "Buscar en esta lista",
+  "successfullyDeleted": "eliminado exitosamente",
+  "viewThisEncounter": "Ver este encuentro"
+}
