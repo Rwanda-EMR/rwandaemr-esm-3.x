@@ -37,7 +37,7 @@
     "single-spa": "^6.0.1",
     "ts-dotenv": "^0.9.1",
     "xlsx": "^0.18.5",
-    "yup": "^1.4.0",
+    "yup": "^0.32.11",
     "zod": "^3.21.4"
   },
   "devDependencies": {
