@@ -1,10 +1,7 @@
-import {
-  type PostSubmissionAction,
-  type OpenmrsEncounter,
-} from "@openmrs/esm-form-engine-lib";
-import { showSnackbar, showToast } from "@openmrs/esm-framework";
-import { submitBillingData, getInsurancePolicyNumber } from "../api/billing";
-import { MESSAGES } from "../constants";
+import { type PostSubmissionAction, type OpenmrsEncounter } from '@openmrs/esm-form-engine-lib';
+import { showSnackbar, showToast } from '@openmrs/esm-framework';
+import { submitBillingData, getInsurancePolicyNumber } from '../api/billing';
+import { MESSAGES } from '../constants';
 
 function getPatientUuid(encounter: OpenmrsEncounter): string {
   if (!encounter) {
@@ -13,14 +10,9 @@ function getPatientUuid(encounter: OpenmrsEncounter): string {
 
   const patient = encounter.patient;
 
-  if (typeof patient === "string") {
+  if (typeof patient === 'string') {
     return patient;
-  } else if (
-    patient &&
-    typeof patient === "object" &&
-    "uuid" in patient &&
-    typeof patient.uuid === "string"
-  ) {
+  } else if (patient && typeof patient === 'object' && 'uuid' in patient && typeof patient.uuid === 'string') {
     return patient.uuid;
   }
 
@@ -30,7 +22,7 @@ function getPatientUuid(encounter: OpenmrsEncounter): string {
 const BillingSubmissionAction: PostSubmissionAction = {
   applyAction: async function ({ encounters, sessionMode }) {
     try {
-      if (sessionMode !== "enter") {
+      if (sessionMode !== 'enter') {
         return true;
       }
 
@@ -49,27 +41,24 @@ const BillingSubmissionAction: PostSubmissionAction = {
 
       if (response.ok) {
         showSnackbar({
-          title: "Post Submission Action",
+          title: 'Post Submission Action',
           subtitle: MESSAGES.SUCCESS.BILL_CREATED,
-          kind: "success",
+          kind: 'success',
           timeoutInMs: 4000,
         });
       } else {
         showToast({
-          description: `${MESSAGES.ERROR.SUBMISSION_FAILED}: ${
-            response.statusText || "Unknown error"
-          }`,
-          kind: "error",
+          description: `${MESSAGES.ERROR.SUBMISSION_FAILED}: ${response.statusText || 'Unknown error'}`,
+          kind: 'error',
         });
       }
 
       return true;
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       showToast({
         description: errorMessage,
-        kind: "error",
+        kind: 'error',
       });
       return true;
     }
