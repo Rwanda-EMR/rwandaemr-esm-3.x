@@ -3,9 +3,7 @@ import { configSchema } from './config-schema';
 import { createDashboardLink } from '@openmrs/esm-patient-common-lib';
 import { dashboardMeta } from './dashboard.meta';
 import versionTwoNavigationButton from './app-menu-navigation/app-menu-navigation';
-import createAppointmentNavigationButton from './app-menu-navigation/create-appointment-navigation';
-import findAppointmentNavigationButton from './app-menu-navigation/find-appointment-navigation';
-import pharmacyManagementNavigationButton from './app-menu-navigation/pharmacy-management-navigation';
+import labManagementNavigationButton from './app-menu-navigation/lab-management-navigation';
 import primaryCareNavigationButton from './app-menu-navigation/primary-care-navigation';
 import { registerPostSubmissionAction } from '@openmrs/esm-form-engine-lib';
 
@@ -38,10 +36,16 @@ export const allEncounters = getAsyncLifecycle(() => import('./encounters/encoun
 
 export const versionTwoNavLink = getSyncLifecycle(versionTwoNavigationButton, options);
 
-export const createAppointmentNavLink = getSyncLifecycle(createAppointmentNavigationButton, options);
-
-export const findAppointmentNavLink = getSyncLifecycle(findAppointmentNavigationButton, options);
-
-export const pharmacyManagementNavLink = getSyncLifecycle(pharmacyManagementNavigationButton, options);
+export const labManagementNavLink = getSyncLifecycle(labManagementNavigationButton, options);
 
 export const primaryCareNavLink = getSyncLifecycle(primaryCareNavigationButton, options);
+
+export const labExtraDetailsModal = getAsyncLifecycle(
+  () => import('./lab-extra-details/lab-extra-details.component'),
+  options,
+);
+
+export const labExtraDetailsAction = getAsyncLifecycle(
+  () => import('./lab-extra-details/lab-extra-details-action.component'),
+  options,
+);

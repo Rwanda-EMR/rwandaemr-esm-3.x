@@ -44,23 +44,9 @@
       "offline": true
     },
     {
-      "name": "create-appointment-link",
+      "name": "lab-management-link",
       "slot": "app-menu-slot",
-      "component": "createAppointmentNavLink",
-      "online": true,
-      "offline": true
-    },
-    {
-      "name": "find-appointment-link",
-      "slot": "app-menu-slot",
-      "component": "findAppointmentNavLink",
-      "online": true,
-      "offline": true
-    },
-    {
-      "name": "pharmacy-management-link",
-      "slot": "app-menu-slot",
-      "component": "pharmacyManagementNavLink",
+      "component": "labManagementNavLink",
       "online": true,
       "offline": true
     },
@@ -70,6 +56,15 @@
       "component": "primaryCareNavLink",
       "online": true,
       "offline": true
+    },
+    {
+      "name": "lab-extra-details-action",
+      "component": "labExtraDetailsAction",
+      "slot": "tests-ordered-actions-slot"
+    },
+    {
+      "name": "lab-extra-details-modal",
+      "component": "labExtraDetailsModal"
     }
   ]
 }

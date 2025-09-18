@@ -1,7 +1,7 @@
 export const versionTwoPath = `/openmrs/`;
 export const createAppointmentPath = `/openmrs/module/mohappointment/addAppointment.form`;
 export const findAppointmentPath = `/openmrs/module/mohappointment/findAppointment.form`;
-export const pharmacyManagementPath = `/openmrs/module/pharmacymanagement/storequest.form`;
+export const labManagementPath = `/openmrs/module/pharmacymanagement/storequest.form`;
 export const primaryCarePath = `/openmrs/module/rwandaprimarycare/homepage.form`;
 export const BASE_API_URL = '/ws/rest/v1/mohbilling';
 export const CORE_API_URL = '/ws/rest/v1';
