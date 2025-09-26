@@ -1,0 +1,482 @@
+@use '@carbon/layout';
+@use '@carbon/type';
+@use '~@openmrs/esm-styleguide/src/vars';
+
+/* Ensure variables have fallback values */
+$ui-01: #ffffff !default;
+$ui-02: #f4f4f4 !default;
+$ui-03: #dcdcdc !default;
+$text-02: #eb4848 !default;
+
+/* Main widget card to fill width */
+.widgetCard {
+  background: $ui-01;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: auto;
+}
+
+/* Ensure table container takes full width without horizontal scroll */
+.tableContainer {
+  width: 100%;
+  max-width: 100%;
+  background-color: $ui-01;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.invoiceTable {
+  width: 100% !important;
+  table-layout: auto !important;
+  min-width: auto !important;
+}
+
+/* Table body scroll container - prevent horizontal overflow */
+.tableBodyScroll {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+/* Search box */
+.searchbox {
+  margin-bottom: 1rem;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Table header */
+.tableHeader {
+  font-weight: 600;
+  padding: 0.5rem 0.25rem; 
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Global Bills Table Specific Styles */
+.globalBillsTable {
+  .clickableRow {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    
+    &:hover {
+      background-color: #f4f4f4;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+  }
+
+  .actionColumn {
+    text-align: center;
+    font-weight: 500;
+    color: #0f62fe;
+    font-size: 14px;
+    width: 120px;
+  }
+
+  .descriptiveText {
+    margin: 0 0 16px;
+    color: #525252;
+    font-size: 14px;
+    font-style: italic;
+  }
+}
+
+/* Expandable row styles for Global Bills */
+.globalBillExpandedContent {
+  padding: 16px;
+  background-color: #f4f4f4;
+  border-left: 3px solid #0f62fe;
+  margin: 8px 0;
+  border-radius: 4px;
+
+  .consommationDetails {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+}
+
+/* Enhanced hover effects for better UX */
+.enhancedTableRow {
+  transition: all 0.15s ease-in-out;
+  position: relative;
+
+  &:hover {
+    background-color: #f4f4f4 !important;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background-color: #0f62fe;
+    }
+  }
+
+  &.expanded {
+    background-color: #e8f4ff !important;
+  }
+}
+
+/* Improve expand button visibility */
+:global(.cds--table-expand__button) {
+  color: #0f62fe !important;
+  
+  &:hover {
+    background-color: rgba(15, 98, 254, 0.1) !important;
+  }
+}
+
+/* Status indicators improvements */
+.statusIndicator {
+  &.paid {
+    background-color: #defbe6;
+    color: #0e6027;
+    border: 1px solid #24a148;
+  }
+
+  &.unpaid {
+    background-color: #fff1f1;
+    color: #da1e28;
+    border: 1px solid #fa4d56;
+  }
+
+  &.closed {
+    background-color: #e0e0e0;
+    color: #525252;
+    border: 1px solid #8d8d8d;
+  }
+}
+
+/* Error container */
+.errorContainer {
+  margin: 16px;
+  width: calc(100% - 32px);
+}
+
+/* Empty state styling */
+.filterEmptyState {
+  width: 100%;
+  padding: 16px;
+}
+
+.filterEmptyStateTile {
+  width: 100%;
+  text-align: center;
+  padding: 32px !important;
+}
+
+.filterEmptyStateContent {
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.filterEmptyStateHelper {
+  font-size: 14px;
+  color: $text-02;
+}
+
+/* Expandable content */
+.expandedContent {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0.5rem !important; 
+  overflow-x: hidden !important; 
+}
+
+/* Scope to this invoice table only using the invoiceTable class */
+.invoiceTable :global(.cds--data-table-container),
+.invoiceTable :global(.cds--table-container) {
+  width: 100% !important;
+  min-width: 100% !important;
+  overflow-x: hidden !important; 
+}
+
+/* Make the expand button column wider to show the icon */
+.invoiceTable :global(.cds--table-expand) {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+}
+
+/* Ensure the expand button itself is visible */
+.invoiceTable :global(.cds--table-expand__button) {
+  width: 100% !important;
+  height: auto !important;
+  padding: 0.5rem !important;
+}
+
+/* Make sure the expand icon is visible */
+.invoiceTable :global(.cds--table-expand__svg) {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Table cells - prevent overflow on desktop */
+.invoiceTable :global(.cds--data-table td) {
+  padding: 0.5rem 0.5rem !important; 
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  vertical-align: middle !important;
+}
+
+/* Special handling for item name columns - allow more space and proper text wrapping */
+.invoiceTable :global(.cds--data-table td:nth-child(4)) { /* Item Name column - adjust index as needed */
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  min-width: 150px !important;
+  max-width: none !important;
+}
+
+/* Ensure expandable table content has proper spacing */
+.expandedContent table td {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: normal !important;
+  min-width: auto !important;
+  max-width: none !important;
+}
+
+/* Fix for embedded consommation tables - ensure item names display properly */
+.expandedContent :global(.cds--data-table td) {
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  max-width: none !important;
+}
+
+/* Specific fix for item name cells in any embedded tables */
+.expandedContent table td[data-column="itemName"],
+.expandedContent table td:nth-child(3), /* Typically where item names appear */
+.expandedContent table td:nth-child(4) {
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  min-width: 120px !important;
+  max-width: none !important;
+  vertical-align: top !important;
+}
+
+/* Amount columns - needs right alignment */
+.invoiceTable :global(.cds--data-table td:nth-last-child(2)),
+.invoiceTable :global(.cds--data-table td:nth-last-child(3)) {
+  text-align: right !important;
+}
+
+/* Responsive column sizing - adjust for wider expand column */
+.colGlobalBillId {
+  width: 7% !important;
+  min-width: 60px !important;
+  max-width: 80px !important;
+}
+
+.colDate {
+  width: 11% !important;
+  min-width: 90px !important;
+  max-width: 110px !important;
+}
+
+.colCreatedBy {
+  width: 9% !important;
+  min-width: 70px !important;
+  max-width: 90px !important;
+}
+
+.colBillId {
+  width: 19% !important; 
+  min-width: 120px !important;
+  max-width: 200px !important;
+  word-break: break-all !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.colAdmissionDate,
+.colDischargeDate {
+  width: 10% !important;
+  min-width: 80px !important;
+  max-width: 100px !important;
+}
+
+.colAmount {
+  width: 10% !important;
+  min-width: 70px !important;
+  max-width: 90px !important;
+  text-align: right !important;
+}
+
+.colPaid {
+  width: 8% !important;
+  min-width: 60px !important;
+  max-width: 80px !important;
+  text-align: right !important;
+}
+
+.colStatus {
+  width: 8% !important;
+  min-width: 60px !important;
+  max-width: 80px !important;
+}
+
+/* Expanded table content */
+.expandedContent table td, 
+.expandedContent table th {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* Make sure expanded rows don't cause horizontal scrolling */
+.invoiceTable :global(.cds--table-expand__content) {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Override any global table styles that might cause issues */
+.invoiceTable :global(.cds--data-table) {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.invoiceTable :global(.cds--data-table tbody tr td) {
+  border-bottom: 1px solid #e0e0e0;
+}
+
+/* Remove any extra space from the DataTable wrapper */
+.invoiceTable :global(.cds--data-table-content) {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Responsive behavior - similar to admission table */
+@media (max-width: 992px) {
+  .tableContainer {
+    overflow-x: auto !important; 
+  }
+
+  .tableBodyScroll {
+    overflow-x: auto !important; 
+  }
+
+  .searchbox {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 8px 16px !important;
+  }
+
+  /* Adjust column widths for tablets */
+  .colBillId {
+    min-width: 100px !important;
+    max-width: 150px !important;
+  }
+  
+  .colGlobalBillId {
+    min-width: 50px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .tableContainer {
+    overflow-x: auto !important; 
+  }
+
+  .tableBodyScroll {
+    overflow-x: auto !important;
+  }
+  
+  /* Adjust all columns for mobile */
+  .colBillId {
+    min-width: 80px !important;
+    max-width: 120px !important;
+  }
+  
+  .colGlobalBillId,
+  .colDate,
+  .colCreatedBy,
+  .colAdmissionDate,
+  .colDischargeDate,
+  .colAmount,
+  .colPaid,
+  .colStatus {
+    min-width: 60px !important;
+  }
+  
+  /* Reduce padding on mobile */
+  .invoiceTable :global(.cds--data-table td) {
+    padding: 0.25rem 0.125rem !important;
+    font-size: 0.875rem !important;
+  }
+
+  .invoiceTable :global(.cds--data-table th) {
+    padding: 0.5rem 0.25rem !important;
+    font-size: 0.875rem !important;
+  }
+
+  /* Make expand button smaller on mobile */
+  .invoiceTable :global(.cds--table-expand) {
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+  }
+
+  /* Allow text wrapping on mobile for better readability */
+  .invoiceTable :global(.cds--data-table td) {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+  }
+
+  /* Reduce hover effects on mobile */
+  .globalBillsTable .clickableRow:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.insuranceInfoContainer {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.unpaidStatus {
+  background-color: #fff1f1;
+  color: #da1e28;
+}
+
+.partiallyPaidStatus {
+  background-color: #fff8e1;
+  color: #b28704;
+}
+
+.paidStatus {
+  background-color: #defbe6;
+  color: #0e6027;
+}
+
+:global(.omrs-breakpoint-gt-small-desktop .-esm-patient-chart__patient-chart__widthContained___Ow0JH) {
+  max-width: 150rem;
+}

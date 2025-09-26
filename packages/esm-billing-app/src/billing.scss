@@ -1,0 +1,161 @@
+@use '@carbon/layout';
+@use '@carbon/type';
+@use '@carbon/colors';
+
+.billingWrapper {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  position: relative;
+  background: colors.$white-0;
+  margin: layout.$spacing-05 0;
+}
+
+/* Header Styles */
+.headerWrapper {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  background: colors.$white-0;
+  border-bottom: 1px solid colors.$gray-20;
+}
+
+.headerContainer {
+  width: 100%;
+  background-color: colors.$white-0;
+}
+
+.headerContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: layout.$spacing-05;
+}
+
+.leftSection {
+  display: flex;
+  align-items: center;
+}
+
+.iconContainer {
+  width: 48px;
+  height: 48px;
+  background-color: colors.$teal-50;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: layout.$spacing-04;
+
+  svg {
+    fill: colors.$white-0;
+  }
+}
+
+.titleContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.location {
+  @include type.type-style('body-compact-01');
+  color: colors.$gray-70;
+  margin: 0 0 layout.$spacing-02 0;
+}
+
+.billingTitle {
+  @include type.type-style('heading-04');
+  color: colors.$gray-100;
+  margin: 0;
+  font-weight: 600;
+}
+
+.rightSection {
+  display: flex;
+  align-items: center;
+}
+
+.datePickerContainer {
+  margin-left: layout.$spacing-04;
+}
+
+/* Metrics Header Styles */
+.metricsHeaderContainer {
+  padding: layout.$spacing-05 layout.$spacing-05 layout.$spacing-03;
+  background-color: colors.$white-0;
+  border-bottom: 1px solid colors.$gray-20;
+}
+
+.metricsHeaderTitle {
+  @include type.type-style('heading-02');
+  color: colors.$gray-100;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Metrics Styles */
+.metricsContainer {
+  padding: layout.$spacing-05;
+  background-color: colors.$white-0;
+  border-bottom: 1px solid colors.$gray-20;
+}
+
+.metricsCards {
+  display: flex;
+  gap: layout.$spacing-05;
+  flex-wrap: wrap;
+}
+
+.metricCard {
+  background-color: colors.$white-0;
+  border: 1px solid colors.$gray-20;
+  border-radius: 4px;
+  padding: layout.$spacing-05;
+  min-width: 200px;
+  flex: 1;
+  
+  &:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.metricTitle {
+  @include type.type-style('heading-compact-02');
+  margin-bottom: layout.$spacing-03;
+  margin-top: 0;
+}
+
+.count {
+  @include type.type-style('heading-04');
+  display: inline-block;
+  font-weight: 600;
+  color: colors.$gray-100;
+  margin-top: layout.$spacing-02;
+}
+
+/* Radio Navigation Styles */
+.radioNavigationContainer {
+  padding: layout.$spacing-05;
+  border-bottom: 1px solid colors.$gray-20;
+  background-color: colors.$white-0;
+}
+
+/* Content Area Styles */
+.content {
+  padding: layout.$spacing-05;
+  width: 100%;
+}
+
+.skeleton {
+  margin-bottom: layout.$spacing-03;
+}
