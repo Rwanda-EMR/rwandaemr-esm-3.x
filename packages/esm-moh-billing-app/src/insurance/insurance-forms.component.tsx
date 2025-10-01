@@ -101,6 +101,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
   const [eligibilityStatus, setEligibilityStatus] = useState<'success' | 'error' | 'warning' | null>(null);
   const [eligibilityDetails, setEligibilityDetails] = useState<any>(null);
   const [insuranceType, setInsuranceType] = useState<string | null>(null);
+  const [selectedBeneficiaryDoc, setSelectedBeneficiaryDoc] = useState<string | null>(null);
   const { determineInsuranceType, isLoading: typesLoading } = useInsuranceTypes();
 
   const methods = useForm<InsuranceFormSchema>({
@@ -278,6 +279,20 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
         methods.setValue('coverageEndDate', today.add(1, 'month').toDate());
       }
 
+      // Pre-populate owner details if members exist and type is OWNER
+      if (response.details && Array.isArray(response.members) && response.members.length > 0) {
+        const ownerMember = response.members.find((m) => m.type === 'HEAD');
+        if (ownerMember) {
+          // Company Name: insurance name label
+          const selectedInsurance = insuranceOptions.find((opt) => opt.value == insuranceName);
+          methods.setValue('companyName', selectedInsurance ? selectedInsurance.label : '');
+          // Head Household Name/Insurance Owner: owner's name
+          methods.setValue('insuranceOwner', [ownerMember.firstName, ownerMember.lastName].filter(Boolean).join(' '));
+          // Family/Affiliation code: owner's documentNumber
+          methods.setValue('family', ownerMember.documentNumber || '');
+        }
+      }
+
       const isEligible = response?.eligible;
       const message =
         response?.message ||
@@ -309,6 +324,13 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
                   style={{ marginBottom: '0.5rem' }}
                   labelText={<RequiredFieldLabel label={t('insuranceName', 'Insurance Name')} t={t} />}
                   {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    // Clear prepopulated fields when insuranceName changes
+                    methods.setValue('companyName', '');
+                    methods.setValue('insuranceOwner', '');
+                    methods.setValue('family', '');
+                  }}
                 >
                   <SelectItem disabled hidden value="" text={t('selectAnOption', 'Select an option')} />
                   {insuranceOptions.map((option) => (
@@ -321,7 +343,15 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
             <TextInput
               id="cardNumber"
               labelText={<RequiredFieldLabel label={t('cardNumber', 'Card Number')} t={t} />}
-              {...register('cardNumber')}
+              {...register('cardNumber', {
+                onChange: (e) => {
+                  register('cardNumber').onChange(e);
+                  // Clear prepopulated fields when cardNumber changes
+                  methods.setValue('companyName', '');
+                  methods.setValue('insuranceOwner', '');
+                  methods.setValue('family', '');
+                },
+              })}
             />
 
             <Button size="sm" onClick={handleInsuranceEligibilityCheck} disabled={isLoading}>
@@ -338,10 +368,10 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
                   eligibilityStatus === 'success'
                     ? t('eligibilityConfirmed', 'Eligibility Confirmed')
                     : isLoading
-                      ? t('checkingEligibility', 'Checking eligibility...')
-                      : eligibilityStatus === 'warning'
-                        ? t('incompleteFields', 'Incomplete Fields')
-                        : t('eligibilityCheckFailed', 'Eligibility Check Failed')
+                    ? t('checkingEligibility', 'Checking eligibility...')
+                    : eligibilityStatus === 'warning'
+                    ? t('incompleteFields', 'Incomplete Fields')
+                    : t('eligibilityCheckFailed', 'Eligibility Check Failed')
                 }
                 subtitle={eligibilityMessage}
                 role="alert"
@@ -429,43 +459,87 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
                         {t('householdMembers', 'Household Members')}
                       </h5>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                        {eligibilityDetails.members.map((member, idx) => (
-                          <div
-                            key={member.memberId || idx}
-                            style={{
-                              background: '#fff',
-                              border: '1px solid #e0e0e0',
-                              borderRadius: 6,
-                              padding: '0.75rem',
-                            }}
-                          >
-                            <div style={{ padding: '0.25rem 0' }}>
-                              <strong>{t('name', 'Name')}:</strong> {member.firstName} {member.lastName}
-                            </div>
-                            <div style={{ padding: '0.25rem 0' }}>
-                              <strong>{t('gender', 'Gender')}:</strong> {member.gender}
-                            </div>
-                            <div style={{ padding: '0.25rem 0' }}>
-                              <strong>{t('dateOfBirth', 'Date of Birth')}:</strong> {member.dateOfBirth}
-                            </div>
-                            <div style={{ padding: '0.25rem 0' }}>
-                              <strong>{t('type', 'Type')}:</strong> {member.type}
-                            </div>
-                            <div style={{ padding: '0.25rem 0' }}>
-                              <strong>{t('documentNumber', 'Document Number')}:</strong> {member.documentNumber}
-                            </div>
-                            <div style={{ padding: '0.25rem 0' }}>
-                              <strong>{t('isEligible', 'Is Eligible')}:</strong>{' '}
-                              {member.isEligible ? t('yes', 'Yes') : t('no', 'No')}
-                            </div>
-                            {member.eligibilityStartDate && (
+                        {eligibilityDetails.members.map((member, idx) => {
+                          const isSelected =
+                            member.type === 'BENEFICIARY' && member.documentNumber === selectedBeneficiaryDoc;
+                          const isBeneficiary = member.type === 'BENEFICIARY';
+                          const handleSelect = () => {
+                            if (isBeneficiary && member.documentNumber) {
+                              methods.setValue('cardNumber', member.documentNumber);
+                              setSelectedBeneficiaryDoc(member.documentNumber);
+                            }
+                          };
+                          return (
+                            <div
+                              key={member.memberId || idx}
+                              role={isBeneficiary ? 'button' : undefined}
+                              tabIndex={isBeneficiary ? 0 : undefined}
+                              aria-pressed={isSelected}
+                              aria-label={
+                                isBeneficiary
+                                  ? `${t('selectMember', 'Select member')}: ${member.firstName} ${member.lastName}`
+                                  : undefined
+                              }
+                              style={{
+                                background: isSelected ? '#e5f6ff' : '#fff',
+                                border: isSelected ? '2px solid #0f62fe' : '1px solid #e0e0e0',
+                                borderRadius: 6,
+                                padding: '0.75rem',
+                                cursor: isBeneficiary ? 'pointer' : 'default',
+                                boxShadow: isBeneficiary ? (isSelected ? '0 0 0 2px #0f62fe' : undefined) : undefined,
+                                position: 'relative',
+                                outline: isSelected ? '2px solid #0f62fe' : undefined,
+                              }}
+                              onClick={handleSelect}
+                              onKeyDown={(e) => {
+                                if (isBeneficiary && (e.key === 'Enter' || e.key === ' ')) {
+                                  e.preventDefault();
+                                  handleSelect();
+                                }
+                              }}
+                              onTouchStart={isBeneficiary ? handleSelect : undefined}
+                            >
+                              {isSelected && (
+                                <span
+                                  style={{
+                                    position: 'absolute',
+                                    top: 8,
+                                    right: 8,
+                                    color: '#0f62fe',
+                                    fontSize: '1.5rem',
+                                  }}
+                                >
+                                  ✓
+                                </span>
+                              )}
                               <div style={{ padding: '0.25rem 0' }}>
-                                <strong>{t('eligibilityStartDate', 'Eligibility Start Date')}:</strong>{' '}
-                                {formatDate(parseDate(member.eligibilityStartDate))}
+                                <strong>{t('name', 'Name')}:</strong> {member.firstName} {member.lastName}
                               </div>
-                            )}
-                          </div>
-                        ))}
+                              <div style={{ padding: '0.25rem 0' }}>
+                                <strong>{t('gender', 'Gender')}:</strong> {member.gender}
+                              </div>
+                              <div style={{ padding: '0.25rem 0' }}>
+                                <strong>{t('dateOfBirth', 'Date of Birth')}:</strong> {member.dateOfBirth}
+                              </div>
+                              <div style={{ padding: '0.25rem 0' }}>
+                                <strong>{t('type', 'Type')}:</strong> {member.type}
+                              </div>
+                              <div style={{ padding: '0.25rem 0' }}>
+                                <strong>{t('documentNumber', 'Document Number')}:</strong> {member.documentNumber}
+                              </div>
+                              <div style={{ padding: '0.25rem 0' }}>
+                                <strong>{t('isEligible', 'Is Eligible')}:</strong>{' '}
+                                {member.isEligible ? t('yes', 'Yes') : t('no', 'No')}
+                              </div>
+                              {member.eligibilityStartDate && (
+                                <div style={{ padding: '0.25rem 0' }}>
+                                  <strong>{t('eligibilityStartDate', 'Eligibility Start Date')}:</strong>{' '}
+                                  {formatDate(parseDate(member.eligibilityStartDate))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -610,6 +684,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
   );
 };
 
+// Ensure RequiredFieldLabel is defined and exported
 function RequiredFieldLabel({ label, t }: RequiredFieldLabelProps) {
   return (
     <span>

@@ -358,6 +358,7 @@
   "employer": "Employer",
   "mainAffiliateId": "Main Affiliate ID",
   "householdMembers": "Household Members",
+  "selectMember": "Select member",
   "name": "Name",
   "documentNumber": "Document Number",
   "isEligible": "Is Eligible",

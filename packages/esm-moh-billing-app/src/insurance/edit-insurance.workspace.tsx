@@ -25,6 +25,10 @@ const EditInsuranceModal: React.FC<EditInsuranceModalProps> = ({ record, onClose
   const [eligibilityDetails, setEligibilityDetails] = useState<any>(null);
   const [insuranceType, setInsuranceType] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedBeneficiaryDoc, setSelectedBeneficiaryDoc] = useState<string | null>(null);
+  const [companyName, setCompanyName] = useState('');
+  const [insuranceOwner, setInsuranceOwner] = useState('');
+  const [family, setFamily] = useState('');
   const { determineInsuranceType, isLoading: typesLoading } = useInsuranceTypes();
 
   useEffect(() => {
@@ -32,6 +36,9 @@ const EditInsuranceModal: React.FC<EditInsuranceModalProps> = ({ record, onClose
       setCardNumber(record.insuranceCardNo || '');
       setStartDate(record.coverageStartDate || '');
       setEndDate(record.expirationDate || '');
+      setCompanyName(record.companyName);
+      setInsuranceOwner(record.insuranceOwner);
+      setFamily(record.family);
       // Reset eligibility state when record changes
       setEligibilityMessage(null);
       setEligibilityStatus(null);
@@ -91,7 +98,9 @@ const EditInsuranceModal: React.FC<EditInsuranceModalProps> = ({ record, onClose
   };
 
   const handleSubmit = async () => {
-    if (!record) return;
+    if (!record) {
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -119,6 +128,26 @@ const EditInsuranceModal: React.FC<EditInsuranceModalProps> = ({ record, onClose
       });
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleMemberSelect = (member) => {
+    if (member.type === 'BENEFICIARY' && member.documentNumber) {
+      setCardNumber(member.documentNumber);
+      setSelectedBeneficiaryDoc(member.documentNumber);
+      // Find head member
+      const headMember = Array.isArray(eligibilityDetails.members)
+        ? eligibilityDetails.members.find((m) => m.type === 'HEAD')
+        : null;
+      if (headMember) {
+        setCompanyName(record?.insuranceName || '');
+        setInsuranceOwner([headMember.firstName, headMember.lastName].filter(Boolean).join(' '));
+        setFamily(headMember.documentNumber || '');
+      } else {
+        setCompanyName('');
+        setInsuranceOwner('');
+        setFamily('');
+      }
     }
   };
 
@@ -151,6 +180,9 @@ const EditInsuranceModal: React.FC<EditInsuranceModalProps> = ({ record, onClose
           setEligibilityStatus(null);
           setEligibilityDetails(null);
           setInsuranceType(null);
+          setCompanyName('');
+          setInsuranceOwner('');
+          setFamily('');
         }}
       />
 
@@ -176,8 +208,8 @@ const EditInsuranceModal: React.FC<EditInsuranceModalProps> = ({ record, onClose
               eligibilityStatus === 'success'
                 ? t('eligibilityConfirmed', 'Eligibility Confirmed')
                 : eligibilityStatus === 'warning'
-                  ? t('incompleteFields', 'Incomplete Fields')
-                  : t('eligibilityCheckFailed', 'Eligibility Check Failed')
+                ? t('incompleteFields', 'Incomplete Fields')
+                : t('eligibilityCheckFailed', 'Eligibility Check Failed')
             }
             subtitle={eligibilityMessage}
             role="alert"
@@ -255,43 +287,81 @@ const EditInsuranceModal: React.FC<EditInsuranceModalProps> = ({ record, onClose
                   {t('householdMembers', 'Household Members')}
                 </h5>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  {eligibilityDetails.members.map((member, idx) => (
-                    <div
-                      key={member.memberId || idx}
-                      style={{
-                        background: '#fff',
-                        border: '1px solid #e0e0e0',
-                        borderRadius: 6,
-                        padding: '0.75rem',
-                      }}
-                    >
-                      <div style={{ padding: '0.25rem 0' }}>
-                        <strong>{t('name', 'Name')}:</strong> {member.firstName} {member.lastName}
-                      </div>
-                      <div style={{ padding: '0.25rem 0' }}>
-                        <strong>{t('gender', 'Gender')}:</strong> {member.gender}
-                      </div>
-                      <div style={{ padding: '0.25rem 0' }}>
-                        <strong>{t('dateOfBirth', 'Date of Birth')}:</strong> {member.dateOfBirth}
-                      </div>
-                      <div style={{ padding: '0.25rem 0' }}>
-                        <strong>{t('type', 'Type')}:</strong> {member.type}
-                      </div>
-                      <div style={{ padding: '0.25rem 0' }}>
-                        <strong>{t('documentNumber', 'Document Number')}:</strong> {member.documentNumber}
-                      </div>
-                      <div style={{ padding: '0.25rem 0' }}>
-                        <strong>{t('isEligible', 'Is Eligible')}:</strong>{' '}
-                        {member.isEligible ? t('yes', 'Yes') : t('no', 'No')}
-                      </div>
-                      {member.eligibilityStartDate && (
+                  {eligibilityDetails.members.map((member, idx) => {
+                    const isSelected =
+                      member.type === 'BENEFICIARY' && member.documentNumber === selectedBeneficiaryDoc;
+                    const isBeneficiary = member.type === 'BENEFICIARY';
+                    return (
+                      <div
+                        key={member.memberId || idx}
+                        role={isBeneficiary ? 'button' : undefined}
+                        tabIndex={isBeneficiary ? 0 : undefined}
+                        aria-pressed={isSelected}
+                        aria-label={
+                          isBeneficiary
+                            ? `${t('selectMember', 'Select member')}: ${member.firstName} ${member.lastName}`
+                            : undefined
+                        }
+                        style={{
+                          background: isSelected ? '#e5f6ff' : '#fff',
+                          border: isSelected ? '2px solid #0f62fe' : '1px solid #e0e0e0',
+                          borderRadius: 6,
+                          padding: '0.75rem',
+                          cursor: isBeneficiary ? 'pointer' : 'default',
+                          boxShadow: isBeneficiary ? (isSelected ? '0 0 0 2px #0f62fe' : undefined) : undefined,
+                          position: 'relative',
+                          outline: isSelected ? '2px solid #0f62fe' : undefined,
+                        }}
+                        onClick={() => handleMemberSelect(member)}
+                        onKeyDown={(e) => {
+                          if (isBeneficiary && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            handleMemberSelect(member);
+                          }
+                        }}
+                        onTouchStart={isBeneficiary ? () => handleMemberSelect(member) : undefined}
+                      >
+                        {isSelected && (
+                          <span
+                            style={{
+                              position: 'absolute',
+                              top: 8,
+                              right: 8,
+                              color: '#0f62fe',
+                              fontSize: '1.5rem',
+                            }}
+                          >
+                            ✓
+                          </span>
+                        )}
                         <div style={{ padding: '0.25rem 0' }}>
-                          <strong>{t('eligibilityStartDate', 'Eligibility Start Date')}:</strong>{' '}
-                          {member.eligibilityStartDate}
+                          <strong>{t('name', 'Name')}:</strong> {member.firstName} {member.lastName}
                         </div>
-                      )}
-                    </div>
-                  ))}
+                        <div style={{ padding: '0.25rem 0' }}>
+                          <strong>{t('gender', 'Gender')}:</strong> {member.gender}
+                        </div>
+                        <div style={{ padding: '0.25rem 0' }}>
+                          <strong>{t('dateOfBirth', 'Date of Birth')}:</strong> {member.dateOfBirth}
+                        </div>
+                        <div style={{ padding: '0.25rem 0' }}>
+                          <strong>{t('type', 'Type')}:</strong> {member.type}
+                        </div>
+                        <div style={{ padding: '0.25rem 0' }}>
+                          <strong>{t('documentNumber', 'Document Number')}:</strong> {member.documentNumber}
+                        </div>
+                        <div style={{ padding: '0.25rem 0' }}>
+                          <strong>{t('isEligible', 'Is Eligible')}:</strong>{' '}
+                          {member.isEligible ? t('yes', 'Yes') : t('no', 'No')}
+                        </div>
+                        {member.eligibilityStartDate && (
+                          <div style={{ padding: '0.25rem 0' }}>
+                            <strong>{t('eligibilityStartDate', 'Eligibility Start Date')}:</strong>{' '}
+                            {member.eligibilityStartDate}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -312,6 +382,27 @@ const EditInsuranceModal: React.FC<EditInsuranceModalProps> = ({ record, onClose
         value={endDate}
         disabled={isSubmitting}
         onChange={(e) => setEndDate(e.target.value)}
+      />
+      <TextInput
+        id="companyName"
+        labelText={t('companyName', 'Company Name')}
+        value={companyName}
+        disabled={isSubmitting}
+        onChange={(e) => setCompanyName(e.target.value)}
+      />
+      <TextInput
+        id="insuranceOwner"
+        labelText={t('insuranceOwner', 'Head Household Name/Insurance Owner')}
+        value={insuranceOwner}
+        disabled={isSubmitting}
+        onChange={(e) => setInsuranceOwner(e.target.value)}
+      />
+      <TextInput
+        id="family"
+        labelText={t('family', 'Family/ Affiliation code')}
+        value={family}
+        disabled={isSubmitting}
+        onChange={(e) => setFamily(e.target.value)}
       />
 
       <div style={{ marginTop: '1rem', padding: '0.5rem', backgroundColor: '#f4f4f4', borderRadius: '4px' }}>
