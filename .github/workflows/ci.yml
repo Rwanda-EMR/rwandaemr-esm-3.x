@@ -80,11 +80,10 @@ jobs:
 
       - name: Restore dist folders to packages
         run: |
-          for pkg in rwandaemr_build_artefacts/*; do
-            if [ -d "$pkg/dist" ]; then
-              rsync -a "packages/$pkg/dist/" "$pkg/dist/" || true
-            fi
-          done
+          echo "Copying over downloaded artifacfts to respective packages"
+          cp -r rwandaemr_build_artefacts/* packages
+          echo "Cleaning up downloaded files"
+          rm -rf rwandaemr_build_artefacts
 
       - name: Version
         run: yarn workspaces foreach --worktree --topological --exclude @rwandaemr/esm-3.x-apps version "$(node -e "console.log(require('semver').inc(require('./package.json').version, 'patch'))")-pre.${{ github.run_number }}"
