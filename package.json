@@ -1,5 +1,6 @@
 {
   "name": "@rwandaemr/esm-3.x-apps",
+  "version": "1.0.0",
   "workspaces": [
     "packages/*"
   ],
