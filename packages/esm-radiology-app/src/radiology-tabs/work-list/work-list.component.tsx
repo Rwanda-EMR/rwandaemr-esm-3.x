@@ -1,20 +1,17 @@
-import React, { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { DataTableSkeleton } from "@carbon/react";
-import styles from "./work-list.scss";
-import Overlay from "../../components/overlay/overlay.component";
-import { useOrdersWorklist } from "../../hooks/useOrdersWorklist";
-import { WorklistProps } from "../common/radiologyProps.resource";
-import GroupedOrdersTable from "../common/grouped-orders-table.component";
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DataTableSkeleton } from '@carbon/react';
+import styles from './work-list.scss';
+import Overlay from '../../components/overlay/overlay.component';
+import { useOrdersWorklist } from '../../hooks/useOrdersWorklist';
+import { WorklistProps } from '../common/radiologyProps.resource';
+import GroupedOrdersTable from '../common/grouped-orders-table.component';
 
 const WorkList: React.FC<WorklistProps> = ({ fulfillerStatus }) => {
-  const [activatedOnOrAfterDate, setActivatedOnOrAfterDate] = useState("");
+  const [activatedOnOrAfterDate, setActivatedOnOrAfterDate] = useState('');
   const { t } = useTranslation();
 
-  const { workListEntries, isLoading } = useOrdersWorklist(
-    activatedOnOrAfterDate,
-    fulfillerStatus
-  );
+  const { workListEntries, isLoading } = useOrdersWorklist(activatedOnOrAfterDate, fulfillerStatus);
 
   if (isLoading) {
     return <DataTableSkeleton role="progressbar" />;
@@ -32,13 +29,13 @@ const WorkList: React.FC<WorklistProps> = ({ fulfillerStatus }) => {
             showActions={true}
             showOrderType={false}
             actions={[
-              { actionName: "procedureReportForm", order: 1 },
+              { actionName: 'procedureReportForm', order: 1 },
               {
-                actionName: "reject-radiology-order-dialog",
+                actionName: 'reject-radiology-order-dialog',
                 order: 2,
               },
             ]}
-            title={t("workList", "Work List")}
+            title={t('workList', 'Work List')}
           />
         </div>
         <Overlay />

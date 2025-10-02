@@ -29,30 +29,14 @@ const BillConfirmation: React.FC = () => {
         <div className={styles.dateWrapper}>
           <div className={styles.dateField}>
             <span className={styles.label}>{t('startDate', 'Start Date')}</span>
-            <DatePicker
-              onChange={([date]) => setStartDate(dayjs(date).format('YYYY-MM-DD'))}
-              datePickerType="single"
-            >
-              <DatePickerInput
-                id="start-date-picker"
-                placeholder="DD/MM/YYYY"
-                labelText=""
-                type="text"
-              />
+            <DatePicker onChange={([date]) => setStartDate(dayjs(date).format('YYYY-MM-DD'))} datePickerType="single">
+              <DatePickerInput id="start-date-picker" placeholder="DD/MM/YYYY" labelText="" type="text" />
             </DatePicker>
           </div>
           <div className={styles.dateField}>
             <span className={styles.label}>{t('endDate', 'End Date')}</span>
-            <DatePicker
-              onChange={([date]) => setEndDate(dayjs(date).format('YYYY-MM-DD'))}
-              datePickerType="single"
-            >
-              <DatePickerInput
-                id="end-date-picker"
-                placeholder="DD/MM/YYYY"
-                labelText=""
-                type="text"
-              />
+            <DatePicker onChange={([date]) => setEndDate(dayjs(date).format('YYYY-MM-DD'))} datePickerType="single">
+              <DatePickerInput id="end-date-picker" placeholder="DD/MM/YYYY" labelText="" type="text" />
             </DatePicker>
           </div>
         </div>

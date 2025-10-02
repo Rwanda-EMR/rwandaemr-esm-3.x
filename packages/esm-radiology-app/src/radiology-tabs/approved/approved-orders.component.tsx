@@ -1,14 +1,14 @@
-import React, { useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { DataTableSkeleton } from "@carbon/react";
-import { useOrdersWorklist } from "../../hooks/useOrdersWorklist";
-import GroupedOrdersTable from "../common/grouped-orders-table.component";
+import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DataTableSkeleton } from '@carbon/react';
+import { useOrdersWorklist } from '../../hooks/useOrdersWorklist';
+import GroupedOrdersTable from '../common/grouped-orders-table.component';
 
 export const ApprovedOrders: React.FC = () => {
   const { t } = useTranslation();
-  const { workListEntries, isLoading } = useOrdersWorklist("", "COMPLETED");
+  const { workListEntries, isLoading } = useOrdersWorklist('', 'COMPLETED');
   const approved = workListEntries.filter((item) =>
-    item.procedures?.some((procedure) => procedure.outcome === "SUCCESSFUL")
+    item.procedures?.some((procedure) => procedure.outcome === 'SUCCESSFUL'),
   );
 
   if (isLoading) {
@@ -24,7 +24,7 @@ export const ApprovedOrders: React.FC = () => {
         showActions={false}
         showOrderType={true}
         actions={[]}
-        title={t("approvedOrders", "Approved Orders")}
+        title={t('approvedOrders', 'Approved Orders')}
       />
     </div>
   );

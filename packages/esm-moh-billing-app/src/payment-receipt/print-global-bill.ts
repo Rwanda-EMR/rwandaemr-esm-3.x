@@ -669,7 +669,11 @@ export const printGlobalBill = (
         </div>
         <div class="facilityInfoSection">
           <div class="facilityLogo">
-            ${facilityInfo.logoUrl ? `<img src="${facilityInfo.logoUrl}" alt="Facility Logo" class="logoImage" onerror="console.error('Failed to load logo image')" />` : ''}
+            ${
+              facilityInfo.logoUrl
+                ? `<img src="${facilityInfo.logoUrl}" alt="Facility Logo" class="logoImage" onerror="console.error('Failed to load logo image')" />`
+                : ''
+            }
           </div>
           <div class="facilityDetails">
             <h2 class="facilityName">${facilityInfo.name}</h2>
@@ -755,7 +759,9 @@ export const printGlobalBill = (
           </div>
           <div class="compactGridItem">
             <span class="label">Total Amount:</span>
-            <span class="value"><strong>${consommationsData.reduce((sum, c) => sum + (c.totalAmount || 0), 0).toFixed(2)} RWF</strong></span>
+            <span class="value"><strong>${consommationsData
+              .reduce((sum, c) => sum + (c.totalAmount || 0), 0)
+              .toFixed(2)} RWF</strong></span>
           </div>
         </div>
       </div>
@@ -829,8 +835,12 @@ export const printGlobalBill = (
                   <tr>
                     <td colspan="4"><strong>Consommation Totals:</strong></td>
                     <td style="text-align: right;"><strong>${totalAmount.toFixed(2)}</strong></td>
-                    <td style="text-align: right;"><strong>${((totalAmount * insuranceRate) / 100).toFixed(2)}</strong></td>
-                    <td style="text-align: right;"><strong>${((totalAmount * patientRate) / 100).toFixed(2)}</strong></td>
+                    <td style="text-align: right;"><strong>${((totalAmount * insuranceRate) / 100).toFixed(
+                      2,
+                    )}</strong></td>
+                    <td style="text-align: right;"><strong>${((totalAmount * patientRate) / 100).toFixed(
+                      2,
+                    )}</strong></td>
                     <td style="text-align: right;"><strong>${paidAmount.toFixed(2)}</strong></td>
                   </tr>
                 </tfoot>

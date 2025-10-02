@@ -184,7 +184,7 @@ const PaymentReceipt: React.FC<PaymentReceiptProps> = ({
                   <td>
                     <strong>{item.itemName || t('unnamedItem', 'Unnamed Item')}</strong>
                   </td>
-                  {selectedItems.some(item => item.drugFrequency) && (
+                  {selectedItems.some((item) => item.drugFrequency) && (
                     <td className={styles.centerAlign}>{item.drugFrequency || '-'}</td>
                   )}
                   <td className={styles.centerAlign}>{item.quantity || '1'}</td>

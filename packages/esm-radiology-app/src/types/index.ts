@@ -1,4 +1,4 @@
-import { type OrderBasketItem } from "@openmrs/esm-patient-common-lib";
+import { type OrderBasketItem } from '@openmrs/esm-patient-common-lib';
 
 export interface Concept {
   uuid: string;
@@ -27,7 +27,7 @@ export interface RadiologyOrderBasketItem extends OrderBasketItem {
     label: string;
     conceptUuid: string;
   };
-  urgency?: "ROUTINE" | "STAT" | "ON_SCHEDULED_DATE";
+  urgency?: 'ROUTINE' | 'STAT' | 'ON_SCHEDULED_DATE';
   instructions?: string;
   orderReason?: string;
   scheduleDate?: Date | string;

@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react";
-import classNames from "classnames";
-import { useOrderBasket } from "@openmrs/esm-patient-common-lib";
+import React, { useCallback, useEffect, useState } from 'react';
+import classNames from 'classnames';
+import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import {
   translateFrom,
   useLayoutType,
@@ -9,12 +9,8 @@ import {
   DefaultWorkspaceProps,
   ExtensionSlot,
   launchWorkspace,
-} from "@openmrs/esm-framework";
-import {
-  careSettingUuid,
-  prepRadiologyOrderPostData,
-  useConceptById,
-} from "../api";
+} from '@openmrs/esm-framework';
+import { careSettingUuid, prepRadiologyOrderPostData, useConceptById } from '../api';
 import {
   Button,
   ButtonSet,
@@ -27,24 +23,24 @@ import {
   Grid,
   InlineNotification,
   TextArea,
-} from "@carbon/react";
-import { useTranslation } from "react-i18next";
-import { priorityOptions } from "./radiology-order";
-import { useRadiologyTypes } from "./useRadiologyTypes";
-import { Controller, type FieldErrors, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { moduleName } from "../../../constants";
-import { type RadiologyConfig } from "../../../config-schema";
-import styles from "./radiology-order-form.scss";
-import type { RadiologyOrderBasketItem } from "../../../types";
-import { BLEEDING_SITE } from "../../../utils/functions";
+} from '@carbon/react';
+import { useTranslation } from 'react-i18next';
+import { priorityOptions } from './radiology-order';
+import { useRadiologyTypes } from './useRadiologyTypes';
+import { Controller, type FieldErrors, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { moduleName } from '../../../constants';
+import { type RadiologyConfig } from '../../../config-schema';
+import styles from './radiology-order-form.scss';
+import type { RadiologyOrderBasketItem } from '../../../types';
+import { BLEEDING_SITE } from '../../../utils/functions';
 
 export interface RadiologyOrderFormProps {
   initialOrder: RadiologyOrderBasketItem;
-  closeWorkspace: DefaultWorkspaceProps["closeWorkspace"];
-  closeWorkspaceWithSavedChanges: DefaultWorkspaceProps["closeWorkspaceWithSavedChanges"];
-  promptBeforeClosing: DefaultWorkspaceProps["promptBeforeClosing"];
+  closeWorkspace: DefaultWorkspaceProps['closeWorkspace'];
+  closeWorkspaceWithSavedChanges: DefaultWorkspaceProps['closeWorkspaceWithSavedChanges'];
+  promptBeforeClosing: DefaultWorkspaceProps['promptBeforeClosing'];
 }
 
 // Designs:
@@ -57,23 +53,16 @@ export function RadiologyOrderForm({
   promptBeforeClosing,
 }: RadiologyOrderFormProps) {
   const { t } = useTranslation();
-  const isTablet = useLayoutType() === "tablet";
+  const isTablet = useLayoutType() === 'tablet';
   const session = useSession();
-  const { orders, setOrders } = useOrderBasket<RadiologyOrderBasketItem>(
-    "radiology",
-    prepRadiologyOrderPostData
-  );
-  const {
-    testTypes,
-    isLoading: isLoadingTestTypes,
-    error: errorLoadingTestTypes,
-  } = useRadiologyTypes();
+  const { orders, setOrders } = useOrderBasket<RadiologyOrderBasketItem>('radiology', prepRadiologyOrderPostData);
+  const { testTypes, isLoading: isLoadingTestTypes, error: errorLoadingTestTypes } = useRadiologyTypes();
   const [showErrorNotification, setShowErrorNotification] = useState(false);
 
   const lateralityItems = [
-    { value: "LEFT", label: "Left" },
-    { value: "RIGHT", label: "Right" },
-    { value: "BILATERAL", label: "Bilateral" },
+    { value: 'LEFT', label: 'Left' },
+    { value: 'RIGHT', label: 'Right' },
+    { value: 'BILATERAL', label: 'Bilateral' },
   ];
   const {
     items: { answers: bodySiteItems },
@@ -83,27 +72,15 @@ export function RadiologyOrderForm({
 
   const radiologyOrderFormSchema = z.object({
     instructions: z.string().optional(),
-    urgency: z.string().refine((value) => value !== "", {
-      message: translateFrom(
-        moduleName,
-        "addLabOrderPriorityRequired",
-        "Priority is required"
-      ),
+    urgency: z.string().refine((value) => value !== '', {
+      message: translateFrom(moduleName, 'addLabOrderPriorityRequired', 'Priority is required'),
     }),
     testType: z.object(
       { label: z.string(), conceptUuid: z.string() },
       {
-        required_error: translateFrom(
-          moduleName,
-          "addLabOrderLabTestTypeRequired",
-          "Test type is required"
-        ),
-        invalid_type_error: translateFrom(
-          moduleName,
-          "addLabOrderLabReferenceRequired",
-          "Test type is required"
-        ),
-      }
+        required_error: translateFrom(moduleName, 'addLabOrderLabTestTypeRequired', 'Test type is required'),
+        invalid_type_error: translateFrom(moduleName, 'addLabOrderLabReferenceRequired', 'Test type is required'),
+      },
     ),
     scheduleDate: z.union([z.string(), z.date(), z.string().optional()]),
     commentsToFulfiller: z.string().optional(),
@@ -116,7 +93,7 @@ export function RadiologyOrderForm({
     handleSubmit,
     formState: { errors, defaultValues, isDirty },
   } = useForm<RadiologyOrderBasketItem>({
-    mode: "all",
+    mode: 'all',
     resolver: zodResolver(radiologyOrderFormSchema),
     defaultValues: {
       ...initialOrder,
@@ -124,29 +101,23 @@ export function RadiologyOrderForm({
   });
 
   const orderReasonUuids =
-    (
-      config.labTestsWithOrderReasons?.find(
-        (c) => c.labTestUuid === defaultValues?.testType?.conceptUuid
-      ) || {}
-    ).orderReasons || [];
+    (config.labTestsWithOrderReasons?.find((c) => c.labTestUuid === defaultValues?.testType?.conceptUuid) || {})
+      .orderReasons || [];
 
   const handleFormSubmission = useCallback(
     (data: RadiologyOrderBasketItem) => {
-      data.action = "NEW";
+      data.action = 'NEW';
       data.careSetting = careSettingUuid;
       data.orderer = session.currentProvider.uuid;
       const newOrders = [...(orders || [])];
       const existingOrder = (orders || []).find(
-        (order) =>
-          order.testType.conceptUuid == defaultValues.testType.conceptUuid
+        (order) => order.testType.conceptUuid == defaultValues.testType.conceptUuid,
       );
-      const orderIndex = existingOrder
-        ? orders.indexOf(existingOrder)
-        : orders.length;
+      const orderIndex = existingOrder ? orders.indexOf(existingOrder) : orders.length;
       newOrders[orderIndex] = data;
       setOrders(newOrders);
       closeWorkspaceWithSavedChanges({
-        onWorkspaceClose: () => launchWorkspace("order-basket"),
+        onWorkspaceClose: () => launchWorkspace('order-basket'),
       });
     },
     [
@@ -155,18 +126,13 @@ export function RadiologyOrderForm({
       setOrders,
       closeWorkspaceWithSavedChanges,
       defaultValues.testType.conceptUuid,
-    ]
+    ],
   );
 
   const cancelOrder = useCallback(() => {
-    setOrders(
-      (orders || []).filter(
-        (order) =>
-          order.testType.conceptUuid !== defaultValues.testType.conceptUuid
-      )
-    );
+    setOrders((orders || []).filter((order) => order.testType.conceptUuid !== defaultValues.testType.conceptUuid));
     closeWorkspace({
-      onWorkspaceClose: () => launchWorkspace("order-basket"),
+      onWorkspaceClose: () => launchWorkspace('order-basket'),
     });
   }, [closeWorkspace, orders, setOrders, defaultValues]);
 
@@ -189,26 +155,13 @@ export function RadiologyOrderForm({
           kind="error"
           lowContrast
           className={styles.inlineNotification}
-          title={t(
-            "errorLoadingTestTypes",
-            "Error occured when loading test types"
-          )}
-          subtitle={t(
-            "tryReopeningTheForm",
-            "Please try launching the form again"
-          )}
+          title={t('errorLoadingTestTypes', 'Error occured when loading test types')}
+          subtitle={t('tryReopeningTheForm', 'Please try launching the form again')}
         />
       )}
-      <Form
-        className={styles.orderForm}
-        onSubmit={handleSubmit(handleFormSubmission, onError)}
-        id="radiologyOrderForm"
-      >
+      <Form className={styles.orderForm} onSubmit={handleSubmit(handleFormSubmission, onError)} id="radiologyOrderForm">
         <div className={styles.form}>
-          <ExtensionSlot
-            name="top-of-imaging-order-form-slot"
-            state={{ order: initialOrder }}
-          />
+          <ExtensionSlot name="top-of-imaging-order-form-slot" state={{ order: initialOrder }} />
 
           <Grid className={styles.gridRow}>
             <Column lg={16} md={8} sm={4}>
@@ -220,13 +173,11 @@ export function RadiologyOrderForm({
                     <ComboBox
                       size="lg"
                       id="testTypeInput"
-                      titleText={t("testType", "Test type")}
+                      titleText={t('testType', 'Test type')}
                       selectedItem={value}
                       items={testTypes}
                       placeholder={
-                        isLoadingTestTypes
-                          ? `${t("loading", "Loading")}...`
-                          : t("testTypePlaceholder", "Select one")
+                        isLoadingTestTypes ? `${t('loading', 'Loading')}...` : t('testTypePlaceholder', 'Select one')
                       }
                       onBlur={onBlur}
                       disabled={isLoadingTestTypes}
@@ -249,19 +200,13 @@ export function RadiologyOrderForm({
                     <ComboBox
                       size="lg"
                       id="priorityInput"
-                      titleText={t("priority", "Priority")}
-                      selectedItem={
-                        priorityOptions.find(
-                          (option) => option.value === value
-                        ) || null
-                      }
+                      titleText={t('priority', 'Priority')}
+                      selectedItem={priorityOptions.find((option) => option.value === value) || null}
                       items={priorityOptions}
                       onBlur={onBlur}
                       onChange={({ selectedItem }) => {
-                        onChange(selectedItem?.value || "");
-                        setShowScheduleDate(
-                          selectedItem?.label === "Scheduled"
-                        );
+                        onChange(selectedItem?.value || '');
+                        setShowScheduleDate(selectedItem?.label === 'Scheduled');
                       }}
                       invalid={errors.urgency?.message}
                       invalidText={errors.urgency?.message}
@@ -290,7 +235,7 @@ export function RadiologyOrderForm({
                           <DatePickerInput
                             id="scheduleDatePicker"
                             placeholder="mm/dd/yyyy"
-                            labelText={t("scheduleDate", "Scheduled date")}
+                            labelText={t('scheduleDate', 'Scheduled date')}
                             size="lg"
                           />
                         </DatePicker>
@@ -311,17 +256,11 @@ export function RadiologyOrderForm({
                     <ComboBox
                       size="lg"
                       id="lateralityInput"
-                      titleText={t("laterality", "Laterality")}
-                      selectedItem={
-                        lateralityItems?.find(
-                          (option) => option.value === value
-                        ) || null
-                      }
+                      titleText={t('laterality', 'Laterality')}
+                      selectedItem={lateralityItems?.find((option) => option.value === value) || null}
                       items={lateralityItems}
                       onBlur={onBlur}
-                      onChange={({ selectedItem }) =>
-                        onChange(selectedItem?.value || "")
-                      }
+                      onChange={({ selectedItem }) => onChange(selectedItem?.value || '')}
                       invalid={errors.laterality?.message}
                       invalidText={errors.laterality?.message}
                       itemToString={(item) => item?.label}
@@ -341,17 +280,11 @@ export function RadiologyOrderForm({
                     <ComboBox
                       size="lg"
                       id="bodySiteInput"
-                      titleText={t("bodySite", "Body Site")}
-                      selectedItem={
-                        bodySiteItems?.find(
-                          (option) => option.uuid === value
-                        ) || null
-                      }
+                      titleText={t('bodySite', 'Body Site')}
+                      selectedItem={bodySiteItems?.find((option) => option.uuid === value) || null}
                       items={!loadingBodySiteItems ? bodySiteItems : []}
                       onBlur={onBlur}
-                      onChange={({ selectedItem }) =>
-                        onChange(selectedItem?.uuid || "")
-                      }
+                      onChange={({ selectedItem }) => onChange(selectedItem?.uuid || '')}
                       invalid={errors.bodySite?.message}
                       invalidText={errors.bodySite?.message}
                       itemToString={(item) => item?.display}
@@ -372,10 +305,7 @@ export function RadiologyOrderForm({
                       enableCounter
                       id="additionalInstructionsInput"
                       size="lg"
-                      labelText={t(
-                        "additionalInstructions",
-                        "Additional instructions"
-                      )}
+                      labelText={t('additionalInstructions', 'Additional instructions')}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
@@ -399,10 +329,7 @@ export function RadiologyOrderForm({
                       enableCounter
                       id="commentsToFulfillerInput"
                       size="lg"
-                      labelText={t(
-                        "commentsToFulfiller",
-                        "Comments To Fulfiller"
-                      )}
+                      labelText={t('commentsToFulfiller', 'Comments To Fulfiller')}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
@@ -421,36 +348,20 @@ export function RadiologyOrderForm({
             <Column className={styles.errorContainer}>
               <InlineNotification
                 lowContrast
-                title={t("error", "Error")}
-                subtitle={
-                  t("pleaseRequiredFields", "Please fill all required fields") +
-                  "."
-                }
+                title={t('error', 'Error')}
+                subtitle={t('pleaseRequiredFields', 'Please fill all required fields') + '.'}
                 onClose={() => setShowErrorNotification(false)}
               />
             </Column>
           )}
           <ButtonSet
-            className={classNames(
-              styles.buttonSet,
-              isTablet ? styles.tabletButtonSet : styles.desktopButtonSet
-            )}
+            className={classNames(styles.buttonSet, isTablet ? styles.tabletButtonSet : styles.desktopButtonSet)}
           >
-            <Button
-              className={styles.button}
-              kind="secondary"
-              onClick={cancelOrder}
-              size="xl"
-            >
-              {t("discard", "Discard")}
+            <Button className={styles.button} kind="secondary" onClick={cancelOrder} size="xl">
+              {t('discard', 'Discard')}
             </Button>
-            <Button
-              className={styles.button}
-              kind="primary"
-              type="submit"
-              size="xl"
-            >
-              {t("saveOrder", "Save order")}
+            <Button className={styles.button} kind="primary" type="submit" size="xl">
+              {t('saveOrder', 'Save order')}
             </Button>
           </ButtonSet>
         </div>
@@ -460,7 +371,7 @@ export function RadiologyOrderForm({
 }
 
 function InputWrapper({ children }) {
-  const isTablet = useLayoutType() === "tablet";
+  const isTablet = useLayoutType() === 'tablet';
   return (
     <Layer level={isTablet ? 1 : 0}>
       <div className={styles.field}>{children}</div>

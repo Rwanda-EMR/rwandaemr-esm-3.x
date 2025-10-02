@@ -70,7 +70,9 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
             itemToString={(item) => item?.label || ''}
             onChange={({ selectedItem }) => handleChange('insurance', selectedItem?.value)}
             shouldFilterItem={({ item, inputValue }) => {
-              if (!inputValue) return true;
+              if (!inputValue) {
+                return true;
+              }
               return item?.label?.toLowerCase().includes(inputValue.toLowerCase());
             }}
           />
@@ -87,7 +89,9 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
             itemToString={(item) => item}
             onChange={({ selectedItem }) => handleChange('service', selectedItem)}
             shouldFilterItem={({ item, inputValue }) => {
-              if (!inputValue) return true;
+              if (!inputValue) {
+                return true;
+              }
               return item?.toLowerCase().includes(inputValue.toLowerCase());
             }}
           />
@@ -104,7 +108,9 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
             itemToString={(item) => item?.label || ''}
             onChange={({ selectedItem }) => handleChange('thirdParty', selectedItem?.value)}
             shouldFilterItem={({ item, inputValue }) => {
-              if (!inputValue) return true;
+              if (!inputValue) {
+                return true;
+              }
               return item?.label?.toLowerCase().includes(inputValue.toLowerCase());
             }}
           />
@@ -121,7 +127,9 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
             itemToString={(item) => item}
             onChange={({ selectedItem }) => handleChange('reportType', selectedItem)}
             shouldFilterItem={({ item, inputValue }) => {
-              if (!inputValue) return true;
+              if (!inputValue) {
+                return true;
+              }
               return item?.toLowerCase().includes(inputValue.toLowerCase());
             }}
           />
@@ -138,7 +146,9 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
             itemToString={(item) => item}
             onChange={({ selectedItem }) => handleChange('billStatus', selectedItem)}
             shouldFilterItem={({ item, inputValue }) => {
-              if (!inputValue) return true;
+              if (!inputValue) {
+                return true;
+              }
               return item?.toLowerCase().includes(inputValue.toLowerCase());
             }}
           />
@@ -155,7 +165,9 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
             itemToString={(item) => item}
             onChange={({ selectedItem }) => handleChange('type', selectedItem)}
             shouldFilterItem={({ item, inputValue }) => {
-              if (!inputValue) return true;
+              if (!inputValue) {
+                return true;
+              }
               return item?.toLowerCase().includes(inputValue.toLowerCase());
             }}
           />
@@ -183,7 +195,9 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
             itemToString={(item) => item?.label || ''}
             onChange={({ selectedItem }) => handleChange('company', selectedItem?.value)}
             shouldFilterItem={({ item, inputValue }) => {
-              if (!inputValue) return true;
+              if (!inputValue) {
+                return true;
+              }
               return item?.label?.toLowerCase().includes(inputValue.toLowerCase());
             }}
           />

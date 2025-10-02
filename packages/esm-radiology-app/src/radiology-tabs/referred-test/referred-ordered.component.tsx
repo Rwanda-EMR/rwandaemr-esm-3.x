@@ -1,11 +1,11 @@
-import React from "react";
-import { useTranslation } from "react-i18next";
-import { DataTableSkeleton } from "@carbon/react";
-import { useOrdersWorklist } from "../../hooks/useOrdersWorklist";
-import GroupedOrdersTable from "../common/grouped-orders-table.component";
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { DataTableSkeleton } from '@carbon/react';
+import { useOrdersWorklist } from '../../hooks/useOrdersWorklist';
+import GroupedOrdersTable from '../common/grouped-orders-table.component';
 
 export const ReferredTests: React.FC = () => {
-  const { workListEntries, isLoading } = useOrdersWorklist("", "EXCEPTION");
+  const { workListEntries, isLoading } = useOrdersWorklist('', 'EXCEPTION');
   const { t } = useTranslation();
 
   return isLoading ? (
@@ -19,7 +19,7 @@ export const ReferredTests: React.FC = () => {
         showActions={false}
         showOrderType={false}
         actions={[]}
-        title={t("referredTests", "Referred Tests")}
+        title={t('referredTests', 'Referred Tests')}
       />
     </div>
   );

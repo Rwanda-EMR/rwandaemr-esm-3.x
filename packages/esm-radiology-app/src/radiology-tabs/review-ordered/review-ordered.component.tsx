@@ -1,14 +1,14 @@
-import React from "react";
-import { useOrdersWorklist } from "../../hooks/useOrdersWorklist";
-import GroupedOrdersTable from "../common/grouped-orders-table.component";
-import { DataTableSkeleton } from "@carbon/react";
-import { useTranslation } from "react-i18next";
+import React from 'react';
+import { useOrdersWorklist } from '../../hooks/useOrdersWorklist';
+import GroupedOrdersTable from '../common/grouped-orders-table.component';
+import { DataTableSkeleton } from '@carbon/react';
+import { useTranslation } from 'react-i18next';
 
 export const Review: React.FC = () => {
-  const { workListEntries, isLoading } = useOrdersWorklist("", "COMPLETED");
+  const { workListEntries, isLoading } = useOrdersWorklist('', 'COMPLETED');
   const { t } = useTranslation();
   const pendingReview = workListEntries.filter((item) =>
-    item.procedures?.some((procedure) => procedure.outcome !== "SUCCESSFUL")
+    item.procedures?.some((procedure) => procedure.outcome !== 'SUCCESSFUL'),
   );
   return isLoading ? (
     <DataTableSkeleton />
@@ -20,8 +20,8 @@ export const Review: React.FC = () => {
         showStartButton={false}
         showActions={true}
         showOrderType={true}
-        actions={[{ actionName: "review-radilogy-report-dialog", order: 1 }]}
-        title={t("reviewOrdered", "Review Ordered")}
+        actions={[{ actionName: 'review-radilogy-report-dialog', order: 1 }]}
+        title={t('reviewOrdered', 'Review Ordered')}
       />
     </div>
   );

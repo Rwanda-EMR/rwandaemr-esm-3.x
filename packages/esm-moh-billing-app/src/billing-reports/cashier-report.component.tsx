@@ -46,10 +46,7 @@ const CashierReport: React.FC = () => {
     totalPages: 1,
   });
 
-  const hasRequiredFilters = useMemo(
-    () => !!(currentFilters?.startDate && currentFilters?.endDate),
-    [currentFilters],
-  );
+  const hasRequiredFilters = useMemo(() => !!(currentFilters?.startDate && currentFilters?.endDate), [currentFilters]);
 
   const handleSearch = async (formData: Record<string, any>) => {
     const filters: FilterData = {
@@ -79,7 +76,7 @@ const CashierReport: React.FC = () => {
       const response = await fetchCashierReport(startDateStr, endDateStr, 1, pagination.pageSize);
 
       setReportData(response.results);
-      setPagination(prev => ({
+      setPagination((prev) => ({
         ...prev,
         currentPage: 1,
         totalRecords: response.total,
@@ -110,7 +107,9 @@ const CashierReport: React.FC = () => {
   };
 
   const handlePageChange = async ({ page, pageSize }: { page: number; pageSize: number }) => {
-    if (!hasRequiredFilters || !currentFilters) return;
+    if (!hasRequiredFilters || !currentFilters) {
+      return;
+    }
     setLoading(true);
     try {
       const startDateStr = currentFilters.startDate!.toISOString().split('T')[0];
@@ -139,7 +138,9 @@ const CashierReport: React.FC = () => {
   };
 
   const handleExportToExcel = async () => {
-    if (!hasRequiredFilters || !currentFilters) return;
+    if (!hasRequiredFilters || !currentFilters) {
+      return;
+    }
 
     try {
       const startDateStr = currentFilters.startDate!.toISOString().split('T')[0];
@@ -155,7 +156,7 @@ const CashierReport: React.FC = () => {
         return;
       }
 
-      const exportData = allData.map(row => ({
+      const exportData = allData.map((row) => ({
         [t('date', 'Date')]: row.date,
         [t('patientName', 'Patient Name')]: row.patientName,
         [t('patientBillId', 'Patient Bill ID')]: row.patientBillId,
@@ -246,7 +247,7 @@ const CashierReport: React.FC = () => {
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value || 0);
 
-  const transformedData = reportData.map(row => ({
+  const transformedData = reportData.map((row) => ({
     ...row,
     totalAmount: formatCurrency(row.totalAmount),
     consultation: formatCurrency(row.consultation),
@@ -307,7 +308,15 @@ const CashierReport: React.FC = () => {
           </div>
 
           <DataTable rows={transformedData} headers={primaryTableHeaders}>
-            {({ rows, headers, getExpandedRowProps, getRowProps, getTableProps, getTableContainerProps, getHeaderProps }) => (
+            {({
+              rows,
+              headers,
+              getExpandedRowProps,
+              getRowProps,
+              getTableProps,
+              getTableContainerProps,
+              getHeaderProps,
+            }) => (
               <>
                 <TableContainer {...getTableContainerProps()}>
                   <Table {...getTableProps()} className={styles.table} size="lg" useZebraStyles>
@@ -330,14 +339,20 @@ const CashierReport: React.FC = () => {
                               {row.cells.map((cell) => (
                                 <TableCell key={cell.id}>
                                   {cell.info.header === 'totalAmount' ? (
-                                    <Tag type="blue" size="sm">{cell.value}</Tag>
+                                    <Tag type="blue" size="sm">
+                                      {cell.value}
+                                    </Tag>
                                   ) : (
                                     cell.value
                                   )}
                                 </TableCell>
                               ))}
                             </TableExpandRow>
-                            <TableExpandedRow colSpan={headers.length + 1} className="cashier-expanded-td" {...getExpandedRowProps({ row })}>
+                            <TableExpandedRow
+                              colSpan={headers.length + 1}
+                              className="cashier-expanded-td"
+                              {...getExpandedRowProps({ row })}
+                            >
                               <div style={{ padding: '1rem', backgroundColor: '#f7f7f7' }}>
                                 <h6 style={{ marginBottom: '1rem', fontWeight: 'bold' }}>
                                   {t('detailedInformation', 'Detailed Information')}
@@ -351,12 +366,16 @@ const CashierReport: React.FC = () => {
                                     <Table size="sm">
                                       <TableHead>
                                         <TableRow>
-                                          {idColumns.map(c => <TableHeader key={c.key}>{c.header}</TableHeader>)}
+                                          {idColumns.map((c) => (
+                                            <TableHeader key={c.key}>{c.header}</TableHeader>
+                                          ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
-                                          {idColumns.map(c => <TableCell key={c.key}>{(originalRow as any)[c.key]}</TableCell>)}
+                                          {idColumns.map((c) => (
+                                            <TableCell key={c.key}>{(originalRow as any)[c.key]}</TableCell>
+                                          ))}
                                         </TableRow>
                                       </TableBody>
                                     </Table>
@@ -370,12 +389,16 @@ const CashierReport: React.FC = () => {
                                     <Table size="sm">
                                       <TableHead>
                                         <TableRow>
-                                          {servicesRow1Columns.map(c => <TableHeader key={c.key}>{c.header}</TableHeader>)}
+                                          {servicesRow1Columns.map((c) => (
+                                            <TableHeader key={c.key}>{c.header}</TableHeader>
+                                          ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
-                                          {servicesRow1Columns.map(c => <TableCell key={c.key}>{(transformedData[index] as any)[c.key]}</TableCell>)}
+                                          {servicesRow1Columns.map((c) => (
+                                            <TableCell key={c.key}>{(transformedData[index] as any)[c.key]}</TableCell>
+                                          ))}
                                         </TableRow>
                                       </TableBody>
                                     </Table>
@@ -385,12 +408,16 @@ const CashierReport: React.FC = () => {
                                     <Table size="sm">
                                       <TableHead>
                                         <TableRow>
-                                          {servicesRow2Columns.map(c => <TableHeader key={c.key}>{c.header}</TableHeader>)}
+                                          {servicesRow2Columns.map((c) => (
+                                            <TableHeader key={c.key}>{c.header}</TableHeader>
+                                          ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
-                                          {servicesRow2Columns.map(c => <TableCell key={c.key}>{(transformedData[index] as any)[c.key]}</TableCell>)}
+                                          {servicesRow2Columns.map((c) => (
+                                            <TableCell key={c.key}>{(transformedData[index] as any)[c.key]}</TableCell>
+                                          ))}
                                         </TableRow>
                                       </TableBody>
                                     </Table>
@@ -400,12 +427,16 @@ const CashierReport: React.FC = () => {
                                     <Table size="sm">
                                       <TableHead>
                                         <TableRow>
-                                          {servicesRow3Columns.map(c => <TableHeader key={c.key}>{c.header}</TableHeader>)}
+                                          {servicesRow3Columns.map((c) => (
+                                            <TableHeader key={c.key}>{c.header}</TableHeader>
+                                          ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
-                                          {servicesRow3Columns.map(c => <TableCell key={c.key}>{(transformedData[index] as any)[c.key]}</TableCell>)}
+                                          {servicesRow3Columns.map((c) => (
+                                            <TableCell key={c.key}>{(transformedData[index] as any)[c.key]}</TableCell>
+                                          ))}
                                         </TableRow>
                                       </TableBody>
                                     </Table>
@@ -415,12 +446,16 @@ const CashierReport: React.FC = () => {
                                     <Table size="sm">
                                       <TableHead>
                                         <TableRow>
-                                          {servicesRow4Columns.map(c => <TableHeader key={c.key}>{c.header}</TableHeader>)}
+                                          {servicesRow4Columns.map((c) => (
+                                            <TableHeader key={c.key}>{c.header}</TableHeader>
+                                          ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
-                                          {servicesRow4Columns.map(c => <TableCell key={c.key}>{(transformedData[index] as any)[c.key]}</TableCell>)}
+                                          {servicesRow4Columns.map((c) => (
+                                            <TableCell key={c.key}>{(transformedData[index] as any)[c.key]}</TableCell>
+                                          ))}
                                         </TableRow>
                                       </TableBody>
                                     </Table>

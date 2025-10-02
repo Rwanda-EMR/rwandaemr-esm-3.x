@@ -9,14 +9,9 @@ interface BackButtonProps {
 
 const BackButton: React.FC<BackButtonProps> = ({ onBack }) => {
   const { t } = useTranslation();
-  
+
   return (
-    <Button
-      kind="ghost"
-      renderIcon={ArrowLeft}
-      onClick={onBack}
-      size="sm"
-    >
+    <Button kind="ghost" renderIcon={ArrowLeft} onClick={onBack} size="sm">
       {t('back', 'Back')}
     </Button>
   );

@@ -50,8 +50,11 @@ const BillListTable: React.FC = () => {
         const paidAmount = payments.reduce((sum, p) => sum + (Number(p.amountPaid) || 0), 0);
         const total = Number(bill.amount) || 0;
         let computedStatus: 'PAID' | 'PARTIAL' | 'PENDING' = 'PENDING';
-        if (paidAmount >= total && total > 0) computedStatus = 'PAID';
-        else if (paidAmount > 0 && paidAmount < total) computedStatus = 'PARTIAL';
+        if (paidAmount >= total && total > 0) {
+          computedStatus = 'PAID';
+        } else if (paidAmount > 0 && paidAmount < total) {
+          computedStatus = 'PARTIAL';
+        }
 
         return {
           ...bill,
@@ -110,18 +113,26 @@ const BillListTable: React.FC = () => {
   }, [fetchBills]);
 
   const getBillStatus = (bill: any) => {
-    if (bill._computedStatus) return bill._computedStatus;
+    if (bill._computedStatus) {
+      return bill._computedStatus;
+    }
     if (bill.payments && bill.payments.length > 0) {
       const totalPaid = bill.payments.reduce((sum, payment) => sum + (payment.amountPaid || 0), 0);
-      if (totalPaid >= bill.amount) return 'PAID';
-      if (totalPaid > 0) return 'PARTIAL';
+      if (totalPaid >= bill.amount) {
+        return 'PAID';
+      }
+      if (totalPaid > 0) {
+        return 'PARTIAL';
+      }
       return 'PENDING';
     }
     return 'PENDING';
   };
 
   const filteredBills = React.useMemo(() => {
-    if (!bills?.length) return bills;
+    if (!bills?.length) {
+      return bills;
+    }
 
     return bills.filter((bill) => {
       const billStatus = getBillStatus(bill);
@@ -159,7 +170,9 @@ const BillListTable: React.FC = () => {
   const { paginated, goTo, results, currentPage } = usePagination(filteredBills, pageSize);
 
   const formatDateDisplay = (dateString: string) => {
-    if (!dateString) return '--';
+    if (!dateString) {
+      return '--';
+    }
     try {
       const date = new Date(dateString);
       return `${date.getDate()}-${getMonthShortName(date.getMonth())}-${date.getFullYear()}`;

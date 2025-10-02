@@ -30,7 +30,9 @@ const MonthlyWorkloadView: React.FC<MonthlyWorkloadViewProps> = ({ dateTime, eve
 
   const visibleServices = useMemo(() => {
     if (currentData?.services) {
-      if (showAllServices) return currentData.services;
+      if (showAllServices) {
+        return currentData.services;
+      }
       return currentData.services.slice(0, layout === 'small-desktop' ? 2 : 4);
     }
     return [];
@@ -38,7 +40,9 @@ const MonthlyWorkloadView: React.FC<MonthlyWorkloadViewProps> = ({ dateTime, eve
 
   const hasHiddenServices = useMemo(() => {
     if (currentData?.services) {
-      if (showAllServices) return false;
+      if (showAllServices) {
+        return false;
+      }
       return layout === 'small-desktop' ? currentData.services.length > 2 : currentData.services.length > 4;
     }
     return false;
@@ -55,7 +59,14 @@ const MonthlyWorkloadView: React.FC<MonthlyWorkloadViewProps> = ({ dateTime, eve
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={() => navigateToAppointmentsByDate('')}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          navigateToAppointmentsByDate('');
+        }
+      }}
       className={classNames(
         styles[isSameMonth(dateTime, dayjs(selectedDate)) ? 'monthly-cell' : 'monthly-cell-disabled'],
         showAllServices
@@ -65,6 +76,7 @@ const MonthlyWorkloadView: React.FC<MonthlyWorkloadViewProps> = ({ dateTime, eve
               [styles.largeDesktop]: layout !== 'small-desktop',
             },
       )}
+      aria-label={`View appointments for ${dateTime.format('YYYY-MM-DD')}`}
     >
       {isSameMonth(dateTime, dayjs(selectedDate)) && (
         <div>

@@ -126,7 +126,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
   const insuranceCardNumber = watch('insuranceCardNumber');
 
   const isPolicyExpired = useCallback((policy: any): boolean => {
-    if (!policy?.expirationDate) return false;
+    if (!policy?.expirationDate) {
+      return false;
+    }
 
     try {
       const expirationDate = new Date(policy.expirationDate);
@@ -151,7 +153,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
 
   const getPolicyDisplayText = useCallback(
     (policy: any): string => {
-      if (!policy) return '';
+      if (!policy) {
+        return '';
+      }
 
       const isExpired = isPolicyExpired(policy);
       const hasOpenBill = policy.openGlobalBill ? ' (Has Open Bill)' : '';
@@ -190,7 +194,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
 
   useEffect(() => {
     const loadPatientPolicies = async () => {
-      if (!patientUuid) return;
+      if (!patientUuid) {
+        return;
+      }
 
       setIsLoadingData(true);
       try {
@@ -274,7 +280,11 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
               title: t('existingGlobalBill', 'Existing Global Bill'),
               subtitle: t(
                 'existingGlobalBillMessage',
-                `Patient has an open global bill (ID: ${defaultPolicy.openGlobalBill.billIdentifier}) with insurance policy ${defaultPolicy.insurance?.name || 'None'}. This visit will be associated with the existing bill.`,
+                `Patient has an open global bill (ID: ${
+                  defaultPolicy.openGlobalBill.billIdentifier
+                }) with insurance policy ${
+                  defaultPolicy.insurance?.name || 'None'
+                }. This visit will be associated with the existing bill.`,
               ),
               kind: 'warning',
             });
@@ -296,7 +306,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
 
   const verifyInsuranceCard = useCallback(
     async (cardNumber: string) => {
-      if (!cardNumber) return;
+      if (!cardNumber) {
+        return;
+      }
 
       setIsLoading(true);
       setInsurancePolicyId(null);
@@ -388,7 +400,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
 
   const handleInsurancePolicySelection = useCallback(
     async (selectedPolicy: any) => {
-      if (!selectedPolicy) return;
+      if (!selectedPolicy) {
+        return;
+      }
 
       if (isPolicyExpired(selectedPolicy)) {
         const expiredDate = formatExpirationDate(selectedPolicy.expirationDate);
@@ -426,7 +440,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
               title: t('existingGlobalBill', 'Existing Global Bill'),
               subtitle: t(
                 'existingGlobalBillMessage',
-                `Patient has an open global bill (ID: ${openBillForPolicy.billIdentifier}) with insurance policy ${selectedPolicy.insurance?.name || 'None'}. This visit will be associated with the existing bill.`,
+                `Patient has an open global bill (ID: ${openBillForPolicy.billIdentifier}) with insurance policy ${
+                  selectedPolicy.insurance?.name || 'None'
+                }. This visit will be associated with the existing bill.`,
               ),
               kind: 'warning',
             });
@@ -440,7 +456,11 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
               title: t('existingGlobalBill', 'Existing Global Bill'),
               subtitle: t(
                 'existingGlobalBillMessage',
-                `Patient has an open global bill (ID: ${selectedPolicy.openGlobalBill.billIdentifier}) with insurance policy ${selectedPolicy.insurance?.name || 'None'}. This visit will be associated with the existing bill.`,
+                `Patient has an open global bill (ID: ${
+                  selectedPolicy.openGlobalBill.billIdentifier
+                }) with insurance policy ${
+                  selectedPolicy.insurance?.name || 'None'
+                }. This visit will be associated with the existing bill.`,
               ),
               kind: 'warning',
             });
@@ -521,7 +541,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
 
         showSnackbar({
           title: 'Global Bill',
-          subtitle: `Global bill has been ${billAction} successfully (ID: ${result.globalBill?.billIdentifier || result.globalBill?.globalBillId})`,
+          subtitle: `Global bill has been ${billAction} successfully (ID: ${
+            result.globalBill?.billIdentifier || result.globalBill?.globalBillId
+          })`,
           kind: 'success',
         });
 
@@ -619,7 +641,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
         title: t('existingGlobalBill', 'Existing Global Bill'),
         subtitle: t(
           'existingGlobalBillInfo',
-          `Patient has an open global bill (ID: ${existingGlobalBill.billIdentifier}) with insurance policy ${existingGlobalBill.insurance?.name || 'N/A'}. This visit will be associated with the existing bill.`,
+          `Patient has an open global bill (ID: ${existingGlobalBill.billIdentifier}) with insurance policy ${
+            existingGlobalBill.insurance?.name || 'N/A'
+          }. This visit will be associated with the existing bill.`,
         ),
         kind: 'info',
       });
@@ -690,7 +714,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
                   title={t('existingGlobalBill', 'Existing Global Bill')}
                   subtitle={t(
                     'existingGlobalBillInfo',
-                    `Patient has an open global bill (ID: ${existingGlobalBill.billIdentifier}) with insurance policy ${existingGlobalBill.insurance?.name || 'N/A'}. This visit will be associated with the existing bill.`,
+                    `Patient has an open global bill (ID: ${existingGlobalBill.billIdentifier}) with insurance policy ${
+                      existingGlobalBill.insurance?.name || 'N/A'
+                    }. This visit will be associated with the existing bill.`,
                   )}
                   className={styles.error}
                 />

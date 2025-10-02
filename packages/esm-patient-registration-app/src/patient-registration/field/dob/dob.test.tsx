@@ -56,7 +56,8 @@ describe('Dob', () => {
               currentPhoto: '',
               isOffline: false,
               initialFormValues: initialFormValues,
-            }}>
+            }}
+          >
             <DobField />
           </PatientRegistrationContext.Provider>
         </Form>
@@ -91,7 +92,8 @@ describe('Dob', () => {
               currentPhoto: '',
               isOffline: false,
               initialFormValues: initialFormValues,
-            }}>
+            }}
+          >
             <DobField />
           </PatientRegistrationContext.Provider>
         </Form>

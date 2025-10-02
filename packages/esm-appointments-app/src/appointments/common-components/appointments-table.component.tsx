@@ -254,7 +254,9 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
                       (appointment) => String(appointment.appointmentId) === row.id,
                     );
 
-                    if (!matchingAppointment) return null;
+                    if (!matchingAppointment) {
+                      return null;
+                    }
 
                     const patientUuid = matchingAppointment.patient?.uuid;
                     const visitDate = dayjs(matchingAppointment.startDateTime);

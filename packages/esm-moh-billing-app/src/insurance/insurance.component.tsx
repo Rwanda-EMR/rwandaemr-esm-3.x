@@ -13,6 +13,7 @@ import {
   OverflowMenuItem,
   Pagination,
   Tag,
+  TableToolbarSearch,
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,6 @@ import styles from './insurance.scss';
 import { fetchInsuranceFirms, loadInsurancePolicies } from './insurance-resource';
 import dayjs from 'dayjs';
 import EditInsuranceModal from './edit-insurance.workspace';
-import { TableToolbarSearch } from '@carbon/react';
 import { launchWorkspace } from '@openmrs/esm-framework';
 
 const Insurance = ({ patientUuid }) => {
@@ -134,7 +134,9 @@ const Insurance = ({ patientUuid }) => {
       }
     };
 
-    if (patientUuid) loadPolicies();
+    if (patientUuid) {
+      loadPolicies();
+    }
   }, [patientUuid, refreshSignal, t]);
 
   const headers = [
@@ -196,7 +198,7 @@ const Insurance = ({ patientUuid }) => {
                   className={styles.searchbox}
                   isExpanded
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    (setSearchTerm(e.target.value), setPage(1));
+                    setSearchTerm(e.target.value), setPage(1);
                   }}
                   placeholder={t('searchPlaceholder', 'Search insurance...')}
                   size={'md'}

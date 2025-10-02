@@ -115,7 +115,9 @@ const GlobalBillHeader: React.FC<GlobalBillHeaderProps> = ({
   }, [insuranceCardNo, patientUuid, t]);
 
   const insuranceInfo = React.useMemo(() => {
-    if (!insuranceData) return null;
+    if (!insuranceData) {
+      return null;
+    }
 
     const formatRate = (rate) => {
       if (rate === null || rate === undefined) {

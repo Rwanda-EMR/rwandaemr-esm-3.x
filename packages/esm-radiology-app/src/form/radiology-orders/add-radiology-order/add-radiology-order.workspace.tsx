@@ -1,8 +1,8 @@
-import React, { useCallback, useState } from "react";
-import classNames from "classnames";
-import capitalize from "lodash-es/capitalize";
-import { useTranslation } from "react-i18next";
-import { Button } from "@carbon/react";
+import React, { useCallback, useState } from 'react';
+import classNames from 'classnames';
+import capitalize from 'lodash-es/capitalize';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@carbon/react';
 import {
   DefaultWorkspaceProps,
   age,
@@ -12,19 +12,17 @@ import {
   usePatient,
   launchWorkspace,
   ArrowLeftIcon,
-} from "@openmrs/esm-framework";
-import { TestTypeSearch } from "./radiology-type-search";
-import { RadiologyOrderForm } from "./radiology-order-form.component";
-import styles from "./add-radiology-order.scss";
-import { type RadiologyOrderBasketItem } from "../../../types";
+} from '@openmrs/esm-framework';
+import { TestTypeSearch } from './radiology-type-search';
+import { RadiologyOrderForm } from './radiology-order-form.component';
+import styles from './add-radiology-order.scss';
+import { type RadiologyOrderBasketItem } from '../../../types';
 
 export interface AddRadiologyOrderWorkspaceAdditionalProps {
   order?: RadiologyOrderBasketItem;
 }
 
-export interface AddRadiologyOrderWorkspace
-  extends DefaultWorkspaceProps,
-    AddRadiologyOrderWorkspaceAdditionalProps {}
+export interface AddRadiologyOrderWorkspace extends DefaultWorkspaceProps, AddRadiologyOrderWorkspaceAdditionalProps {}
 
 export default function AddRadiologyOrderWorkspace({
   order: initialOrder,
@@ -35,20 +33,16 @@ export default function AddRadiologyOrderWorkspace({
   const { t } = useTranslation();
 
   const { patient, isLoading: isLoadingPatient } = usePatient();
-  const [currentLabOrder, setCurrentLabOrder] = useState(
-    initialOrder as RadiologyOrderBasketItem
-  );
+  const [currentLabOrder, setCurrentLabOrder] = useState(initialOrder as RadiologyOrderBasketItem);
 
-  const isTablet = useLayoutType() === "tablet";
+  const isTablet = useLayoutType() === 'tablet';
 
-  const patientName = `${patient?.name?.[0]?.given?.join(" ")} ${
-    patient?.name?.[0].family
-  }`;
+  const patientName = `${patient?.name?.[0]?.given?.join(' ')} ${patient?.name?.[0].family}`;
 
   const cancelOrder = useCallback(() => {
     closeWorkspace({
       ignoreChanges: true,
-      onWorkspaceClose: () => launchWorkspace("order-basket"),
+      onWorkspaceClose: () => launchWorkspace('order-basket'),
     });
   }, [closeWorkspace]);
 
@@ -58,11 +52,10 @@ export default function AddRadiologyOrderWorkspace({
         <div className={styles.patientHeader}>
           <span className={styles.bodyShort02}>{patientName}</span>
           <span className={classNames(styles.text02, styles.bodyShort01)}>
-            {capitalize(patient?.gender)} &middot; {age(patient?.birthDate)}{" "}
-            &middot;{" "}
+            {capitalize(patient?.gender)} &middot; {age(patient?.birthDate)} &middot;{' '}
             <span>
               {formatDate(parseDate(patient?.birthDate), {
-                mode: "wide",
+                mode: 'wide',
                 time: false,
               })}
             </span>
@@ -78,7 +71,7 @@ export default function AddRadiologyOrderWorkspace({
             size="sm"
             onClick={cancelOrder}
           >
-            <span>{t("backToOrderBasket", "Back to order basket")}</span>
+            <span>{t('backToOrderBasket', 'Back to order basket')}</span>
           </Button>
         </div>
       )}

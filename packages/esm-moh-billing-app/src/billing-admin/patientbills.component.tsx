@@ -1,6 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { DataTable, Table, TableHead, TableRow, TableHeader, TableBody, TableCell, Loading, Tag, DatePicker, DatePickerInput } from '@carbon/react';
+import {
+  DataTable,
+  Table,
+  TableHead,
+  TableRow,
+  TableHeader,
+  TableBody,
+  TableCell,
+  Loading,
+  Tag,
+  DatePicker,
+  DatePickerInput,
+} from '@carbon/react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, showToast, useSession } from '@openmrs/esm-framework';
 import { getPatientBills, type PatientBill } from '../api/billing';
@@ -115,7 +127,12 @@ const PatientBills: React.FC = () => {
               <div className={styles.rightSection}>
                 <div className="cds--date-picker-input__wrapper">
                   <span>
-                    <DatePicker datePickerType="single" dateFormat="d-M-Y" value={selectedDate} onChange={handleDateChange}>
+                    <DatePicker
+                      datePickerType="single"
+                      dateFormat="d-M-Y"
+                      value={selectedDate}
+                      onChange={handleDateChange}
+                    >
                       <DatePickerInput
                         id="billing-date-picker"
                         placeholder="DD-MMM-YYYY"
@@ -135,7 +152,7 @@ const PatientBills: React.FC = () => {
             </div>
           </div>
         </div>
-        
+
         <div className={styles.tableContainer}>
           <DataTable rows={formatTableData(bills)} headers={headers}>
             {({ rows, headers, getHeaderProps, getTableProps }) => (
@@ -143,7 +160,9 @@ const PatientBills: React.FC = () => {
                 <TableHead>
                   <TableRow>
                     {headers.map((header) => (
-                      <TableHeader key={header.key} {...getHeaderProps({ header })}>{header.header}</TableHeader>
+                      <TableHeader key={header.key} {...getHeaderProps({ header })}>
+                        {header.header}
+                      </TableHeader>
                     ))}
                   </TableRow>
                 </TableHead>
@@ -167,7 +186,7 @@ const PatientBills: React.FC = () => {
         </div>
       </div>
     </div>
-      );
+  );
 };
 
 export default PatientBills;

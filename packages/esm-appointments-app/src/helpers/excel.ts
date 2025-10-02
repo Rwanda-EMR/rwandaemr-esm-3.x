@@ -27,8 +27,10 @@ export async function exportAppointmentsToSpreadsheet(
     appointments.map(async (appointment: Appointment) => {
       const matchingAppointment = rowData.find((row) => row.id === appointment.uuid);
       //const identifier = matchingAppointment?.identifier ?? appointment.appointmentId;
-      const identifier = appointment.patient.identifiers && appointment.patient.identifiers.length > 0
-        ? appointment.patient.identifiers[0].identifier : '--';
+      const identifier =
+        appointment.patient.identifiers && appointment.patient.identifiers.length > 0
+          ? appointment.patient.identifiers[0].identifier
+          : '--';
 
       const patientInfo = await fetchCurrentPatient(appointment.patient.uuid);
       const phoneNumber =

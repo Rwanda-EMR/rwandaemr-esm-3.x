@@ -20,10 +20,9 @@ import {
 import { fetchConsommationReport, fetchAllConsommationReport } from './api/billing-reports';
 import { getInsurances } from '../api/billing';
 import dayjs from 'dayjs';
-import { exportSingleRecordToPDF, exportToExcel, formatValue } from './utils/download-utils';
+import { exportSingleRecordToPDF, exportToExcel, formatToYMD, formatValue } from './utils/download-utils';
 import styles from './billing-reports.scss';
 import { useTranslation } from 'react-i18next';
-import { formatToYMD } from './utils/download-utils';
 import { showSnackbar } from '@openmrs/esm-framework';
 
 interface ReportRecord {
@@ -139,7 +138,9 @@ const ConsommationReport: React.FC = () => {
   };
 
   const handleExportClick = async () => {
-    if (!currentFilters) return;
+    if (!currentFilters) {
+      return;
+    }
 
     setLoading(true);
     try {
@@ -305,9 +306,7 @@ const ConsommationReport: React.FC = () => {
                                       <td className={styles.billingExpandedDetailLabel}>{t('id', 'ID')}</td>
                                       <td className={styles.billingExpandedDetailValue}>
                                         {formatValue(
-                                          recordMap
-                                            .get(row.id)!
-                                            .find((item) => item.column === 'id')?.value,
+                                          recordMap.get(row.id)!.find((item) => item.column === 'id')?.value,
                                         )}
                                       </td>
                                       <td className={styles.billingExpandedDetailLabel}>

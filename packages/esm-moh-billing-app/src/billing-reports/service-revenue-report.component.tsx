@@ -58,15 +58,10 @@ const ServiceRevenueReport: React.FC = () => {
     setCurrentFilters(filters);
 
     try {
-      const response = await fetchServiceRevenueReport(
-        filters.startDate,
-        filters.endDate,
-        1, 
-        pagination.pageSize
-      );
+      const response = await fetchServiceRevenueReport(filters.startDate, filters.endDate, 1, pagination.pageSize);
 
       setReportData(response.results);
-      setPagination(prev => ({
+      setPagination((prev) => ({
         ...prev,
         currentPage: 1,
         totalRecords: response.total,
@@ -95,20 +90,22 @@ const ServiceRevenueReport: React.FC = () => {
   };
 
   const handlePageChange = async ({ page, pageSize }: { page: number; pageSize: number }) => {
-    if (!hasSearched || !currentFilters) return;
+    if (!hasSearched || !currentFilters) {
+      return;
+    }
 
     setIsLoading(true);
-    
+
     try {
       const response = await fetchServiceRevenueReport(
         currentFilters.startDate,
         currentFilters.endDate,
         page,
-        pageSize
+        pageSize,
       );
 
       setReportData(response.results);
-      setPagination(prev => ({
+      setPagination((prev) => ({
         ...prev,
         currentPage: page,
         pageSize: pageSize,
@@ -226,12 +223,10 @@ const ServiceRevenueReport: React.FC = () => {
         </div>
       )}
 
-      {!hasSearched && !isLoading && (
-        <EmptyState displayText={headerTitle} headerTitle={headerTitle} />
-      )}
+      {!hasSearched && !isLoading && <EmptyState displayText={headerTitle} headerTitle={headerTitle} />}
 
       {hasSearched && !isLoading && !error && reportData.length === 0 && (
-        <EmptyState 
+        <EmptyState
           displayText={t('noDataFound', 'No Data Found')}
           headerTitle={t('noServiceRevenueData', 'No service revenue data found for the selected criteria')}
         />
@@ -240,14 +235,7 @@ const ServiceRevenueReport: React.FC = () => {
       {hasSearched && !isLoading && !error && reportData.length > 0 && (
         <div style={{ marginTop: '1rem' }}>
           <DataTable rows={transformedData} headers={primaryColumns}>
-            {({ 
-              rows, 
-              headers, 
-              getExpandedRowProps,
-              getRowProps, 
-              getTableProps, 
-              getHeaderProps,
-            }) => (
+            {({ rows, headers, getExpandedRowProps, getRowProps, getTableProps, getHeaderProps }) => (
               <>
                 <TableContainer>
                   <Table {...getTableProps()} size="sm" useZebraStyles>
@@ -279,8 +267,8 @@ const ServiceRevenueReport: React.FC = () => {
                                 </TableCell>
                               ))}
                             </TableExpandRow>
-                            <TableExpandedRow 
-                              colSpan={headers.length + 1} 
+                            <TableExpandedRow
+                              colSpan={headers.length + 1}
                               className="demo-expanded-td"
                               {...getExpandedRowProps({ row })}
                             >
@@ -293,86 +281,70 @@ const ServiceRevenueReport: React.FC = () => {
                                     <TableHead>
                                       <TableRow>
                                         {secondaryColumnsRow1.map((column) => (
-                                          <TableHeader key={column.key}>
-                                            {column.header}
-                                          </TableHeader>
+                                          <TableHeader key={column.key}>{column.header}</TableHeader>
                                         ))}
                                       </TableRow>
                                     </TableHead>
                                     <TableBody>
                                       <TableRow>
                                         {secondaryColumnsRow1.map((column) => (
-                                          <TableCell key={column.key}>
-                                            {transformedData[index][column.key]}
-                                          </TableCell>
+                                          <TableCell key={column.key}>{transformedData[index][column.key]}</TableCell>
                                         ))}
                                       </TableRow>
                                     </TableBody>
                                   </Table>
-                                  
+
                                   <div style={{ marginTop: '0.5rem' }}>
                                     <Table size="sm">
                                       <TableHead>
                                         <TableRow>
                                           {secondaryColumnsRow2.map((column) => (
-                                            <TableHeader key={column.key}>
-                                              {column.header}
-                                            </TableHeader>
+                                            <TableHeader key={column.key}>{column.header}</TableHeader>
                                           ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
                                           {secondaryColumnsRow2.map((column) => (
-                                            <TableCell key={column.key}>
-                                              {transformedData[index][column.key]}
-                                            </TableCell>
+                                            <TableCell key={column.key}>{transformedData[index][column.key]}</TableCell>
                                           ))}
                                         </TableRow>
                                       </TableBody>
                                     </Table>
                                   </div>
-                                  
+
                                   <div style={{ marginTop: '0.5rem' }}>
                                     <Table size="sm">
                                       <TableHead>
                                         <TableRow>
                                           {secondaryColumnsRow3.map((column) => (
-                                            <TableHeader key={column.key}>
-                                              {column.header}
-                                            </TableHeader>
+                                            <TableHeader key={column.key}>{column.header}</TableHeader>
                                           ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
                                           {secondaryColumnsRow3.map((column) => (
-                                            <TableCell key={column.key}>
-                                              {transformedData[index][column.key]}
-                                            </TableCell>
+                                            <TableCell key={column.key}>{transformedData[index][column.key]}</TableCell>
                                           ))}
                                         </TableRow>
                                       </TableBody>
                                     </Table>
                                   </div>
-                                  
+
                                   <div style={{ marginTop: '0.5rem' }}>
                                     <Table size="sm">
                                       <TableHead>
                                         <TableRow>
                                           {secondaryColumnsRow4.map((column) => (
-                                            <TableHeader key={column.key}>
-                                              {column.header}
-                                            </TableHeader>
+                                            <TableHeader key={column.key}>{column.header}</TableHeader>
                                           ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
                                           {secondaryColumnsRow4.map((column) => (
-                                            <TableCell key={column.key}>
-                                              {transformedData[index][column.key]}
-                                            </TableCell>
+                                            <TableCell key={column.key}>{transformedData[index][column.key]}</TableCell>
                                           ))}
                                         </TableRow>
                                       </TableBody>
@@ -387,7 +359,7 @@ const ServiceRevenueReport: React.FC = () => {
                     </TableBody>
                   </Table>
                 </TableContainer>
-                
+
                 {pagination.totalRecords > pagination.pageSize && (
                   <Pagination
                     page={pagination.currentPage}

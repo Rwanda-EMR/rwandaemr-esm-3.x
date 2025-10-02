@@ -26,14 +26,16 @@ function DashboardExtension({ dashboardLinkConfig }: { dashboardLinkConfig: Dash
       className={classNames('cds--side-nav__link', {
         'active-left-nav-link': navLink.match(name),
       })}
-      to={`${spaBasePath}/${name}`}>
+      to={`${spaBasePath}/${name}`}
+    >
       {t('appointments', 'Appointments')}
     </ConfigurableLink>
   );
 }
 
-export const createDashboardLink = (dashboardLinkConfig: DashboardLinkConfig) => () => (
-  <BrowserRouter>
-    <DashboardExtension dashboardLinkConfig={dashboardLinkConfig} />
-  </BrowserRouter>
-);
+export const createDashboardLink = (dashboardLinkConfig: DashboardLinkConfig) => () =>
+  (
+    <BrowserRouter>
+      <DashboardExtension dashboardLinkConfig={dashboardLinkConfig} />
+    </BrowserRouter>
+  );

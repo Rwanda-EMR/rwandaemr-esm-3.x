@@ -1,4 +1,4 @@
-import  React, { useMemo} from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './metrics-cards.scss';
 
@@ -9,7 +9,7 @@ interface CardProps {
 
 const Card: React.FC<CardProps> = ({ title, count }) => {
   const { t } = useTranslation();
-  
+
   const formattedCount = useMemo(() => `RWF ${count.toFixed(2)}`, [count]);
 
   return (

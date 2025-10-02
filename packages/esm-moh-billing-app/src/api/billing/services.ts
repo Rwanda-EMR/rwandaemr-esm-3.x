@@ -118,22 +118,26 @@ export const getBillableServiceId = async (
       errorHandler.handleWarning(
         'No serviceId found in billable service response',
         { billableService },
-        { component: 'billing-api', action: 'getBillableServiceId' }
+        { component: 'billing-api', action: 'getBillableServiceId' },
       );
       return null;
     } else {
       errorHandler.handleWarning(
         'No billable services found for the selected combination',
         { serviceCategoryId, facilityServicePriceId },
-        { component: 'billing-api', action: 'getBillableServiceId' }
+        { component: 'billing-api', action: 'getBillableServiceId' },
       );
       return null;
     }
   } catch (error) {
     errorHandler.handleError(
       error,
-      { component: 'billing-api', action: 'getBillableServiceId', metadata: { serviceCategoryId, facilityServicePriceId } },
-      { title: 'Error fetching billable service', kind: 'error' }
+      {
+        component: 'billing-api',
+        action: 'getBillableServiceId',
+        metadata: { serviceCategoryId, facilityServicePriceId },
+      },
+      { title: 'Error fetching billable service', kind: 'error' },
     );
     return null;
   }

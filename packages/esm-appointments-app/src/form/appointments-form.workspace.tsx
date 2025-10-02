@@ -15,6 +15,7 @@ import {
   TextArea,
   TimePicker,
   TimePickerSelect,
+  Search,
 } from '@carbon/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -45,7 +46,6 @@ import type { Appointment, RecurringPattern } from '../types';
 import { useSelectedDateContext } from '../hooks/selected-date-context';
 import styles from './appointments-form.scss';
 import { useConceptAnswers } from '../hooks/useConceptAnswers';
-import { Search } from '@carbon/react';
 import { useSearchableLocations } from '../hooks/useSearchableLocations';
 
 // Enable dayjs UTC plugin for timezone handling
@@ -73,13 +73,13 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
       ? 'PM'
       : 'AM'
     : new Date().getHours() >= 12
-      ? 'PM'
-      : 'AM';
+    ? 'PM'
+    : 'AM';
   const defaultTimeFormat = appointmentDateTime
     ? editedAppointmentTimeFormat
     : new Date().getHours() >= 12
-      ? 'PM'
-      : 'AM';
+    ? 'PM'
+    : 'AM';
 
   const [searchTerm, setSearchTerm] = useState(appointment?.location?.name || '');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(appointment?.location?.name || '');
@@ -114,13 +114,13 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
   const defaultStartDate = appointmentDateTime
     ? new Date(appointmentDateTime)
     : selectedDate
-      ? new Date(selectedDate)
-      : new Date();
+    ? new Date(selectedDate)
+    : new Date();
   const defaultStartDateText = appointmentDateTime
     ? dayjs(new Date(appointmentDateTime)).format(dateFormat)
     : selectedDate
-      ? dayjs(selectedDate).format(dateFormat)
-      : dayjs(new Date()).format(dateFormat);
+    ? dayjs(selectedDate).format(dateFormat)
+    : dayjs(new Date()).format(dateFormat);
 
   const defaultAppointmentStartTime = appointmentDateTime
     ? dayjs(new Date(appointmentDateTime)).format('hh:mm')
@@ -384,7 +384,9 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
       // Optimistically update the appointments cache
       if (appointmentsData) {
         mutatePatientAppointments((currentData) => {
-          if (!currentData) return currentData;
+          if (!currentData) {
+            return currentData;
+          }
 
           const currentResults = (currentData as any)?.data?.results || [];
           const updatedResults = [...currentResults, newAppointment];
@@ -472,11 +474,11 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
     [setSearchTerm],
   );
 
-  if (isLoading)
+  if (isLoading) {
     return (
       <InlineLoading className={styles.loader} description={`${t('loading', 'Loading')} ...`} role="progressbar" />
     );
-
+  }
   return (
     <Form onSubmit={handleSubmit(handleSaveAppointment)}>
       <Stack gap={4}>
@@ -535,9 +537,17 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
                           {searchableLocations.locations.map((location) => (
                             <div
                               key={location.uuid}
+                              role="button"
+                              tabIndex={0}
                               onClick={() => {
                                 setValue('location', location.uuid);
                                 setSearchTerm(location.display); // Show selected location name in search input
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  setValue('location', location.uuid);
+                                  setSearchTerm(location.display);
+                                }
                               }}
                               style={{
                                 padding: '0.75rem',
@@ -545,6 +555,7 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
                                 borderBottom: '1px solid #e0e0e0',
                                 backgroundColor: 'white',
                                 transition: 'background-color 0.2s',
+                                outline: 'none',
                               }}
                               onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f0f8ff')}
                               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'white')}

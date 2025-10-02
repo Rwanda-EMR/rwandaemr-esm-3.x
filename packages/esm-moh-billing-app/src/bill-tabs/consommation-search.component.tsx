@@ -232,19 +232,23 @@ const ConsommationSearch = () => {
         const mapped = (data?.results || []).map(transformToRow);
 
         let filtered = mapped;
-        if (statusFilter === 'open') filtered = mapped.filter((r: any) => !r.isClosed);
-        if (statusFilter === 'closed') filtered = mapped.filter((r: any) => r.isClosed);
+        if (statusFilter === 'open') {
+          filtered = mapped.filter((r: any) => !r.isClosed);
+        }
+        if (statusFilter === 'closed') {
+          filtered = mapped.filter((r: any) => r.isClosed);
+        }
 
         setRows(filtered);
 
         const usedTotal =
           searchCategory === 'id'
             ? filtered.length
-            : ((typeof data?.total === 'number' ? data.total : undefined) ??
+            : (typeof data?.total === 'number' ? data.total : undefined) ??
               (typeof data?.count === 'number' ? data.count : undefined) ??
               (typeof data?.totalCount === 'number' ? data.totalCount : undefined) ??
               (typeof data?.paging?.total === 'number' ? data.paging.total : undefined) ??
-              filtered.length);
+              filtered.length;
         setTotal(Number(usedTotal));
       } catch (e: any) {
         if (e?.status === 404) {
@@ -318,15 +322,23 @@ const ConsommationSearch = () => {
 
   const renderExpanded = (rowId: string) => {
     const details = expandedDetails[rowId];
-    if (!details) return <div className={styles.expandedContent}>{t('loading', 'Loading...')}</div>;
+    if (!details) {
+      return <div className={styles.expandedContent}>{t('loading', 'Loading...')}</div>;
+    }
 
     const policyRate = insuranceDetails[rowId]?.insuranceRate;
     const insuranceRate = typeof policyRate === 'number' ? policyRate : 0;
 
     const computeItemName = (item: any, departmentName: string) => {
-      if (item?.service?.facilityServicePrice?.name) return item.service.facilityServicePrice.name;
-      if (item?.serviceOtherDescription) return item.serviceOtherDescription;
-      if (item?.serviceOther) return item.serviceOther;
+      if (item?.service?.facilityServicePrice?.name) {
+        return item.service.facilityServicePrice.name;
+      }
+      if (item?.serviceOtherDescription) {
+        return item.serviceOtherDescription;
+      }
+      if (item?.serviceOther) {
+        return item.serviceOther;
+      }
       return `${departmentName || 'Unknown Department'} Service Item`;
     };
 
@@ -421,8 +433,8 @@ const ConsommationSearch = () => {
                 searchCategory === 'id'
                   ? t('consommationPlaceholder', 'Enter consommation ID')
                   : searchCategory === 'name'
-                    ? t('patientNamePlaceholder', 'Search by patient name')
-                    : t('insuranceCardPlaceholder', 'Search by Insurance Card No.')
+                  ? t('patientNamePlaceholder', 'Search by patient name')
+                  : t('insuranceCardPlaceholder', 'Search by Insurance Card No.')
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}

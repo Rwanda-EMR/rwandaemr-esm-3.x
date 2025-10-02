@@ -1,10 +1,10 @@
-import React from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Radiology from "./radiology.component";
-import { WorkspaceContainer } from "@openmrs/esm-framework";
+import React from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import Radiology from './radiology.component';
+import { WorkspaceContainer } from '@openmrs/esm-framework';
 
 const Root: React.FC = () => {
-  const baseName = window.getOpenmrsSpaBase() + "home/radiology";
+  const baseName = window.getOpenmrsSpaBase() + 'home/radiology';
 
   return (
     <BrowserRouter basename={baseName}>

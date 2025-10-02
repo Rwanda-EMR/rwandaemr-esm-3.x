@@ -73,7 +73,9 @@ const GlobalBillInsuranceInfo: React.FC<GlobalBillInsuranceInfoProps> = ({ globa
   }, [globalBillId, t]);
 
   const insuranceInfo = React.useMemo(() => {
-    if (!insuranceData) return null;
+    if (!insuranceData) {
+      return null;
+    }
 
     const formatRate = (rate) => {
       if (rate === null || rate === undefined) {

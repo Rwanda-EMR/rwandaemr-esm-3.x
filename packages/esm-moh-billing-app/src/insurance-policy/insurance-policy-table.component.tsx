@@ -13,6 +13,13 @@ import {
   TableContainer,
   Tile,
   Layer,
+  TableToolbarSearch,
+  Tag,
+  TableExpandHeader,
+  TableExpandRow,
+  TableExpandedRow,
+  OverflowMenu,
+  OverflowMenuItem,
 } from '@carbon/react';
 import {
   ErrorState,
@@ -24,15 +31,6 @@ import {
 } from '@openmrs/esm-framework';
 import { EmptyDataIllustration } from '@openmrs/esm-patient-common-lib';
 import { Umbrella } from '@carbon/react/icons';
-import {
-  TableToolbarSearch,
-  Tag,
-  TableExpandHeader,
-  TableExpandRow,
-  TableExpandedRow,
-  OverflowMenu,
-  OverflowMenuItem,
-} from '@carbon/react';
 import styles from './insurance-policy-table.scss';
 import { useInsurancePolicy } from './insurance-policy.resource';
 import EditInsuranceModal from '../insurance/edit-insurance.workspace';

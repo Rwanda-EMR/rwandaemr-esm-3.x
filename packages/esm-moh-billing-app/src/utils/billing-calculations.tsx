@@ -78,7 +78,9 @@ export const calculateRemainingDue = (patientDue: number, paidAmount: number): s
  * @returns {string} The change amount as a formatted string
  */
 export const calculateChange = (receivedCash: string, paymentAmount: string): string => {
-  if (!receivedCash || !paymentAmount) return '-1.0';
+  if (!receivedCash || !paymentAmount) {
+    return '-1.0';
+  }
 
   const received = parseFloat(receivedCash);
   const payment = parseFloat(paymentAmount);
@@ -169,8 +171,12 @@ export const computePaymentStatus = (item: ConsommationItem): 'PAID' | 'PARTIALL
   const itemTotal = (item.quantity || 1) * (item.unitPrice || 0);
   const paidAmount = item.paidAmount || 0;
 
-  if (paidAmount >= itemTotal) return 'PAID';
-  if (paidAmount > 0 && paidAmount < itemTotal) return 'PARTIALLY_PAID';
+  if (paidAmount >= itemTotal) {
+    return 'PAID';
+  }
+  if (paidAmount > 0 && paidAmount < itemTotal) {
+    return 'PARTIALLY_PAID';
+  }
   return 'UNPAID';
 };
 
@@ -180,7 +186,9 @@ export const computePaymentStatus = (item: ConsommationItem): 'PAID' | 'PARTIALL
  * @returns {string} Payment status: 'PAID', 'PARTIALLY_PAID', or 'UNPAID'
  */
 export const computeConsommationPaymentStatus = (items: ConsommationItem[]): string => {
-  if (!items || items.length === 0) return 'UNPAID';
+  if (!items || items.length === 0) {
+    return 'UNPAID';
+  }
 
   const totalAmount = items.reduce((sum, item) => {
     return sum + (item.quantity || 1) * (item.unitPrice || 0);
@@ -190,8 +198,12 @@ export const computeConsommationPaymentStatus = (items: ConsommationItem[]): str
     return sum + (item.paidAmount || 0);
   }, 0);
 
-  if (paidAmount >= totalAmount) return 'PAID';
-  if (paidAmount > 0 && paidAmount < totalAmount) return 'PARTIALLY_PAID';
+  if (paidAmount >= totalAmount) {
+    return 'PAID';
+  }
+  if (paidAmount > 0 && paidAmount < totalAmount) {
+    return 'PARTIALLY_PAID';
+  }
   return 'UNPAID';
 };
 

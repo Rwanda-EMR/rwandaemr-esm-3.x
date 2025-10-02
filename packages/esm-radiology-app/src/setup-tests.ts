@@ -1,2 +1,2 @@
-import "@testing-library/jest-dom/extend-expect";
-global.getOpenmrsSpaBase = () => "/openmrs/spa/";
+import '@testing-library/jest-dom';
+global.getOpenmrsSpaBase = () => '/openmrs/spa/';

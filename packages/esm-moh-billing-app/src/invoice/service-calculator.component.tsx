@@ -65,11 +65,15 @@ const ServiceCalculator: React.FC<ServiceCalculatorProps> = ({ patientUuid, insu
 
   // Helper function to determine if current selection is for medications/drugs
   const isDrugCategory = useCallback(() => {
-    if (!serviceCategoryId || !serviceCategories.length) return false;
+    if (!serviceCategoryId || !serviceCategories.length) {
+      return false;
+    }
 
     const selectedCategory = serviceCategories.find((cat) => cat.serviceCategoryId?.toString() === serviceCategoryId);
 
-    if (!selectedCategory) return false;
+    if (!selectedCategory) {
+      return false;
+    }
 
     const categoryName = selectedCategory.name.toLowerCase();
 
@@ -132,7 +136,9 @@ const ServiceCalculator: React.FC<ServiceCalculatorProps> = ({ patientUuid, insu
 
   const fetchServiceCategories = useCallback(
     async (departmentId: string) => {
-      if (!departmentId) return;
+      if (!departmentId) {
+        return;
+      }
 
       setIsLoadingServiceCategories(true);
       setServiceCategories([]);
@@ -166,7 +172,9 @@ const ServiceCalculator: React.FC<ServiceCalculatorProps> = ({ patientUuid, insu
 
   const fetchBillableServices = useCallback(
     async (serviceCategoryId: string) => {
-      if (!serviceCategoryId) return;
+      if (!serviceCategoryId) {
+        return;
+      }
 
       setIsLoadingBillableServices(true);
       setBillableServices([]);
@@ -249,10 +257,14 @@ const ServiceCalculator: React.FC<ServiceCalculatorProps> = ({ patientUuid, insu
 
     const actualQuantity = currentQuantity || quantity;
 
-    if (!validateInputs()) return;
+    if (!validateInputs()) {
+      return;
+    }
 
     const service = billableServices.find((s) => s.serviceId?.toString() === serviceId);
-    if (!service) return;
+    if (!service) {
+      return;
+    }
 
     try {
       const billableServiceId = await getBillableServiceId(serviceCategoryId, serviceId);
@@ -450,8 +462,8 @@ const ServiceCalculator: React.FC<ServiceCalculatorProps> = ({ patientUuid, insu
                     isLoadingBillableServices
                       ? t('loading', 'Loading...')
                       : billableServices.length === 0
-                        ? t('noServicesAvailable', 'No services available')
-                        : t('pleaseSelect', 'Please select')
+                      ? t('noServicesAvailable', 'No services available')
+                      : t('pleaseSelect', 'Please select')
                   }
                   items={billableServices.map((svc) => ({
                     id: svc.serviceId?.toString() || '',

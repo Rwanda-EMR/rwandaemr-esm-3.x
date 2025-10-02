@@ -1,8 +1,8 @@
-import React from "react";
-import { useTranslation } from "react-i18next";
-import { Tile, Button } from "@carbon/react";
-import styles from "./summary-tile.scss";
-import { ArrowRight } from "@carbon/react/icons";
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Tile, Button } from '@carbon/react';
+import styles from './summary-tile.scss';
+import { ArrowRight } from '@carbon/react/icons';
 
 interface SummaryTileProps {
   label: string;
@@ -11,12 +11,7 @@ interface SummaryTileProps {
   children?: React.ReactNode;
 }
 
-const SummaryTile: React.FC<SummaryTileProps> = ({
-  label,
-  value,
-  headerLabel,
-  children,
-}) => {
+const SummaryTile: React.FC<SummaryTileProps> = ({ label, value, headerLabel, children }) => {
   const { t } = useTranslation();
 
   return (
@@ -29,12 +24,10 @@ const SummaryTile: React.FC<SummaryTileProps> = ({
         <div></div>
         <Button
           kind="ghost"
-          renderIcon={() => (
-            <ArrowRight size={16} className={styles.arrowIcon} />
-          )}
-          iconDescription={t("view", "View ")}
+          renderIcon={() => <ArrowRight size={16} className={styles.arrowIcon} />}
+          iconDescription={t('view', 'View ')}
         >
-          {t("view", "View ")}
+          {t('view', 'View ')}
           &nbsp;
         </Button>
       </div>

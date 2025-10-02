@@ -1,17 +1,15 @@
-import { DatePicker, DatePickerInput } from "@carbon/react";
-import { useAppContext } from "@openmrs/esm-framework";
-import dayjs from "dayjs";
-import React from "react";
-import { useTranslation } from "react-i18next";
-import styles from "./orders-date-range-picker.scss";
-import { DateFilterContext } from "../../types";
+import { DatePicker, DatePickerInput } from '@carbon/react';
+import { useAppContext } from '@openmrs/esm-framework';
+import dayjs from 'dayjs';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import styles from './orders-date-range-picker.scss';
+import { DateFilterContext } from '../../types';
 
 export const OrdersDateRangePicker = () => {
   const currentDate = new Date();
-  const { dateRange, setDateRange } = useAppContext<DateFilterContext>(
-    "radiology-date-filter"
-  ) ?? {
-    dateRange: [dayjs().startOf("day").toDate(), new Date()],
+  const { dateRange, setDateRange } = useAppContext<DateFilterContext>('radiology-date-filter') ?? {
+    dateRange: [dayjs().startOf('day').toDate(), new Date()],
     setDateRange: () => {},
   };
 
@@ -23,7 +21,7 @@ export const OrdersDateRangePicker = () => {
 
   return (
     <>
-      <p>{t("filter", "Filter")}:</p>
+      <p>{t('filter', 'Filter')}:</p>
       <div className={styles.datePickerWrapper}>
         <DatePicker
           datePickerType="range"
@@ -32,16 +30,8 @@ export const OrdersDateRangePicker = () => {
           maxDate={currentDate.toISOString()}
           value={dateRange}
         >
-          <DatePickerInput
-            id="date-picker-input-id-start"
-            placeholder="dd/mm/yyyy"
-            size="md"
-          />
-          <DatePickerInput
-            id="date-picker-input-id-finish"
-            placeholder="dd/mm/yyyy"
-            size="md"
-          />
+          <DatePickerInput id="date-picker-input-id-start" placeholder="dd/mm/yyyy" size="md" />
+          <DatePickerInput id="date-picker-input-id-finish" placeholder="dd/mm/yyyy" size="md" />
         </DatePicker>
       </div>
     </>

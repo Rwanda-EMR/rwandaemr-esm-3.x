@@ -85,7 +85,8 @@ describe('Demographics section', () => {
               currentPhoto: 'TEST',
               isOffline: true,
               setCapturePhotoProps: (value) => {},
-            }}>
+            }}
+          >
             <DemographicsSection fields={['name', 'gender', 'dob']} />
           </PatientRegistrationContext.Provider>
         </Form>

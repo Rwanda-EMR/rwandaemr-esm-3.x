@@ -26,7 +26,9 @@ class ErrorHandler {
    * Only logs errors and warnings - no info/debug to avoid unexpected console usage
    */
   private log(level: LogLevel, message: string, data?: any, context?: ErrorContext) {
-    if (!this.isDevelopment) return;
+    if (!this.isDevelopment) {
+      return;
+    }
 
     const timestamp = new Date().toISOString();
     const contextStr = context ? ` [${context.component}${context.action ? `::${context.action}` : ''}]` : '';

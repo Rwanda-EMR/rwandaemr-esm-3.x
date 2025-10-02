@@ -121,12 +121,16 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
 
     const allPaid = useMemo(() => {
       const values = Object.values(consommationStatuses);
-      if (values.length === 0) return true;
+      if (values.length === 0) {
+        return true;
+      }
       return values.every((s) => s === 'PAID');
     }, [consommationStatuses]);
 
     const globalBillDisplayStatus = useMemo(() => {
-      if (isClosedLocal) return 'CLOSED';
+      if (isClosedLocal) {
+        return 'CLOSED';
+      }
       return '';
     }, [isClosedLocal]);
 
@@ -249,7 +253,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
     const fetchInsuranceRates = useCallback(
       async (consommationId: string) => {
         const cached = ratesCacheRef.current[consommationId];
-        if (cached) return cached;
+        if (cached) {
+          return cached;
+        }
 
         try {
           const rates = await getConsommationRates(consommationId, globalBillId);
@@ -269,7 +275,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
     );
 
     const fetchConsommations = useCallback(async () => {
-      if (!globalBillId) return;
+      if (!globalBillId) {
+        return;
+      }
 
       setIsLoading(true);
       setPaidItemsWithReceivedCash(new Set());
@@ -318,7 +326,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
 
     const syncWithServer = useCallback(async () => {
       try {
-        if (!globalBillId) return;
+        if (!globalBillId) {
+          return;
+        }
 
         await fetchConsommations();
 
@@ -481,7 +491,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
 
     const refreshConsommation = useCallback(
       async (consommationId: string) => {
-        if (refreshingConsommations.has(consommationId)) return; // Prevent multiple simultaneous refreshes
+        if (refreshingConsommations.has(consommationId)) {
+          return;
+        } // Prevent multiple simultaneous refreshes
 
         setRefreshingConsommations((prev) => new Set([...prev, consommationId]));
 
@@ -541,11 +553,15 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
 
     // Ensure expanded consommations auto-load their items after any refresh
     useEffect(() => {
-      if (expandedConsommations.size === 0 || consommationsWithItems.length === 0) return;
+      if (expandedConsommations.size === 0 || consommationsWithItems.length === 0) {
+        return;
+      }
 
       consommationsWithItems.forEach((c) => {
         const id = c.consommationId?.toString();
-        if (!id) return;
+        if (!id) {
+          return;
+        }
         if (expandedConsommations.has(id) && !c.itemsLoaded && !c.isLoadingItems) {
           // Re-fetch items for expanded panels that lost their loaded state after a refresh
           loadConsommationItems(id);
@@ -555,7 +571,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
 
     // Refresh insurance rates for all consommations when global bill changes
     const refreshAllInsuranceRates = useCallback(async () => {
-      if (consommationsWithItems.length === 0) return;
+      if (consommationsWithItems.length === 0) {
+        return;
+      }
 
       const ratePromises = consommationsWithItems.map(async (consommation) => {
         if (consommation.consommationId) {
@@ -613,7 +631,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
             let attempts = 0;
             while (attempts < POLL_ATTEMPTS) {
               const latest = await getGlobalBillById(globalBillId);
-              if (latest?.closed === true) break;
+              if (latest?.closed === true) {
+                break;
+              }
               await new Promise((res) => setTimeout(res, POLL_DELAY_MS));
               attempts += 1;
             }
@@ -675,7 +695,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
       (consommationId: string, itemIndex: number) => {
         const consommation = consommationsWithItems.find((c) => c.consommationId?.toString() === consommationId);
 
-        if (!consommation) return;
+        if (!consommation) {
+          return;
+        }
 
         const updatedConsommations = consommationsWithItems.map((c) => {
           if (c.consommationId?.toString() === consommationId) {
@@ -732,7 +754,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
     const calculateSelectedUnpaidItemsTotal = () => {
       return selectedItems.reduce((total, selectedItem) => {
         const item = selectedItem.item;
-        if (isActuallyPaid(item)) return total;
+        if (isActuallyPaid(item)) {
+          return total;
+        }
 
         const itemTotal = (item.quantity || 1) * (item.unitPrice || 0);
         const paidAmount = item.paidAmount || 0;
@@ -927,7 +951,9 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
           const byOwner = bill?.admission?.insurancePolicy?.owner?.display as string | undefined;
           if (byOwner) {
             const parts = byOwner.split(' - ');
-            if (parts.length > 1) return parts[1];
+            if (parts.length > 1) {
+              return parts[1];
+            }
             return byOwner;
           }
           return (
@@ -1430,11 +1456,11 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
                       isClosedLocal
                         ? t('closedBillNoPay', 'Cannot pay on a closed bill')
                         : selectedItems.length > 0 && !hasUnpaidSelectedItems()
-                          ? t(
-                              'onlyPaidItemsSelected',
-                              'Only paid items are selected. Select unpaid items to make payment.',
-                            )
-                          : ''
+                        ? t(
+                            'onlyPaidItemsSelected',
+                            'Only paid items are selected. Select unpaid items to make payment.',
+                          )
+                        : ''
                     }
                   >
                     {t('paySelected', 'Pay Selected')}

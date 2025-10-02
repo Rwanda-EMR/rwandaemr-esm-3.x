@@ -71,7 +71,9 @@ export const useInsuranceVerification = (): UseInsuranceVerificationReturn => {
    * Extracts insurance policy ID from response
    */
   const extractInsurancePolicyId = (policyResponse: any): number | null => {
-    if (!policyResponse?.results?.length) return null;
+    if (!policyResponse?.results?.length) {
+      return null;
+    }
 
     const policy = policyResponse.results[0];
     return policy?.insurancePolicyId ? parseInt(policy.insurancePolicyId.toString(), 10) : null;

@@ -5,7 +5,7 @@ import { type Bill, type MappedBill } from '../types';
 
 /**
  * Fetches and formats bills by patient UUID
- * 
+ *
  * @param patientUuid - Patient UUID to fetch bills for
  * @returns Object containing bills and loading/error states
  */
@@ -30,7 +30,7 @@ export const usePatientBill = (patientUuid: string) => {
 
 /**
  * Fetches and formats bills by insurance card number
- * 
+ *
  * @param insuranceCardNo - Insurance card number to fetch bills for
  * @returns Object containing bills and loading/error states
  */
@@ -55,7 +55,7 @@ export const useInsuranceCardBill = (insuranceCardNo: string) => {
 
 /**
  * Maps raw bill data to a formatted structure
- * 
+ *
  * @param bill - Raw bill data from the API
  * @returns Formatted bill object
  */

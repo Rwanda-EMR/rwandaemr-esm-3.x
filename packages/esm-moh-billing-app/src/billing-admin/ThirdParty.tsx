@@ -72,7 +72,9 @@ const ThirdParty: React.FC<ThirdPartyProps> = ({ showAddButton = true }) => {
   }, [t]);
 
   const filteredThirdParties = useMemo(() => {
-    if (!searchTerm) return thirdParties;
+    if (!searchTerm) {
+      return thirdParties;
+    }
     return thirdParties.filter((party) => party.name.toLowerCase().includes(searchTerm.toLowerCase()));
   }, [thirdParties, searchTerm]);
 

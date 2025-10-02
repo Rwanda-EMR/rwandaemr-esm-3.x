@@ -94,7 +94,8 @@ const RelationshipView: React.FC<RelationshipViewProps> = ({
             kind="ghost"
             iconDescription={t('deleteRelationshipTooltipText', 'Delete')}
             hasIconOnly
-            onClick={deleteRelationship}>
+            onClick={deleteRelationship}
+          >
             <TrashCan size={16} className={styles.trashCan} />
           </Button>
         </div>
@@ -127,7 +128,8 @@ const RelationshipView: React.FC<RelationshipViewProps> = ({
             labelText={t('relationship', 'Relationship')}
             onChange={handleRelationshipTypeChange}
             name={`relationships[${index}].relationshipType`}
-            defaultValue={relationship?.relationshipType ?? 'placeholder-item'}>
+            defaultValue={relationship?.relationshipType ?? 'placeholder-item'}
+          >
             <SelectItem
               disabled
               hidden
@@ -180,8 +182,8 @@ export const RelationshipsSection = () => {
         aIsToB.display === bIsToA.display
           ? tmp.push(aIsToB)
           : bIsToA.display === 'Patient'
-            ? tmp.push(aIsToB, { display: `Patient (${aIsToB.display})`, uuid: type.uuid, direction: 'bIsToA' })
-            : tmp.push(aIsToB, bIsToA);
+          ? tmp.push(aIsToB, { display: `Patient (${aIsToB.display})`, uuid: type.uuid, direction: 'bIsToA' })
+          : tmp.push(aIsToB, bIsToA);
       });
       setDisplayRelationshipTypes(tmp);
     }
@@ -227,7 +229,8 @@ export const RelationshipsSection = () => {
                     relatedPersonUuid: '',
                     action: 'ADD',
                   })
-                }>
+                }
+              >
                 {t('addRelationshipButtonText', 'Add Relationship')}
               </Button>
             </div>

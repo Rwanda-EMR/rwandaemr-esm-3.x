@@ -31,8 +31,8 @@ export function setIdentifierSource(
     identifierValue: autoGeneration
       ? 'auto-generated'
       : identifierValue !== 'auto-generated'
-        ? identifierValue
-        : initialValue,
+      ? identifierValue
+      : initialValue,
   };
 }
 
@@ -125,7 +125,8 @@ export const Identifiers: React.FC = () => {
             kind="ghost"
             className={styles.configureIdentifiersButton}
             onClick={() => setShowIdentifierOverlay(true)}
-            size={isDesktop(layout) ? 'sm' : 'md'}>
+            size={isDesktop(layout) ? 'sm' : 'md'}
+          >
             {t('configure', 'Configure')} <ArrowRight size={16} />
           </Button>
         </div>
