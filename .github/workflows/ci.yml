@@ -83,6 +83,9 @@ jobs:
           node-version: 20
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Install dependencies
+        run: yarn install --immutable
+
       - name: Publish all workspaces
         run: yarn config set npmAuthToken "${NODE_AUTH_TOKEN}" && yarn run ci:prepublish
         env:
