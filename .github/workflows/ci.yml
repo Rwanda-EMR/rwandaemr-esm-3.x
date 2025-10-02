@@ -54,7 +54,7 @@ jobs:
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: packages
+          name: rwandaemr_build_artefacts
           path: packages/**/dist
 
   pre_release:
@@ -75,7 +75,16 @@ jobs:
       - name: Download Artifacts
         uses: actions/download-artifact@v4
         with:
-          name: packages
+          name: rwandaemr_build_artefacts
+          path: ./rwandaemr_build_artefacts
+
+      - name: Restore dist folders to packages
+        run: |
+          for pkg in rwandaemr_build_artefacts/*; do
+            if [ -d "$pkg/dist" ]; then
+              rsync -a "packages/$pkg/dist/" "$pkg/dist/" || true
+            fi
+          done
 
       - name: Version
         run: yarn workspaces foreach --worktree --topological --exclude @rwandaemr/esm-3.x-apps version "$(node -e "console.log(require('semver').inc(require('./package.json').version, 'patch'))")-pre.${{ github.run_number }}"
