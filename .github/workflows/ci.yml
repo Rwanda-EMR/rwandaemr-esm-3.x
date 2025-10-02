@@ -39,6 +39,9 @@ jobs:
       - name: Verify
         run: yarn run verify
 
+      - name: Install Playwright Browsers
+        run: yarn playwright install --with-deps
+
       - name: Run tests
         run: yarn run test-e2e
 
