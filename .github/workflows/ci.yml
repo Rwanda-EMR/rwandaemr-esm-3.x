@@ -76,15 +76,6 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: packages
-          path: packages/**/dist
-
-      - name: Restore dist folders to packages
-        run: |
-          for pkg in packages/*; do
-            if [ -d "$pkg/dist" ]; then
-              rsync -a "packages/$pkg/dist/" "$pkg/dist/" || true
-            fi
-          done
 
       - name: Version
         run: yarn workspaces foreach --worktree --topological --exclude @rwandaemr/esm-3.x-apps version "$(node -e "console.log(require('semver').inc(require('./package.json').version, 'patch'))")-pre.${{ github.run_number }}"
