@@ -1,4 +1,6 @@
-export const dashboardMeta = {
+import { type DashboardLinkConfig } from '@openmrs/esm-patient-common-lib';
+
+export const dashboardMeta: DashboardLinkConfig & { slot: string; hideDashboardTitle: boolean } = {
   slot: 'patient-chart-dashboard-slot',
   title: 'Billing',
   path: 'billing-listing',
@@ -6,7 +8,7 @@ export const dashboardMeta = {
   icon: 'omrs-icon-money',
 };
 
-export const insuranceDashboardMeta = {
+export const insuranceDashboardMeta: DashboardLinkConfig & { slot: string; hideDashboardTitle: boolean } = {
   slot: 'patient-chart-dashboard-slot',
   title: 'Insurance',
   path: 'insurance',
@@ -14,7 +16,7 @@ export const insuranceDashboardMeta = {
   icon: 'omrs-icon-table',
 };
 
-export const admissionDashboard = {
+export const admissionDashboard: DashboardLinkConfig & { slot: string; hideDashboardTitle: boolean } = {
   slot: 'patient-chart-dashboard-slot',
   title: 'Admission',
   path: 'admission-information',
