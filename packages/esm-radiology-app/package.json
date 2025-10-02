@@ -1,5 +1,5 @@
 {
-  "name": "@rwanda/esm-radiology-app",
+  "name": "@rwandaemr/esm-radiology-app",
   "version": "3.1.2",
   "description": "An OpenMRS seed application for building microfrontends",
   "license": "MPL-2.0",

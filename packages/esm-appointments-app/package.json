@@ -1,5 +1,5 @@
 {
-  "name": "@rwanda/esm-appointments-app",
+  "name": "@rwandaemr/esm-appointments-app",
   "version": "1.0.0",
   "description": "Appointments front-end module for Rwanda",
   "browser": "dist/esm-rwandaemr-appointments-app.js",

@@ -17,7 +17,7 @@ import {
   missedAppointmentsPanelConfigSchema,
 } from './scheduled-appointments-config-schema';
 
-const moduleName = '@rwanda/esm-appointments-app';
+const moduleName = '@rwandaemr/esm-appointments-app';
 
 const options = {
   featureName: 'appointments',

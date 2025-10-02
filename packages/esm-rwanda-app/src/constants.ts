@@ -29,4 +29,4 @@ export const MESSAGES = {
   },
 };
 
-export const moduleName = '@rwanda/esm-rwanda-app';
+export const moduleName = '@rwandaemr/esm-rwanda-app';

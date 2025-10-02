@@ -69,7 +69,7 @@
       ],
       "launchOptions": {
         "displayText": "Add",
-        "moduleName": "@rwanda/esm-rwanda-app"
+        "moduleName": "@rwandaemr/esm-rwanda-app"
       },
       "formList": [
         {
@@ -138,7 +138,7 @@
       ],
       "launchOptions": {
         "displayText": "Add",
-        "moduleName": "@rwanda/esm-rwanda-app"
+        "moduleName": "@rwandaemr/esm-rwanda-app"
       },
       "formList": [
         {
@@ -207,7 +207,7 @@
       ],
       "launchOptions": {
         "displayText": "Add",
-        "moduleName": "@rwanda/esm-rwanda-app"
+        "moduleName": "@rwandaemr/esm-rwanda-app"
       },
       "formList": [
         {

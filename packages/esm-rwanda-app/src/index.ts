@@ -7,10 +7,10 @@ import labManagementNavigationButton from './app-menu-navigation/lab-management-
 import primaryCareNavigationButton from './app-menu-navigation/primary-care-navigation';
 import { registerPostSubmissionAction } from '@openmrs/esm-form-engine-lib';
 
-const moduleName = '@rwanda/esm-rwanda-app';
+const moduleName = '@rwandaemr/esm-rwanda-app';
 
 const options = {
-  featureName: '@rwanda/esm-rwanda-app',
+  featureName: '@rwandaemr/esm-rwanda-app',
   moduleName,
 };
 

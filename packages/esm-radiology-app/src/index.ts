@@ -8,7 +8,7 @@ import radiologyInstructionsModal from './radiology-tabs/test-ordered/radiology-
 import ReviewOrderDialog from './radiology-tabs/review-ordered/review-radiology-report-dialog/review-radiology-report-dialog.component';
 import RadiologyOrderBasketPanelExtension from './form/radiology-orders/radiology-order-basket-panel/radiology-order-basket-panel.extension';
 import radiologyRejectReasonModal from './radiology-tabs/test-ordered/reject-order-dialog/radiology-reject-reason.component';
-const moduleName = '@rwanda/esm-radiology-app';
+const moduleName = '@rwandaemr/esm-radiology-app';
 
 const options = {
   featureName: 'rwanda/esm-rwanda-app',
