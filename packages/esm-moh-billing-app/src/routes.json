@@ -5,15 +5,15 @@
     "webservices.rest": "^2.24.0"
   },
   "pages": [
-   {
-     "component": "billingAdminHome",
-     "route":"billing-admin"
-   },
-   {
-    "component": "billingReportsDashboard",
-    "route": "billing/reports"
-  }
- ],
+    {
+      "component": "billingAdminHome",
+      "route": "billing-admin"
+    },
+    {
+      "component": "billingReportsDashboard",
+      "route": "billing/reports"
+    }
+  ],
   "extensions": [
     {
       "component": "root",
@@ -73,8 +73,7 @@
         "slot": "rwanda-billing-app-slot"
       }
     },
-
-    {      
+    {
       "slot": "system-admin-page-card-link-slot",
       "component": "billableServicesCardLink",
       "name": "rwanda-billable-services-admin-card-link"
@@ -130,7 +129,7 @@
       "meta": {
         "columnSpan": 5
       }
-    },       
+    },
     {
       "name": "rwanda-admission-patient-summary",
       "component": "admissionHistory",

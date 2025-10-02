@@ -1,18 +1,12 @@
-import React from "react";
-import styles from "./radiology-summary-tiles.scss";
-import {
-  AssignedExtension,
-  useConnectedExtensions,
-  Extension,
-} from "@openmrs/esm-framework";
-import { ComponentContext } from "@openmrs/esm-framework/src/internal";
+import React from 'react';
+import styles from './radiology-summary-tiles.scss';
+import { AssignedExtension, useConnectedExtensions, Extension } from '@openmrs/esm-framework';
+import { ComponentContext } from '@openmrs/esm-framework/src/internal';
 
 const RadiologySummaryTiles: React.FC = () => {
-  const radiologyTileSlot = "radiology-tiles-slot";
+  const radiologyTileSlot = 'radiology-tiles-slot';
 
-  const tilesExtensions = useConnectedExtensions(
-    radiologyTileSlot
-  ) as AssignedExtension[];
+  const tilesExtensions = useConnectedExtensions(radiologyTileSlot) as AssignedExtension[];
 
   return (
     <div className={styles.cardContainer}>

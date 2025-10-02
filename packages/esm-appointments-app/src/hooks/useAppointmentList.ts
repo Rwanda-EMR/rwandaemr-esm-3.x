@@ -72,7 +72,9 @@ export const useAppointmentList = (appointmentState: string, startIndexOrDate: n
   );
 
   const results = useMemo(() => {
-    if (!data?.data) return [];
+    if (!data?.data) {
+      return [];
+    }
     const apiData = data.data as any[];
 
     const filteredAppointments = Array.isArray(apiData)

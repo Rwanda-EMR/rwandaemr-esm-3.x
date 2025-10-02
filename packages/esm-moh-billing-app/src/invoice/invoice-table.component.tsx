@@ -164,7 +164,9 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
 
   const filteredRows = useMemo(() => {
     const term = (searchTerm || '').trim().toLowerCase();
-    if (!term) return rows;
+    if (!term) {
+      return rows;
+    }
     return rows.filter((r) => {
       const hay = `${r.patientName || ''} ${r.policyNumber || ''} ${r.globalBillId || ''} ${
         r.billIdentifier || ''
@@ -271,10 +273,15 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
           };
         }
         let serviceIdForPayload;
-        if (item.billableServiceId) serviceIdForPayload = item.billableServiceId;
-        else if (item.originalData?.serviceId) serviceIdForPayload = item.originalData.serviceId;
-        else if (item.facilityServicePriceId) serviceIdForPayload = item.facilityServicePriceId;
-        else serviceIdForPayload = item.serviceId;
+        if (item.billableServiceId) {
+          serviceIdForPayload = item.billableServiceId;
+        } else if (item.originalData?.serviceId) {
+          serviceIdForPayload = item.originalData.serviceId;
+        } else if (item.facilityServicePriceId) {
+          serviceIdForPayload = item.facilityServicePriceId;
+        } else {
+          serviceIdForPayload = item.serviceId;
+        }
 
         itemsByDepartment[item.departmentId].items.push({
           serviceId: serviceIdForPayload,
@@ -332,14 +339,18 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
       }
 
       if (successCount === 0) {
-        if (errors.length > 0) throw new Error(`Failed to create consommations: ${errors.join('. ')}`);
-        else throw new Error('Failed to create any consommations. Please check the console for details.');
+        if (errors.length > 0) {
+          throw new Error(`Failed to create consommations: ${errors.join('. ')}`);
+        } else {
+          throw new Error('Failed to create any consommations. Please check the console for details.');
+        }
       } else {
         const successMessage =
           totalItemsCreated === 1 ? `Added 1 item to the bill.` : `Added ${totalItemsCreated} items to the bill.`;
         let finalMessage = successMessage;
-        if (errors.length > 0)
+        if (errors.length > 0) {
           finalMessage += ` Note: Some items could not be added. Please check the console for details.`;
+        }
         showToast({
           title: t('itemsAdded', 'Items Added'),
           description: finalMessage,
@@ -416,7 +427,9 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
         const byOwner = bill?.admission?.insurancePolicy?.owner?.display as string | undefined;
         if (byOwner) {
           const parts = byOwner.split(' - ');
-          if (parts.length > 1) return parts[1];
+          if (parts.length > 1) {
+            return parts[1];
+          }
           return byOwner;
         }
         return (
@@ -462,7 +475,9 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
     }
   };
 
-  if (isLoading) return <DataTableSkeleton columnCount={headers.length} rowCount={5} />;
+  if (isLoading) {
+    return <DataTableSkeleton columnCount={headers.length} rowCount={5} />;
+  }
 
   if (error) {
     return (
@@ -592,7 +607,9 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
         totalItems={total}
         pageSizes={[10, 20, 50, 100]}
         onChange={({ page: p, pageSize: ps }) => {
-          if (ps !== pageSize) setPageSize(ps);
+          if (ps !== pageSize) {
+            setPageSize(ps);
+          }
           setPage(p);
         }}
       />
@@ -751,7 +768,9 @@ const InvoiceTableWithIdentifiers: React.FC<InvoiceTableWithIdentifiersProps> = 
   const [showError, setShowError] = useState(false);
 
   const filteredLineItems = useMemo(() => {
-    if (!debouncedSearchTerm) return results || [];
+    if (!debouncedSearchTerm) {
+      return results || [];
+    }
     const term = String(debouncedSearchTerm).toLowerCase().trim();
     return (results || []).filter((lineItem: any) => {
       const hay = `${lineItem?.item || ''} ${lineItem?.globalBillId || ''} ${
@@ -778,7 +797,9 @@ const InvoiceTableWithIdentifiers: React.FC<InvoiceTableWithIdentifiersProps> = 
     () =>
       (filteredLineItems || [])
         ?.map((item: any) => {
-          if (!item) return null;
+          if (!item) {
+            return null;
+          }
           const statusContent = {
             content: (() => {
               const status = item.paymentStatus || 'UNPAID';
@@ -900,10 +921,15 @@ const InvoiceTableWithIdentifiers: React.FC<InvoiceTableWithIdentifiersProps> = 
           };
         }
         let serviceIdForPayload;
-        if (item.billableServiceId) serviceIdForPayload = item.billableServiceId;
-        else if (item.originalData?.serviceId) serviceIdForPayload = item.originalData.serviceId;
-        else if (item.facilityServicePriceId) serviceIdForPayload = item.facilityServicePriceId;
-        else serviceIdForPayload = item.serviceId;
+        if (item.billableServiceId) {
+          serviceIdForPayload = item.billableServiceId;
+        } else if (item.originalData?.serviceId) {
+          serviceIdForPayload = item.originalData.serviceId;
+        } else if (item.facilityServicePriceId) {
+          serviceIdForPayload = item.facilityServicePriceId;
+        } else {
+          serviceIdForPayload = item.serviceId;
+        }
 
         itemsByDepartment[item.departmentId].items.push({
           serviceId: serviceIdForPayload,
@@ -961,14 +987,18 @@ const InvoiceTableWithIdentifiers: React.FC<InvoiceTableWithIdentifiersProps> = 
       }
 
       if (successCount === 0) {
-        if (errors.length > 0) throw new Error(`Failed to create consommations: ${errors.join('. ')}`);
-        else throw new Error('Failed to create any consommations. Please check the console for details.');
+        if (errors.length > 0) {
+          throw new Error(`Failed to create consommations: ${errors.join('. ')}`);
+        } else {
+          throw new Error('Failed to create any consommations. Please check the console for details.');
+        }
       } else {
         const successMessage =
           totalItemsCreated === 1 ? `Added 1 item to the bill.` : `Added ${totalItemsCreated} items to the bill.`;
         let finalMessage = successMessage;
-        if (errors.length > 0)
+        if (errors.length > 0) {
           finalMessage += ` Note: Some items could not be added. Please check the console for details.`;
+        }
         showToast({
           title: t('itemsAdded', 'Items Added'),
           description: finalMessage,

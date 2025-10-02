@@ -36,12 +36,7 @@ const ServiceActions: React.FC<ServiceActionsProps> = ({ service, responsiveSize
 
   return (
     <Layer className={styles.layer}>
-      <OverflowMenu
-        align="left"
-        aria-label={t('actionsMenu', 'Actions menu')}
-        flipped
-        selectorPrimaryFocus={'#edit'}
-      >
+      <OverflowMenu align="left" aria-label={t('actionsMenu', 'Actions menu')} flipped selectorPrimaryFocus={'#edit'}>
         <OverflowMenuItem
           className={styles.menuItem}
           id="edit"
@@ -99,7 +94,9 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
   }, [t]);
 
   const filteredServices = useMemo(() => {
-    if (!searchTerm) return services;
+    if (!searchTerm) {
+      return services;
+    }
     return services.filter(
       (service) =>
         service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

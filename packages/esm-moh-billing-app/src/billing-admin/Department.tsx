@@ -63,7 +63,9 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
   }, [t]); // Only depend on variables that are stable
 
   const filteredDepartments = useMemo(() => {
-    if (!searchTerm) return departments;
+    if (!searchTerm) {
+      return departments;
+    }
     return departments.filter(
       (department) =>
         department.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

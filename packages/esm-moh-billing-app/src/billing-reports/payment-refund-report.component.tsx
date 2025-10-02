@@ -73,7 +73,9 @@ const PaymentRefundReport: React.FC = () => {
   };
 
   const handleExportClick = async () => {
-    if (!currentFilters) return;
+    if (!currentFilters) {
+      return;
+    }
 
     setLoading(true);
     try {
@@ -156,12 +158,16 @@ const PaymentRefundReport: React.FC = () => {
   const getPageSizes = () => [50];
 
   const formatDateTime = (raw: unknown) => {
-    if (raw == null) return '-';
+    if (raw == null) {
+      return '-';
+    }
 
     if (Array.isArray(raw)) {
       const parts = raw.map((n) => Number(n));
       const [y, m, d, hh = 0, mm = 0, ss = 0] = parts;
-      if (!y || !m || !d) return '-';
+      if (!y || !m || !d) {
+        return '-';
+      }
       const jsDate = new Date(y, m - 1, d, hh, mm, ss);
       const djs = dayjs(jsDate);
       return djs.isValid() ? djs.format('YYYY-MM-DD HH:mm') : '-';
@@ -213,7 +219,9 @@ const PaymentRefundReport: React.FC = () => {
               itemMap[item.column] = formatValue(item.value);
             }
           });
-          return `${idx + 1}. ${itemMap.service_name || '-'}\t${itemMap.qty_paid || '-'}\t${itemMap.refund_qty || '-'}\t${itemMap.unit_price || '-'}\t${itemMap.refund_reason || '-'}`;
+          return `${idx + 1}. ${itemMap.service_name || '-'}\t${itemMap.qty_paid || '-'}\t${
+            itemMap.refund_qty || '-'
+          }\t${itemMap.unit_price || '-'}\t${itemMap.refund_reason || '-'}`;
         })
         .join('\n');
 
@@ -381,7 +389,9 @@ const PaymentRefundReport: React.FC = () => {
           secondaryButtonText={t('close', 'Close')}
           onRequestClose={closeModal}
           onRequestSubmit={() => {
-            if (!selectedRecord) return;
+            if (!selectedRecord) {
+              return;
+            }
             const formattedRecord = selectedRecord.record.map((item) => ({
               column: item.column,
               value: formatValue(item.value),

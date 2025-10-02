@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo } from "react";
-import classNames from "classnames";
-import { useTranslation } from "react-i18next";
+import React, { useEffect, useMemo } from 'react';
+import classNames from 'classnames';
+import { useTranslation } from 'react-i18next';
 import {
   DataTable,
   type DataTableHeader,
@@ -11,17 +11,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@carbon/react";
-import { PatientChartPagination } from "@openmrs/esm-patient-common-lib";
-import {
-  formatDatetime,
-  parseDate,
-  useLayoutType,
-  usePagination,
-} from "@openmrs/esm-framework";
-import { type Appointment } from "../types";
-import { PatientAppointmentsActionMenu } from "./patient-appointments-action-menu.component";
-import styles from "./patient-appointments-table.scss";
+} from '@carbon/react';
+import { PatientChartPagination } from '@openmrs/esm-patient-common-lib';
+import { formatDatetime, parseDate, useLayoutType, usePagination } from '@openmrs/esm-framework';
+import { type Appointment } from '../types';
+import { PatientAppointmentsActionMenu } from './patient-appointments-action-menu.component';
+import styles from './patient-appointments-table.scss';
 
 const pageSize = 10;
 
@@ -62,19 +57,13 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
 
   // FIXED: Create filtered appointments list to exclude cancelled/retired appointments
   const filteredAppointments = useMemo(
-    () => patientAppointments.filter(
-      (a) => a.status !== "Cancelled" && a.status !== "RETIRED",
-    ),
-    [patientAppointments]
+    () => patientAppointments.filter((a) => a.status !== 'Cancelled' && a.status !== 'RETIRED'),
+    [patientAppointments],
   );
 
-  const {
-    results: paginatedAppointments,
-    currentPage,
-    goTo,
-  } = usePagination(filteredAppointments, pageSize);
+  const { results: paginatedAppointments, currentPage, goTo } = usePagination(filteredAppointments, pageSize);
 
-  const isTablet = useLayoutType() === "tablet";
+  const isTablet = useLayoutType() === 'tablet';
 
   useEffect(() => {
     if (switchedView && currentPage !== 1) {
@@ -84,11 +73,11 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
 
   const tableHeaders: Array<typeof DataTableHeader> = useMemo(
     () => [
-      { key: "date", header: t("date", "Date") },
-      { key: "reason", header: t("reason", "Reason") },
-      { key: "service", header: t("service", "Service") },
-      { key: "location", header: t("location", "Location") },
-      { key: "notes", header: t("notes", "Notes") },
+      { key: 'date', header: t('date', 'Date') },
+      { key: 'reason', header: t('reason', 'Reason') },
+      { key: 'service', header: t('service', 'Service') },
+      { key: 'location', header: t('location', 'Location') },
+      { key: 'notes', header: t('notes', 'Notes') },
     ],
     [t],
   );
@@ -98,26 +87,33 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
       (paginatedAppointments as AppointmentWithExtras[])?.map((appointment) => {
         // Helper function to safely convert any value to string
         const safeStringify = (value: any): string => {
-          if (value === null || value === undefined) return "——";
-          if (typeof value === "string") return value;
-          if (typeof value === "number") return value.toString();
-          if (typeof value === "object") {
-            if (value.display) return value.display;
-            if (value.name) return value.name;
-            return "——";
+          if (value === null || value === undefined) {
+            return '——';
           }
-          return "——";
+          if (typeof value === 'string') {
+            return value;
+          }
+          if (typeof value === 'number') {
+            return value.toString();
+          }
+          if (typeof value === 'object') {
+            if (value.display) {
+              return value.display;
+            }
+            if (value.name) {
+              return value.name;
+            }
+            return '——';
+          }
+          return '——';
         };
 
         // Handle reason display
-        let reasonValue = "——";
+        let reasonValue = '——';
         if (appointment.reason?.value) {
-          if (typeof appointment.reason.value === "string") {
+          if (typeof appointment.reason.value === 'string') {
             reasonValue = appointment.reason.value;
-          } else if (
-            typeof appointment.reason.value === "object" &&
-            appointment.reason.value.display
-          ) {
+          } else if (typeof appointment.reason.value === 'object' && appointment.reason.value.display) {
             reasonValue = appointment.reason.value.display;
           }
         } else if (appointment.comments) {
@@ -130,13 +126,13 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
         const getNotesValue = (appointment: AppointmentWithExtras): string => {
           // Check for actual notes in the note field
           const noteValue = appointment.note;
-          if (noteValue && typeof noteValue === "string" && noteValue.trim() !== "") {
+          if (noteValue && typeof noteValue === 'string' && noteValue.trim() !== '') {
             return noteValue.trim();
           }
 
           // Check for actual notes in the comments field
           const commentsValue = appointment.comments;
-          if (commentsValue && typeof commentsValue === "string" && commentsValue.trim() !== "") {
+          if (commentsValue && typeof commentsValue === 'string' && commentsValue.trim() !== '') {
             // Make sure comments is not the same as the reason to avoid duplication
             const commentsStr = commentsValue.trim();
             if (commentsStr !== reasonValue) {
@@ -145,7 +141,7 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
           }
 
           // If no actual notes, return "——"
-          return "——";
+          return '——';
         };
 
         // Use OpenMRS framework date formatting for consistent timezone handling
@@ -155,8 +151,8 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
             const dateToFormat = appointment.appointmentDate || appointment.startDateTime;
 
             if (!dateToFormat) {
-              console.warn("No date field found in appointment:", appointment);
-              return "——";
+              console.warn('No date field found in appointment:', appointment);
+              return '——';
             }
 
             // Parse the date using OpenMRS parseDate utility
@@ -164,16 +160,16 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
             const parsedDate = parseDate(dateToFormat);
 
             if (!parsedDate) {
-              console.warn("Failed to parse appointment date:", dateToFormat);
-              return "——";
+              console.warn('Failed to parse appointment date:', dateToFormat);
+              return '——';
             }
 
             // Format using OpenMRS framework's date formatting functions
             // This ensures consistent timezone handling and locale-aware display
             return formatDatetime(parsedDate, { mode: 'wide' });
           } catch (error) {
-            console.error("Error formatting appointment date:", error);
-            return "——";
+            console.error('Error formatting appointment date:', error);
+            return '——';
           }
         };
 
@@ -181,11 +177,8 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
           id: appointment.uuid || appointment.appointmentId,
           date: formatAppointmentDateTime(appointment),
           reason: reasonValue,
-          service: safeStringify(appointment.service?.name) || "——",
-          location:
-            safeStringify(appointment.location?.display) ||
-            safeStringify(appointment.location?.name) ||
-            "——",
+          service: safeStringify(appointment.service?.name) || '——',
+          location: safeStringify(appointment.location?.display) || safeStringify(appointment.location?.name) || '——',
           notes: getNotesValue(appointment),
         };
       }),
@@ -194,13 +187,7 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
 
   return (
     <div>
-      <DataTable
-        rows={tableRows}
-        headers={tableHeaders}
-        isSortable
-        size={isTablet ? "lg" : "sm"}
-        useZebraStyles
-      >
+      <DataTable rows={tableRows} headers={tableHeaders} isSortable size={isTablet ? 'lg' : 'sm'} useZebraStyles>
         {({ rows, headers, getHeaderProps, getTableProps }) => (
           <TableContainer>
             <Table className={styles.table} {...getTableProps()}>
@@ -209,10 +196,7 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
                   {headers.map((header) => (
                     <TableHeader
                       key={header.key}
-                      className={classNames(
-                        styles.productiveHeading01,
-                        styles.text02,
-                      )}
+                      className={classNames(styles.productiveHeading01, styles.text02)}
                       {...getHeaderProps({
                         header,
                         isSortable: header.isSortable,
@@ -231,20 +215,21 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
                       <TableCell key={cell.id}>
                         {(() => {
                           const value = cell.value?.content ?? cell.value;
-                          if (typeof value === "object" && value !== null) {
-                            if (value.display) return value.display;
-                            if (value.name) return value.name;
-                            return "——";
+                          if (typeof value === 'object' && value !== null) {
+                            if (value.display) {
+                              return value.display;
+                            }
+                            if (value.name) {
+                              return value.name;
+                            }
+                            return '——';
                           }
-                          return value || "——";
+                          return value || '——';
                         })()}
                       </TableCell>
                     ))}
                     <TableCell className="cds--table-column-menu">
-                      <PatientAppointmentsActionMenu
-                        appointment={paginatedAppointments[i]}
-                        patientUuid={patientUuid}
-                      />
+                      <PatientAppointmentsActionMenu appointment={paginatedAppointments[i]} patientUuid={patientUuid} />
                     </TableCell>
                   </TableRow>
                 ))}

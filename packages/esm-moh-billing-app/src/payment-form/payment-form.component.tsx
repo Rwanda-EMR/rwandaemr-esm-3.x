@@ -213,7 +213,9 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
   const calculateSelectedItemsTotal = useCallback(() => {
     return localSelectedItems.reduce((total, selectedItemInfo) => {
       const item = selectedItemInfo.item;
-      if (item.selected === false) return total;
+      if (item.selected === false) {
+        return total;
+      }
 
       const itemTotal = (item.quantity || 1) * (item.unitPrice || 0);
       const paidAmount = item.paidAmount || 0;
@@ -230,7 +232,9 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
   // Fetch insurance rates using the same method as embedded consommations
   useEffect(() => {
     const fetchInsuranceRates = async () => {
-      if (!globalBillId || !isOpen) return;
+      if (!globalBillId || !isOpen) {
+        return;
+      }
 
       setInsuranceInfo((prev) => ({ ...prev, isLoading: true }));
       try {
@@ -284,7 +288,9 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
       }
     };
 
-    if (isOpen) fetchInsuranceRates();
+    if (isOpen) {
+      fetchInsuranceRates();
+    }
   }, [globalBillId, isOpen]);
 
   // Initialize modal state when opened
@@ -434,7 +440,9 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
 
   const handleUserInput = useCallback(
     (_: string) => {
-      if (isFormReady && formInitializedRef.current) userModifiedFormRef.current = true;
+      if (isFormReady && formInitializedRef.current) {
+        userModifiedFormRef.current = true;
+      }
     },
     [isFormReady],
   );
@@ -511,24 +519,18 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
     hasPaymentMethod,
   ]);
 
-  const groupedAllItems = localSelectedItems.reduce(
-    (groups, s) => {
-      const { consommationId, consommationService } = s;
-      if (!groups[consommationId]) {
-        groups[consommationId] = {
-          consommationId,
-          consommationService,
-          items: [] as (ConsommationItem & { selected?: boolean })[],
-        };
-      }
-      groups[consommationId].items.push(s.item);
-      return groups;
-    },
-    {} as Record<
-      string,
-      { consommationId: string; consommationService: string; items: (ConsommationItem & { selected?: boolean })[] }
-    >,
-  );
+  const groupedAllItems = localSelectedItems.reduce((groups, s) => {
+    const { consommationId, consommationService } = s;
+    if (!groups[consommationId]) {
+      groups[consommationId] = {
+        consommationId,
+        consommationService,
+        items: [] as (ConsommationItem & { selected?: boolean })[],
+      };
+    }
+    groups[consommationId].items.push(s.item);
+    return groups;
+  }, {} as Record<string, { consommationId: string; consommationService: string; items: (ConsommationItem & { selected?: boolean })[] }>);
 
   const computeItemPaymentStatusLocal = (item: ConsommationItem & { selected?: boolean }): string => {
     const status = computePaymentStatus(item);
@@ -601,7 +603,11 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
   };
 
   const autoFillPaymentAmounts = useCallback(() => {
-    if (!isFormReady || !paymentAmount) return;
+    if (!isFormReady || !paymentAmount) {
+      {
+        return;
+      }
+    }
 
     const amountToFill = paymentAmount;
 
@@ -620,18 +626,32 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
     if (hasPaymentMethod('mixed')) {
       if (!mixedIremboPayAmount && !mixedCashAmount && !mixedDepositAmount) {
         const availableMethods = [];
-        if (hasPaymentMethod('irembopay')) availableMethods.push('irembopay');
-        if (hasPaymentMethod('cash')) availableMethods.push('cash');
-        if (hasPaymentMethod('deposit')) availableMethods.push('deposit');
+        if (hasPaymentMethod('irembopay')) {
+          availableMethods.push('irembopay');
+        }
+        if (hasPaymentMethod('cash')) {
+          availableMethods.push('cash');
+        }
+        if (hasPaymentMethod('deposit')) {
+          availableMethods.push('deposit');
+        }
 
         if (availableMethods.length === 1) {
-          if (availableMethods[0] === 'irembopay') setMixedIremboPayAmount(amountToFill);
-          else if (availableMethods[0] === 'cash') setMixedCashAmount(amountToFill);
-          else if (availableMethods[0] === 'deposit') setMixedDepositAmount(amountToFill);
+          if (availableMethods[0] === 'irembopay') {
+            setMixedIremboPayAmount(amountToFill);
+          } else if (availableMethods[0] === 'cash') {
+            setMixedCashAmount(amountToFill);
+          } else if (availableMethods[0] === 'deposit') {
+            setMixedDepositAmount(amountToFill);
+          }
         } else {
-          if (availableMethods.includes('irembopay')) setMixedIremboPayAmount(amountToFill);
-          else if (availableMethods.includes('cash')) setMixedCashAmount(amountToFill);
-          else if (availableMethods.includes('deposit')) setMixedDepositAmount(amountToFill);
+          if (availableMethods.includes('irembopay')) {
+            setMixedIremboPayAmount(amountToFill);
+          } else if (availableMethods.includes('cash')) {
+            setMixedCashAmount(amountToFill);
+          } else if (availableMethods.includes('deposit')) {
+            setMixedDepositAmount(amountToFill);
+          }
         }
       }
     }
@@ -718,27 +738,45 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
   };
 
   const isFormValid = () => {
-    if (!isValid || paymentError || paymentSuccess || insuranceInfo.isLoading || !isFormReady) return false;
+    if (!isValid || paymentError || paymentSuccess || insuranceInfo.isLoading || !isFormReady) {
+      return false;
+    }
     const hasSelectedItems = localSelectedItems.some((s) => s.item.selected === true);
     const hasPaymentMethodSelected = selectedPaymentMethods.length > 0;
 
-    if (!hasPaymentMethodSelected) return false;
+    if (!hasPaymentMethodSelected) {
+      return false;
+    }
 
     if (hasPaymentMethod('irembopay')) {
-      if (!phoneNumber || !/^07\d{8}$/.test(phoneNumber)) return false;
-      if (!iremboPayAmount || parseFloat(iremboPayAmount) <= 0) return false;
-      if (!isIremboPayInitiated) return false;
+      if (!phoneNumber || !/^07\d{8}$/.test(phoneNumber)) {
+        return false;
+      }
+      if (!iremboPayAmount || parseFloat(iremboPayAmount) <= 0) {
+        return false;
+      }
+      if (!isIremboPayInitiated) {
+        return false;
+      }
     }
 
     if (hasPaymentMethod('mixed')) {
-      if (!phoneNumber || !/^07\d{8}$/.test(phoneNumber)) return false;
+      if (!phoneNumber || !/^07\d{8}$/.test(phoneNumber)) {
+        return false;
+      }
       const totalMixedAmount =
         parseFloat(mixedIremboPayAmount || '0') +
         parseFloat(mixedCashAmount || '0') +
         parseFloat(mixedDepositAmount || '0');
-      if (totalMixedAmount <= 0) return false;
-      if (parseFloat(mixedDepositAmount || '0') > parseFloat(depositBalance)) return false;
-      if (parseFloat(mixedIremboPayAmount || '0') > 0 && !isIremboPayInitiated) return false;
+      if (totalMixedAmount <= 0) {
+        return false;
+      }
+      if (parseFloat(mixedDepositAmount || '0') > parseFloat(depositBalance)) {
+        return false;
+      }
+      if (parseFloat(mixedIremboPayAmount || '0') > 0 && !isIremboPayInitiated) {
+        return false;
+      }
     }
 
     return hasSelectedItems && !isSubmitting;
@@ -820,20 +858,17 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
       const actuallySelected = localSelectedItems.filter((s) => s.item.selected === true);
 
       // Group selected by consommation
-      const groups = actuallySelected.reduce(
-        (acc, s) => {
-          if (!acc[s.consommationId]) {
-            acc[s.consommationId] = {
-              consommationId: s.consommationId,
-              consommationService: s.consommationService,
-              items: [] as ConsommationItem[],
-            };
-          }
-          acc[s.consommationId].items.push(s.item);
-          return acc;
-        },
-        {} as Record<string, { consommationId: string; consommationService: string; items: ConsommationItem[] }>,
-      );
+      const groups = actuallySelected.reduce((acc, s) => {
+        if (!acc[s.consommationId]) {
+          acc[s.consommationId] = {
+            consommationId: s.consommationId,
+            consommationService: s.consommationService,
+            items: [] as ConsommationItem[],
+          };
+        }
+        acc[s.consommationId].items.push(s.item);
+        return acc;
+      }, {} as Record<string, { consommationId: string; consommationService: string; items: ConsommationItem[] }>);
 
       let remainingPayment = enteredAmount;
       const paymentPromises: Array<{
@@ -869,7 +904,9 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
       }
 
       for (const consommationGroup of Object.values(groups)) {
-        if (remainingPayment <= 0) break;
+        if (remainingPayment <= 0) {
+          break;
+        }
 
         const full = await getConsommationById(consommationGroup.consommationId);
         if (!full?.patientBill?.patientBillId) {
@@ -896,7 +933,9 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
         });
 
         for (const item of sorted) {
-          if (remain <= 0) break;
+          if (remain <= 0) {
+            break;
+          }
 
           const itemTotal = (item.quantity || 1) * (item.unitPrice || 0);
           const paidAmount = item.paidAmount || 0;
@@ -1022,8 +1061,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
             failed.length > 0
               ? t('partialPaymentSuccess', 'Some payments were processed successfully')
               : isPartialPayment
-                ? t('partialPaymentProcessed', 'Partial payment has been processed successfully')
-                : t('paymentProcessed', 'Payment has been processed successfully'),
+              ? t('partialPaymentProcessed', 'Partial payment has been processed successfully')
+              : t('paymentProcessed', 'Payment has been processed successfully'),
           kind: failed.length > 0 ? 'warning' : 'success',
         });
       } else {
@@ -1064,10 +1103,10 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
               {paymentData.paymentMethod === 'cash'
                 ? t('cash', 'Cash')
                 : paymentData.paymentMethod === 'deposit'
-                  ? t('deposit', 'Deposit')
-                  : paymentData.paymentMethod === 'irembopay'
-                    ? t('iremboPay', 'Irembo Pay')
-                    : t('mixedPayment', 'Mixed Payment')}
+                ? t('deposit', 'Deposit')
+                : paymentData.paymentMethod === 'irembopay'
+                ? t('iremboPay', 'Irembo Pay')
+                : t('mixedPayment', 'Mixed Payment')}
             </span>
           </div>
           {paymentData.receivedCash && (
@@ -1346,8 +1385,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
                                   isLoadingPhoneNumber
                                     ? t('loadingPhoneNumber', 'Loading phone number...')
                                     : field.value
-                                      ? t('phoneNumberAutoFilled', 'Phone number auto-filled from patient record')
-                                      : t('phoneNumberRequired', 'Phone number is required for Irembo Pay')
+                                    ? t('phoneNumberAutoFilled', 'Phone number auto-filled from patient record')
+                                    : t('phoneNumberRequired', 'Phone number is required for Irembo Pay')
                                 }
                               />
                             )}
@@ -1484,8 +1523,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
                                   isLoadingPhoneNumber
                                     ? t('loadingPhoneNumber', 'Loading phone number...')
                                     : field.value
-                                      ? t('phoneNumberAutoFilled', 'Phone number auto-filled from patient record')
-                                      : t('phoneNumberRequired', 'Phone number is required for Irembo Pay')
+                                    ? t('phoneNumberAutoFilled', 'Phone number auto-filled from patient record')
+                                    : t('phoneNumberRequired', 'Phone number is required for Irembo Pay')
                                 }
                               />
                             )}
@@ -1661,8 +1700,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
                               insuranceInfo.isLoading
                                 ? t('calculatingPatientAmount', 'Calculating patient amount...')
                                 : insuranceInfo.rate > 0
-                                  ? `Patient portion (${insuranceInfo.patientRate}%) - Partial payments allowed`
-                                  : t('fullPatientPayment', 'Full patient payment (100%) - Partial payments allowed')
+                                ? `Patient portion (${insuranceInfo.patientRate}%) - Partial payments allowed`
+                                : t('fullPatientPayment', 'Full patient payment (100%) - Partial payments allowed')
                             }
                           />
                         )}
@@ -1684,8 +1723,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
                           insuranceInfo.isLoading
                             ? t('loadingInsuranceRates', 'Loading insurance rates...')
                             : insuranceInfo.rate > 0
-                              ? `${insuranceInfo.name} (${insuranceInfo.rate}%)`
-                              : t('noInsuranceCoverage', 'No insurance coverage')
+                            ? `${insuranceInfo.name} (${insuranceInfo.rate}%)`
+                            : t('noInsuranceCoverage', 'No insurance coverage')
                         }
                       />
                     </div>

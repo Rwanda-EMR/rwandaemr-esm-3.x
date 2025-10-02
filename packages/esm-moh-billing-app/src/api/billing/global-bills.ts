@@ -12,7 +12,9 @@ export type GlobalBillResponse = ApiResponse<GlobalBill>;
  * Returns an array of patient objects (with uuid, display, etc).
  */
 export async function searchPatients(query: string): Promise<any[]> {
-  if (!query) return [];
+  if (!query) {
+    return [];
+  }
   try {
     const url = `/ws/rest/v1/patient?q=${encodeURIComponent(query)}&v=default&limit=10`;
     const { data } = await openmrsFetch(url);
@@ -28,7 +30,9 @@ export async function searchPatients(query: string): Promise<any[]> {
  */
 export async function resolveSinglePatientUuid(query: string): Promise<string | undefined> {
   const results = await searchPatients(query);
-  if (results.length === 1) return results[0].uuid;
+  if (results.length === 1) {
+    return results[0].uuid;
+  }
   return undefined;
 }
 
@@ -365,7 +369,9 @@ export const revertGlobalBill = async (globalBillId: string | number, reason: st
  */
 function parseNextStartIndex(links: any[] | undefined) {
   const next = (links || []).find((l: any) => l?.rel === 'next' && typeof l?.uri === 'string');
-  if (!next) return undefined;
+  if (!next) {
+    return undefined;
+  }
   try {
     const u = new URL(next.uri);
     const si = u.searchParams.get('startIndex');
@@ -400,8 +406,12 @@ export const fetchRecentGlobalBills = async (params: {
     url = `${BASE_API_URL}/globalBill`;
   } else {
     const qs = new URLSearchParams();
-    if (startDate) qs.set('startDate', startDate);
-    if (endDate) qs.set('endDate', endDate);
+    if (startDate) {
+      qs.set('startDate', startDate);
+    }
+    if (endDate) {
+      qs.set('endDate', endDate);
+    }
     qs.set('orderBy', String(params?.orderBy ?? 'admissionDate'));
     qs.set('orderDirection', String(params?.orderDirection ?? 'desc'));
     qs.set('fallbackOrderBy', String(params?.fallbackOrderBy ?? 'createdDate'));
@@ -526,7 +536,9 @@ export const getPatientNameFromGlobalBill = (bill: any): string => {
   const byOwner = bill?.admission?.insurancePolicy?.owner?.display as string | undefined;
   if (byOwner) {
     const parts = byOwner.split(' - ');
-    if (parts.length > 1) return parts[1];
+    if (parts.length > 1) {
+      return parts[1];
+    }
     return byOwner;
   }
   return bill?.beneficiaryName || bill?.patientName || bill?.patient?.display || bill?.patient?.name || '--';

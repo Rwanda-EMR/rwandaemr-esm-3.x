@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { uniqBy } from 'lodash-es';
+import uniqBy from 'lodash-es/uniqBy';
 import dayjs from 'dayjs';
 import useSWR from 'swr';
 import { openmrsFetch, restBaseUrl } from '@openmrs/esm-framework';
@@ -72,7 +72,7 @@ export const useAllAppointmentsByDate = () => {
 };
 
 export const useScheduledAppointments = (appointmentServiceTypeUuids: string[]) => {
-  const { data, error, isLoading, mutate } = useAppointmentsForDate(); 
+  const { data, error, isLoading, mutate } = useAppointmentsForDate();
 
   const totalScheduledAppointments = useMemo(() => {
     const appointments = data?.data ?? [];

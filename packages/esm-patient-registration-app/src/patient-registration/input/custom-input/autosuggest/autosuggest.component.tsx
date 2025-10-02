@@ -175,8 +175,10 @@ export const Autosuggest: React.FC<AutosuggestProps> = ({
       {suggestions.length > 0 && (
         <ul className={styles.suggestions}>
           {suggestions.map((suggestion, index) => (
-            <li key={index} onClick={(e) => handleClick(index)}>
-              {getDisplayValue(suggestion)}
+            <li key={index}>
+              <button type="button" className={styles.suggestionButton} onClick={() => handleClick(index)}>
+                {getDisplayValue(suggestion)}
+              </button>
             </li>
           ))}
         </ul>

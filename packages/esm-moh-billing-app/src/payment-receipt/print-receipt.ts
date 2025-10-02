@@ -466,7 +466,11 @@ export const printReceipt = (
         </div>
         <div class="facilityInfoSection">
           <div class="facilityLogo">
-            ${facilityInfo.logoUrl ? `<img src="${facilityInfo.logoUrl}" alt="Facility Logo" class="logoImage" onerror="console.error('Failed to load logo image')" />` : ''}
+            ${
+              facilityInfo.logoUrl
+                ? `<img src="${facilityInfo.logoUrl}" alt="Facility Logo" class="logoImage" onerror="console.error('Failed to load logo image')" />`
+                : ''
+            }
           </div>
           <div class="facilityDetails">
             <h2 class="facilityName">${facilityInfo.name}</h2>
@@ -573,7 +577,13 @@ export const printReceipt = (
                 : ''
             }
             <tr>
-              <td><strong>${paymentData.paymentMethod === 'N/A' ? 'Total Amount:' : paymentData.paymentMethod === 'pending' ? 'Amount Due:' : 'Total Amount Paid:'}</strong></td>
+              <td><strong>${
+                paymentData.paymentMethod === 'N/A'
+                  ? 'Total Amount:'
+                  : paymentData.paymentMethod === 'pending'
+                  ? 'Amount Due:'
+                  : 'Total Amount Paid:'
+              }</strong></td>
               <td class="amount-highlight">${paymentData.amountPaid}</td>
             </tr>
           </tbody>
@@ -621,8 +631,12 @@ export const printReceipt = (
                         <td style="text-align: center;">${item.quantity || '1'}</td>
                         <td style="text-align: right;">${Number(item.unitPrice || 0).toFixed(2)}</td>
                         <td style="text-align: right;">${Number(itemTotal).toFixed(2)}</td>
-                        <td style="text-align: right;">${insuranceRate.toFixed(1)}% (${insuranceCoverAmount.toFixed(2)})</td>
-                        <td style="text-align: right;">${patientRate.toFixed(1)}% (${patientCoverAmount.toFixed(2)})</td>
+                        <td style="text-align: right;">${insuranceRate.toFixed(1)}% (${insuranceCoverAmount.toFixed(
+                        2,
+                      )})</td>
+                        <td style="text-align: right;">${patientRate.toFixed(1)}% (${patientCoverAmount.toFixed(
+                        2,
+                      )})</td>
                         <td style="text-align: right;"><strong>${Number(paidAmount).toFixed(2)}</strong></td>
                       </tr>
                     `;

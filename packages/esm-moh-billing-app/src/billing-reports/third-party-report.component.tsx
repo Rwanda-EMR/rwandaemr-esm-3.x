@@ -111,11 +111,11 @@ const ThirdPartyReport: React.FC = () => {
         endDateStr,
         filters.thirdParty,
         1,
-        pagination.pageSize
+        pagination.pageSize,
       );
 
       setReportData(response.results);
-      setPagination(prev => ({
+      setPagination((prev) => ({
         ...prev,
         currentPage: 1,
         totalRecords: response.total,
@@ -131,7 +131,8 @@ const ThirdPartyReport: React.FC = () => {
       }
     } catch (error) {
       console.error('Error fetching third party report:', error);
-      const errorMsg = error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load third party report data.');
+      const errorMsg =
+        error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load third party report data.');
       setErrorMessage(errorMsg);
       showSnackbar({
         title: t('errorFetchingReport', 'Failed to load third party report data.'),
@@ -145,10 +146,12 @@ const ThirdPartyReport: React.FC = () => {
   };
 
   const handlePageChange = async ({ page, pageSize }: { page: number; pageSize: number }) => {
-    if (!hasRequiredFilters || !currentFilters) return;
+    if (!hasRequiredFilters || !currentFilters) {
+      return;
+    }
 
     setLoading(true);
-    
+
     try {
       const startDateStr = currentFilters.startDate!.toISOString().split('T')[0];
       const endDateStr = currentFilters.endDate!.toISOString().split('T')[0];
@@ -158,11 +161,11 @@ const ThirdPartyReport: React.FC = () => {
         endDateStr,
         currentFilters.thirdParty!,
         page,
-        pageSize
+        pageSize,
       );
 
       setReportData(response.results);
-      setPagination(prev => ({
+      setPagination((prev) => ({
         ...prev,
         currentPage: page,
         pageSize: pageSize,
@@ -170,7 +173,8 @@ const ThirdPartyReport: React.FC = () => {
         totalPages: Math.ceil(response.total / pageSize),
       }));
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load third party report data.');
+      const errorMsg =
+        error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load third party report data.');
       showSnackbar({
         title: t('errorFetchingReport', 'Failed to load third party report data.'),
         subtitle: errorMsg,
@@ -182,17 +186,15 @@ const ThirdPartyReport: React.FC = () => {
   };
 
   const handleExportToExcel = async () => {
-    if (!hasRequiredFilters || !currentFilters) return;
+    if (!hasRequiredFilters || !currentFilters) {
+      return;
+    }
 
     try {
       const startDateStr = currentFilters.startDate!.toISOString().split('T')[0];
       const endDateStr = currentFilters.endDate!.toISOString().split('T')[0];
 
-      const allData = await fetchAllThirdPartyReport(
-        startDateStr,
-        endDateStr,
-        currentFilters.thirdParty!
-      );
+      const allData = await fetchAllThirdPartyReport(startDateStr, endDateStr, currentFilters.thirdParty!);
 
       if (allData.length === 0) {
         showSnackbar({
@@ -304,7 +306,7 @@ const ThirdPartyReport: React.FC = () => {
   };
 
   // Transform data for display with formatted currency for primary columns
-  const transformedData = reportData.map(row => ({
+  const transformedData = reportData.map((row) => ({
     ...row,
     // Format primary table currency columns
     totalAmount: formatCurrency(row.totalAmount),
@@ -353,7 +355,7 @@ const ThirdPartyReport: React.FC = () => {
       )}
 
       {!loading && hasSearched && hasRequiredFilters && reportData.length === 0 && (
-        <EmptyState 
+        <EmptyState
           displayText={t('noDataFound', 'No Data Found')}
           headerTitle={t('noThirdPartyData', 'No third party report data found for the selected criteria')}
         />
@@ -371,12 +373,12 @@ const ThirdPartyReport: React.FC = () => {
           </div>
 
           <DataTable rows={transformedData} headers={primaryTableHeaders}>
-            {({ 
-              rows, 
-              headers, 
+            {({
+              rows,
+              headers,
               getExpandedRowProps,
-              getRowProps, 
-              getTableProps, 
+              getRowProps,
+              getTableProps,
               getTableContainerProps,
               getHeaderProps,
             }) => (
@@ -411,8 +413,8 @@ const ThirdPartyReport: React.FC = () => {
                                 </TableCell>
                               ))}
                             </TableExpandRow>
-                            <TableExpandedRow 
-                              colSpan={headers.length + 1} 
+                            <TableExpandedRow
+                              colSpan={headers.length + 1}
                               className="demo-expanded-td"
                               {...getExpandedRowProps({ row })}
                             >
@@ -430,18 +432,14 @@ const ThirdPartyReport: React.FC = () => {
                                       <TableHead>
                                         <TableRow>
                                           {patientInfoColumns.map((column) => (
-                                            <TableHeader key={column.key}>
-                                              {column.header}
-                                            </TableHeader>
+                                            <TableHeader key={column.key}>{column.header}</TableHeader>
                                           ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
                                           {patientInfoColumns.map((column) => (
-                                            <TableCell key={column.key}>
-                                              {originalRow[column.key]}
-                                            </TableCell>
+                                            <TableCell key={column.key}>{originalRow[column.key]}</TableCell>
                                           ))}
                                         </TableRow>
                                       </TableBody>
@@ -457,18 +455,14 @@ const ThirdPartyReport: React.FC = () => {
                                       <TableHead>
                                         <TableRow>
                                           {servicesRow1Columns.map((column) => (
-                                            <TableHeader key={column.key}>
-                                              {column.header}
-                                            </TableHeader>
+                                            <TableHeader key={column.key}>{column.header}</TableHeader>
                                           ))}
                                         </TableRow>
                                       </TableHead>
                                       <TableBody>
                                         <TableRow>
                                           {servicesRow1Columns.map((column) => (
-                                            <TableCell key={column.key}>
-                                              {transformedData[index][column.key]}
-                                            </TableCell>
+                                            <TableCell key={column.key}>{transformedData[index][column.key]}</TableCell>
                                           ))}
                                         </TableRow>
                                       </TableBody>
@@ -485,9 +479,7 @@ const ThirdPartyReport: React.FC = () => {
                                         <TableHead>
                                           <TableRow>
                                             {servicesRow2Columns.map((column) => (
-                                              <TableHeader key={column.key}>
-                                                {column.header}
-                                              </TableHeader>
+                                              <TableHeader key={column.key}>{column.header}</TableHeader>
                                             ))}
                                           </TableRow>
                                         </TableHead>
@@ -514,9 +506,7 @@ const ThirdPartyReport: React.FC = () => {
                                         <TableHead>
                                           <TableRow>
                                             {servicesRow3Columns.map((column) => (
-                                              <TableHeader key={column.key}>
-                                                {column.header}
-                                              </TableHeader>
+                                              <TableHeader key={column.key}>{column.header}</TableHeader>
                                             ))}
                                             <TableHeader></TableHeader>
                                             <TableHeader></TableHeader>
@@ -547,9 +537,7 @@ const ThirdPartyReport: React.FC = () => {
                                         <TableHead>
                                           <TableRow>
                                             {financialColumns.map((column) => (
-                                              <TableHeader key={column.key}>
-                                                {column.header}
-                                              </TableHeader>
+                                              <TableHeader key={column.key}>{column.header}</TableHeader>
                                             ))}
                                             <TableHeader></TableHeader>
                                             <TableHeader></TableHeader>
@@ -559,7 +547,14 @@ const ThirdPartyReport: React.FC = () => {
                                           <TableRow>
                                             {financialColumns.map((column) => (
                                               <TableCell key={column.key}>
-                                                <Tag type={column.key === 'balance' && originalRow[column.key] > 0 ? 'red' : 'green'} size="sm">
+                                                <Tag
+                                                  type={
+                                                    column.key === 'balance' && originalRow[column.key] > 0
+                                                      ? 'red'
+                                                      : 'green'
+                                                  }
+                                                  size="sm"
+                                                >
                                                   {transformedData[index][column.key]}
                                                 </Tag>
                                               </TableCell>
@@ -582,9 +577,7 @@ const ThirdPartyReport: React.FC = () => {
                                         <TableHead>
                                           <TableRow>
                                             {financialDetailColumns.map((column) => (
-                                              <TableHeader key={column.key}>
-                                                {column.header}
-                                              </TableHeader>
+                                              <TableHeader key={column.key}>{column.header}</TableHeader>
                                             ))}
                                           </TableRow>
                                         </TableHead>
@@ -626,7 +619,12 @@ const ThirdPartyReport: React.FC = () => {
           <div style={{ marginTop: '1rem', fontSize: '0.875rem', color: '#6c6c6c' }}>
             {t('totalRecords', 'Total Records')}: {pagination.totalRecords.toLocaleString()}
             <br />
-            <em>{t('expandRowsHint', 'Click the expand icon (▶) to view detailed patient information and service breakdown for each record')}</em>
+            <em>
+              {t(
+                'expandRowsHint',
+                'Click the expand icon (▶) to view detailed patient information and service breakdown for each record',
+              )}
+            </em>
           </div>
         </div>
       )}

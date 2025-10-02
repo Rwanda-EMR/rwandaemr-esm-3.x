@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReportFilterForm from './report-filter-form.component';
@@ -94,7 +93,7 @@ const DepositsReport: React.FC = () => {
       );
 
       setReportData(response.results);
-      setPagination(prev => ({
+      setPagination((prev) => ({
         ...prev,
         currentPage: 1,
         totalRecords: response.total,
@@ -109,7 +108,8 @@ const DepositsReport: React.FC = () => {
         });
       }
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load deposits report.');
+      const errorMsg =
+        error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load deposits report.');
       setErrorMessage(errorMsg);
       setReportData([]);
       showSnackbar({
@@ -123,7 +123,9 @@ const DepositsReport: React.FC = () => {
   };
 
   const handlePageChange = async ({ page, pageSize }: { page: number; pageSize: number }) => {
-    if (!hasRequiredFilters || !currentFilters) return;
+    if (!hasRequiredFilters || !currentFilters) {
+      return;
+    }
     setLoading(true);
     try {
       const startDateStr = currentFilters.startDate!.toISOString().split('T')[0];
@@ -146,7 +148,8 @@ const DepositsReport: React.FC = () => {
         totalPages: Math.ceil(response.total / pageSize),
       });
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load deposits report.');
+      const errorMsg =
+        error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load deposits report.');
       showSnackbar({
         title: t('errorFetchingReport', 'Failed to load deposits report.'),
         subtitle: errorMsg,
@@ -158,7 +161,9 @@ const DepositsReport: React.FC = () => {
   };
 
   const handleExportToExcel = async () => {
-    if (!hasRequiredFilters || !currentFilters) return;
+    if (!hasRequiredFilters || !currentFilters) {
+      return;
+    }
 
     try {
       const startDateStr = currentFilters.startDate!.toISOString().split('T')[0];
@@ -222,10 +227,7 @@ const DepositsReport: React.FC = () => {
     <div>
       <h2>{headerTitle}</h2>
 
-      <ReportFilterForm
-        fields={['startDate', 'endDate', 'type', 'collector']}
-        onSearch={handleSearch}
-      />
+      <ReportFilterForm fields={['startDate', 'endDate', 'type', 'collector']} onSearch={handleSearch} />
 
       {errorMessage && (
         <InlineNotification
@@ -243,7 +245,7 @@ const DepositsReport: React.FC = () => {
       )}
 
       {!loading && hasSearched && hasRequiredFilters && reportData.length === 0 && (
-        <EmptyState 
+        <EmptyState
           displayText={t('noDataFound', 'No Data Found')}
           headerTitle={t('noDepositsData', 'No deposits data found for the selected criteria')}
         />
@@ -261,12 +263,12 @@ const DepositsReport: React.FC = () => {
           </div>
 
           <DataTable rows={transformedData} headers={primaryTableHeaders}>
-            {({ 
-              rows, 
-              headers, 
+            {({
+              rows,
+              headers,
               getExpandedRowProps,
-              getRowProps, 
-              getTableProps, 
+              getRowProps,
+              getTableProps,
               getTableContainerProps,
               getHeaderProps,
             }) => (
@@ -290,7 +292,9 @@ const DepositsReport: React.FC = () => {
                             {row.cells.map((cell) => (
                               <TableCell key={cell.id}>
                                 {cell.info.header === 'amount' ? (
-                                  <Tag type="teal" size="sm">{cell.value}</Tag>
+                                  <Tag type="teal" size="sm">
+                                    {cell.value}
+                                  </Tag>
                                 ) : (
                                   cell.value
                                 )}
@@ -302,7 +306,9 @@ const DepositsReport: React.FC = () => {
                               <h6 style={{ marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('details', 'Details')}</h6>
                               <div style={{ backgroundColor: 'white', borderRadius: '4px', padding: '0.75rem' }}>
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem' }}>
-                                  <div><strong>{t('reason', 'Reason')}:</strong> {reportData[index].reason || '-'}</div>
+                                  <div>
+                                    <strong>{t('reason', 'Reason')}:</strong> {reportData[index].reason || '-'}
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -320,8 +326,8 @@ const DepositsReport: React.FC = () => {
                     pageSizes={[25, 50, 100]}
                     totalItems={pagination.totalRecords}
                     onChange={handlePageChange}
-                  />)
-                }
+                  />
+                )}
               </>
             )}
           </DataTable>

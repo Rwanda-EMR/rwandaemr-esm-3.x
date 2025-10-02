@@ -34,7 +34,8 @@ const MonthlyWorkloadViewExpanded: React.FC<MonthlyWorkloadViewExpandedProps> = 
         onClick={(e) => {
           e.stopPropagation();
           setIsOpen((prev) => !prev);
-        }}>
+        }}
+      >
         {t('countMore', '{{count}} more', { count })}
       </button>
       <PopoverContent>

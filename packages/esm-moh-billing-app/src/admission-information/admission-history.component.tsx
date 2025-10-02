@@ -64,8 +64,12 @@ const AdmissionHistory: React.FC<AdmissionHistoryProps> = ({ patientUuid }) => {
     }
 
     return filtered.sort((a, b) => {
-      if (!a.isClosed && b.isClosed) return -1;
-      if (a.isClosed && !b.isClosed) return 1;
+      if (!a.isClosed && b.isClosed) {
+        return -1;
+      }
+      if (a.isClosed && !b.isClosed) {
+        return 1;
+      }
       return 0;
     });
   }, [debouncedSearchTerm, results]);
@@ -189,7 +193,9 @@ const AdmissionHistory: React.FC<AdmissionHistoryProps> = ({ patientUuid }) => {
                     {headers.map((header) => (
                       <TableHeader
                         key={header.key}
-                        className={`${styles.tableHeader} ${styles[`col${header.key.charAt(0).toUpperCase() + header.key.slice(1)}`]}`}
+                        className={`${styles.tableHeader} ${
+                          styles[`col${header.key.charAt(0).toUpperCase() + header.key.slice(1)}`]
+                        }`}
                         {...getHeaderProps({
                           header,
                         })}
@@ -204,7 +210,9 @@ const AdmissionHistory: React.FC<AdmissionHistoryProps> = ({ patientUuid }) => {
                     <TableRow {...getRowProps({ row })} key={row.id}>
                       {row.cells.map((cell) => {
                         // Determine class for the cell
-                        const cellClassName = `${styles[`col${cell.info.header.charAt(0).toUpperCase() + cell.info.header.slice(1)}`] || ''}`;
+                        const cellClassName = `${
+                          styles[`col${cell.info.header.charAt(0).toUpperCase() + cell.info.header.slice(1)}`] || ''
+                        }`;
 
                         return (
                           <TableCell key={cell.id} className={cellClassName}>

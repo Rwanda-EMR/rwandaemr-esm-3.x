@@ -69,8 +69,12 @@ export const searchConsommations = async ({
   params.set('startIndex', String(startIndex));
   params.set('orderBy', orderBy);
   params.set('orderDirection', orderDirection);
-  if (patientName && patientName.trim()) params.set('patientName', patientName.trim());
-  if (policyIdNumber && policyIdNumber.trim()) params.set('policyIdNumber', policyIdNumber.trim());
+  if (patientName && patientName.trim()) {
+    params.set('patientName', patientName.trim());
+  }
+  if (policyIdNumber && policyIdNumber.trim()) {
+    params.set('policyIdNumber', policyIdNumber.trim());
+  }
 
   const url = `${BASE_API_URL}/consommation?${params.toString()}`;
   const response = await openmrsFetch<ConsommationListResponse>(url);
@@ -86,7 +90,9 @@ export const getConsommations = async (
   orderBy: string = 'createdDate',
   orderDirection: 'asc' | 'desc' = 'desc',
 ): Promise<ConsommationListResponse> => {
-  const url = `${BASE_API_URL}/consommation?limit=${limit}&startIndex=${startIndex}&orderBy=${encodeURIComponent(orderBy)}&orderDirection=${encodeURIComponent(orderDirection)}`;
+  const url = `${BASE_API_URL}/consommation?limit=${limit}&startIndex=${startIndex}&orderBy=${encodeURIComponent(
+    orderBy,
+  )}&orderDirection=${encodeURIComponent(orderDirection)}`;
   const response = await openmrsFetch<ConsommationListResponse>(url);
   return response.data;
 };

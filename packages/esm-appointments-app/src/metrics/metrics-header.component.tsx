@@ -41,7 +41,8 @@ const MetricsHeader: React.FC<MetricsHeaderProps> = ({ onAppointmentCreated }) =
           size={responsiveSize}
           onClick={() =>
             navigate({ to: `${spaHomePage}/appointments/calendar/${dayjs(selectedDate).format('YYYY-MM-DD')}` })
-          }>
+          }
+        >
           {t('appointmentsCalendar', 'Appointments calendar')}
         </Button>
         <ExtensionSlot

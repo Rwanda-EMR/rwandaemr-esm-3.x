@@ -175,18 +175,8 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
                         </TableCell>
                         <TableCell>
                           <ButtonSet className={styles.actionsCell}>
-                            <Button
-                              kind="ghost"
-                              renderIcon={Edit}
-                              hasIconOnly
-                              iconDescription={t('edit', 'Edit')}
-                            />
-                            <Button
-                              kind="ghost"
-                              renderIcon={Add}
-                              hasIconOnly
-                              iconDescription={t('add', 'Add')}
-                            />
+                            <Button kind="ghost" renderIcon={Edit} hasIconOnly iconDescription={t('edit', 'Edit')} />
+                            <Button kind="ghost" renderIcon={Add} hasIconOnly iconDescription={t('add', 'Add')} />
                           </ButtonSet>
                         </TableCell>
                       </TableRow>

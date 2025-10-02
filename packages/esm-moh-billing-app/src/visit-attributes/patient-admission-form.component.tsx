@@ -138,7 +138,9 @@ const PatientAdmissionForm: React.FC<PatientAdmissionFormProps> = ({
 
   useEffect(() => {
     const loadPatientPolicies = async () => {
-      if (!patientUuid) return;
+      if (!patientUuid) {
+        return;
+      }
 
       setIsLoadingData(true);
       try {
@@ -231,7 +233,9 @@ const PatientAdmissionForm: React.FC<PatientAdmissionFormProps> = ({
 
   const verifyInsuranceCard = useCallback(
     async (cardNumber: string) => {
-      if (!cardNumber) return;
+      if (!cardNumber) {
+        return;
+      }
 
       setIsLoading(true);
       setInsurancePolicyId(null);

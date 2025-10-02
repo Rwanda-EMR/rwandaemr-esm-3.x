@@ -3,7 +3,7 @@ import { type FormikProps } from 'formik';
 import { type ClientRegistryPatientResponse, type RegistryPatient } from './verification-types';
 import counties from './assets/counties.json';
 import { type FormValues } from '../patient-registration/patient-registration.types';
-import { capitalize } from 'lodash-es';
+import capitalize from 'lodash-es/capitalize';
 
 export function handleClientRegistryResponse(
   clientResponse: ClientRegistryPatientResponse,
@@ -91,16 +91,16 @@ export function handleClientRegistryResponse(
           identifiers: { ...props.values.identifiers, ...nupiIdentifiers },
           obs: {
             '8940ffb5-b52d-4bd4-a526-8b4e202f5279':
-              props.values.concepts.find(
-                (concept) => concept.display?.toLowerCase()?.includes(crPatient.religion?.toLowerCase()),
+              props.values.concepts.find((concept) =>
+                concept.display?.toLowerCase()?.includes(crPatient.religion?.toLowerCase()),
               )?.uuid ?? '',
             '2e00481d-9e6e-4740-9dc0-ab6232dff21c':
-              props.values.concepts.find(
-                (concept) => concept.display?.toLowerCase()?.includes(crPatient.maritalStatus?.toLowerCase()),
+              props.values.concepts.find((concept) =>
+                concept.display?.toLowerCase()?.includes(crPatient.maritalStatus?.toLowerCase()),
               )?.uuid ?? '',
             '3cdcc5e4-26fe-102b-80cb-0017a47871b2':
-              props.values.concepts.find(
-                (concept) => concept.display?.toLowerCase()?.includes(crPatient.educationalLevel?.toLowerCase()),
+              props.values.concepts.find((concept) =>
+                concept.display?.toLowerCase()?.includes(crPatient.educationalLevel?.toLowerCase()),
               )?.uuid ?? '',
             '3cd97286-26fe-102b-80cb-0017a47871b2':
               crPatient.profession === undefined || crPatient.profession === null

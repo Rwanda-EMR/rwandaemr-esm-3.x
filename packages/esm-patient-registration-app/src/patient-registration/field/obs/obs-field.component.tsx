@@ -219,8 +219,8 @@ function CodedObsField({ concept, answerConceptSetUuid, label, required, customC
       customConceptAnswers.length
         ? customConceptAnswers
         : isLoadingConceptAnswers
-          ? []
-          : conceptAnswers.map((answer) => ({ ...answer, label: answer.display })),
+        ? []
+        : conceptAnswers.map((answer) => ({ ...answer, label: answer.display })),
     [customConceptAnswers, conceptAnswers, isLoadingConceptAnswers],
   );
 
@@ -237,7 +237,8 @@ function CodedObsField({ concept, answerConceptSetUuid, label, required, customC
                   labelText={label ?? concept?.display}
                   required={required}
                   invalid={errors[fieldName] && touched[fieldName]}
-                  {...field}>
+                  {...field}
+                >
                   <SelectItem
                     key={`no-answer-select-item-${fieldName}`}
                     value={''}

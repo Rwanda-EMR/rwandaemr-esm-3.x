@@ -440,7 +440,9 @@ export async function fetchThirdPartyReport(
 
 // Helper function to format date from array format [year, month, day, hour, minute, second]
 function formatDateFromArray(dateArray: number[]): string {
-  if (!Array.isArray(dateArray) || dateArray.length < 3) return '';
+  if (!Array.isArray(dateArray) || dateArray.length < 3) {
+    return '';
+  }
 
   try {
     const [year, month, day] = dateArray;
@@ -602,11 +604,15 @@ export async function fetchAllCashierReport(
   while (!done) {
     const { results, total: newTotal } = await fetchCashierReport(startDate, endDate, currentPage, pageSize);
 
-    if (currentPage === 1) total = newTotal;
+    if (currentPage === 1) {
+      total = newTotal;
+    }
     allResults = allResults.concat(results);
     currentPage++;
 
-    if (allResults.length >= total || results.length === 0) done = true;
+    if (allResults.length >= total || results.length === 0) {
+      done = true;
+    }
   }
 
   return allResults;
@@ -697,11 +703,15 @@ export async function fetchAllDepositsReport(
       pageSize,
     );
 
-    if (currentPage === 1) total = newTotal;
+    if (currentPage === 1) {
+      total = newTotal;
+    }
     allResults = allResults.concat(results);
     currentPage++;
 
-    if (allResults.length >= total || results.length === 0) done = true;
+    if (allResults.length >= total || results.length === 0) {
+      done = true;
+    }
   }
 
   return allResults;

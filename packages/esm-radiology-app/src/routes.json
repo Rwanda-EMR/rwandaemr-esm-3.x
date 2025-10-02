@@ -101,7 +101,7 @@
       "component": "reviewRadiologyReportDialog"
     },
     {
-      "name":"radiology-reject-reason-modal",
+      "name": "radiology-reject-reason-modal",
       "component": "radiologyRejectReasonModalComponent"
     }
   ],
@@ -111,8 +111,6 @@
       "type": "order",
       "component": "addRadiologyOrderWorkspace",
       "title": "addRadiologyOrderWorkspaceTitle"
-     
-      
     }
   ],
   "pages": [

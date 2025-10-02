@@ -59,17 +59,17 @@ type TableHeader = {
 const SearchInsurance: React.FC = () => {
   const { t } = useTranslation();
   const layout = useLayoutType();
-  
+
   // State management
   const [insuranceCardNumber, setInsuranceCardNumber] = useState('');
   const [billIdentifier, setBillIdentifier] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [searchResult, setSearchResult] = useState<SearchResultItem[]>([]);
   const [loading, setLoading] = useState(false);
-  
+
   // Responsive sizing based on layout
   const responsiveSize = isDesktop(layout) ? 'sm' : 'lg';
-  
+
   // Minimum characters required before triggering search
   const MIN_SEARCH_LENGTH = 3;
 
@@ -81,7 +81,7 @@ const SearchInsurance: React.FC = () => {
   const executeSearch = async (type: SearchType, value: string) => {
     // Reset error state
     setErrorMessage('');
-    
+
     // Don't search if input is too short
     if (!value || value.trim().length < MIN_SEARCH_LENGTH) {
       if (value.trim().length > 0) {
@@ -90,13 +90,13 @@ const SearchInsurance: React.FC = () => {
       setSearchResult([]);
       return;
     }
-    
+
     setLoading(true);
 
     try {
       if (type === 'insurance') {
         const result = await fetchGlobalBillsByInsuranceCard(value.trim());
-        
+
         // Validate and sanitize API results
         if (!result || !Array.isArray(result.results) || result.results.length === 0) {
           setErrorMessage(t('noResults', 'No results found.'));
@@ -104,15 +104,15 @@ const SearchInsurance: React.FC = () => {
         } else {
           // Filter out null values and validate required fields
           const validResults = result.results
-            .filter(item => item !== null && item !== undefined)
-            .map(item => ({
+            .filter((item) => item !== null && item !== undefined)
+            .map((item) => ({
               ...item,
               // Ensure required properties exist with default values if needed
               insuranceCardNo: item.insuranceCardNo || '',
               insurance: item.insurance || '',
-              owner: item.owner || { person: {} }
+              owner: item.owner || { person: {} },
             }));
-            
+
           setSearchResult(validResults);
           setErrorMessage(validResults.length === 0 ? t('noResults', 'No results found.') : '');
         }
@@ -130,16 +130,16 @@ const SearchInsurance: React.FC = () => {
       setLoading(false);
     }
   };
-  
+
   // Create a debounced version of the search function to avoid too many API calls
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const debouncedSearch = useCallback(
     debounce((type: SearchType, value: string) => {
       executeSearch(type, value);
     }, 300),
-    []
+    [],
   );
-  
+
   // Trigger search when input changes
   useEffect(() => {
     if (insuranceCardNumber.trim() !== '') {
@@ -159,9 +159,9 @@ const SearchInsurance: React.FC = () => {
       console.error('Cannot navigate: Invalid result or missing insurance card number');
       return;
     }
-    
-    navigate({ 
-      to: window.getOpenmrsSpaBase() + `home/billing/invoice/${result.insuranceCardNo}` 
+
+    navigate({
+      to: window.getOpenmrsSpaBase() + `home/billing/invoice/${result.insuranceCardNo}`,
     });
   };
 
@@ -181,12 +181,12 @@ const SearchInsurance: React.FC = () => {
     ];
 
     // Filter out any null results before mapping
-    const filteredResults = searchResult.filter(result => result !== null);
-    
+    const filteredResults = searchResult.filter((result) => result !== null);
+
     const rows: TableRow[] = filteredResults.map((result, index) => {
       // Set default values to avoid null reference errors
       const notAvailable = t('notAvailable', 'N/A');
-      
+
       return {
         id: index.toString(),
         policyNo: result?.insuranceCardNo || notAvailable,
@@ -195,8 +195,8 @@ const SearchInsurance: React.FC = () => {
         patientName: result?.owner?.person?.display || notAvailable,
         age: result?.owner?.person?.age || notAvailable,
         gender: result?.owner?.person?.gender || notAvailable,
-        birthdate: result?.owner?.person?.birthdate 
-          ? new Date(result.owner.person.birthdate).toLocaleDateString() 
+        birthdate: result?.owner?.person?.birthdate
+          ? new Date(result.owner.person.birthdate).toLocaleDateString()
           : notAvailable,
       };
     });
@@ -214,7 +214,7 @@ const SearchInsurance: React.FC = () => {
     }
 
     // Check if we have valid results by filtering out nulls first
-    const validResults = searchResult.filter(item => item !== null);
+    const validResults = searchResult.filter((item) => item !== null);
     const hasNoResults = !validResults || validResults.length === 0;
 
     if (hasNoResults && !loading) {
@@ -225,9 +225,7 @@ const SearchInsurance: React.FC = () => {
               <p className={styles.filterEmptyStateContent}>
                 {errorMessage || t('noMatchingItemsToDisplay', 'No matching items to display')}
               </p>
-              <p className={styles.filterEmptyStateHelper}>
-                {t('tryDifferentSearch', 'Try a different search term')}
-              </p>
+              <p className={styles.filterEmptyStateHelper}>{t('tryDifferentSearch', 'Try a different search term')}</p>
             </Tile>
           </Layer>
         </div>
@@ -242,7 +240,7 @@ const SearchInsurance: React.FC = () => {
           <Table {...getTableProps()} useZebraStyles>
             <TableHead>
               <TableRow>
-                {headers.map(header => (
+                {headers.map((header) => (
                   <TableHeader {...getHeaderProps({ header })} key={header.key}>
                     {header.header}
                   </TableHeader>
@@ -250,20 +248,20 @@ const SearchInsurance: React.FC = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map(row => (
-                <TableRow 
-                  {...getRowProps({ row })} 
+              {rows.map((row) => (
+                <TableRow
+                  {...getRowProps({ row })}
                   key={row.id}
                   onClick={() => {
                     // Safely get the result from filtered results
                     const index = parseInt(row.id);
-                    const filteredResults = searchResult.filter(r => r !== null);
+                    const filteredResults = searchResult.filter((r) => r !== null);
                     if (index >= 0 && index < filteredResults.length) {
                       handleRowClick(filteredResults[index]);
                     }
                   }}
                 >
-                  {row.cells.map(cell => (
+                  {row.cells.map((cell) => (
                     <TableCell key={cell.id}>{cell.value}</TableCell>
                   ))}
                 </TableRow>
@@ -279,9 +277,7 @@ const SearchInsurance: React.FC = () => {
     <div className={styles.container}>
       <Form className={styles.searchContainer}>
         <Stack gap={5}>
-          <h4 className={styles.heading}>
-            {t('findInsurancePolicy', 'Find An Existing Insurance Policy')}
-          </h4>
+          <h4 className={styles.heading}>{t('findInsurancePolicy', 'Find An Existing Insurance Policy')}</h4>
           <div className={styles.searchForm}>
             <label htmlFor="insuranceSearch" className={styles.label}>
               {t('patientInsuranceCard', 'Patient Insurance Card Number')}
@@ -305,15 +301,9 @@ const SearchInsurance: React.FC = () => {
       </Form>
 
       {loading && (
-        <DataTableSkeleton
-          columnCount={7}
-          rowCount={5}
-          headers={[]}
-          showHeader={false}
-          showToolbar={false}
-        />
+        <DataTableSkeleton columnCount={7} rowCount={5} headers={[]} showHeader={false} showToolbar={false} />
       )}
-      
+
       {renderResultsTable()}
     </div>
   );

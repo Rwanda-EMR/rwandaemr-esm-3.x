@@ -1,40 +1,27 @@
-import React from "react";
-import {
-  Button,
-  ButtonSet,
-  Dropdown,
-  Layer,
-  SelectItem,
-  TextInput,
-  TimePicker,
-  TimePickerSelect,
-} from "@carbon/react";
-import { useTranslation } from "react-i18next";
-import { Form, Formik, type FormikHelpers } from "formik";
-import { validationSchema } from "./appointment-services-validation";
-import { useAppointmentServices } from "./appointment-services-hook";
-import { showSnackbar, useLocations } from "@openmrs/esm-framework";
-import type { AppointmentService } from "../../types";
-import { closeOverlay } from "../../hooks/useOverlay";
-import styles from "./appointment-services.scss";
-import { appointmentLocationTagName } from "../../constants";
+import React from 'react';
+import { Button, ButtonSet, Dropdown, Layer, SelectItem, TextInput, TimePicker, TimePickerSelect } from '@carbon/react';
+import { useTranslation } from 'react-i18next';
+import { Form, Formik, type FormikHelpers } from 'formik';
+import { validationSchema } from './appointment-services-validation';
+import { useAppointmentServices } from './appointment-services-hook';
+import { showSnackbar, useLocations } from '@openmrs/esm-framework';
+import type { AppointmentService } from '../../types';
+import { closeOverlay } from '../../hooks/useOverlay';
+import styles from './appointment-services.scss';
+import { appointmentLocationTagName } from '../../constants';
 
 interface AppointmentServicesProps {}
 
 const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
   const { t } = useTranslation();
-  const { appointmentServiceInitialValue, addNewAppointmentService } =
-    useAppointmentServices();
+  const { appointmentServiceInitialValue, addNewAppointmentService } = useAppointmentServices();
 
   const locations = useLocations(appointmentLocationTagName);
-  const handleSubmit = async (
-    values: AppointmentService,
-    helpers: FormikHelpers<AppointmentService>,
-  ) => {
+  const handleSubmit = async (values: AppointmentService, helpers: FormikHelpers<AppointmentService>) => {
     const payload = {
       name: values.name,
-      startTime: values.startTime.concat(":00"),
-      endTime: values.endTime.concat(":00"),
+      startTime: values.startTime.concat(':00'),
+      endTime: values.endTime.concat(':00'),
       durationMins: values.durationMins,
       color: values.color,
       locationUuid: values.location.uuid,
@@ -44,23 +31,17 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
         if (status === 200) {
           showSnackbar({
             isLowContrast: true,
-            kind: "success",
-            subtitle: t(
-              "appointmentServiceCreate",
-              "Appointment service created successfully",
-            ),
-            title: t("appointmentService", "Appointment service"),
+            kind: 'success',
+            subtitle: t('appointmentServiceCreate', 'Appointment service created successfully'),
+            title: t('appointmentService', 'Appointment service'),
           });
           closeOverlay();
         }
       },
       (error) => {
         showSnackbar({
-          title: t(
-            "errorCreatingAppointmentService",
-            "Error creating appointment service",
-          ),
-          kind: "error",
+          title: t('errorCreatingAppointmentService', 'Error creating appointment service'),
+          kind: 'error',
           subtitle: error?.message,
         });
       },
@@ -75,25 +56,14 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
     >
       {(props) => {
         return (
-          <Form
-            onSubmit={props.handleSubmit}
-            className={styles.appointmentServiceContainer}
-          >
-            <p className={styles.formTitle}>
-              {t("createAppointmentService", "Create appointment service")}
-            </p>
+          <Form onSubmit={props.handleSubmit} className={styles.appointmentServiceContainer}>
+            <p className={styles.formTitle}>{t('createAppointmentService', 'Create appointment service')}</p>
             <Layer>
               <TextInput
                 id="name"
                 invalidText={t(props.errors.name)}
-                labelText={t(
-                  "appointmentServiceName",
-                  "Appointment service name",
-                )}
-                placeholder={t(
-                  "appointmentServiceName",
-                  "Appointment service name",
-                )}
+                labelText={t('appointmentServiceName', 'Appointment service name')}
+                placeholder={t('appointmentServiceName', 'Appointment service name')}
                 invalid={!!(props.touched && props.errors.name)}
                 onChange={props.handleChange}
                 value={props.values.name}
@@ -109,19 +79,17 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
                 name="startTime"
                 value={props.values.startTime}
                 onChange={props.handleChange}
-                labelText={t("startTime", "Start Time")}
+                labelText={t('startTime', 'Start Time')}
                 id="start-time-picker"
               >
                 <TimePickerSelect
                   name="startTimeTimeFormat"
                   onChange={props.handleChange}
                   value={props.values.startTimeTimeFormat}
-                  invalid={
-                    !!(props.touched && props.errors.startTimeTimeFormat)
-                  }
+                  invalid={!!(props.touched && props.errors.startTimeTimeFormat)}
                   id="start-time-picker"
-                  labelText={t("time", "Time")}
-                  aria-label={t("time", "Time")}
+                  labelText={t('time', 'Time')}
+                  aria-label={t('time', 'Time')}
                 >
                   <SelectItem value="AM" text="AM" />
                   <SelectItem value="PM" text="PM" />
@@ -137,7 +105,7 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
                 value={props.values.endTime}
                 name="endTime"
                 onChange={props.handleChange}
-                labelText={t("endTime", "End Time")}
+                labelText={t('endTime', 'End Time')}
                 id="end-time-picker"
               >
                 <TimePickerSelect
@@ -145,8 +113,8 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
                   onChange={props.handleChange}
                   id="end-time-picker"
                   value={props.values.endTimeTimeFormat}
-                  labelText={t("time", "Time")}
-                  aria-label={t("time", "Time")}
+                  labelText={t('time', 'Time')}
+                  aria-label={t('time', 'Time')}
                 >
                   <SelectItem value="AM" text="AM" />
                   <SelectItem value="PM" text="PM" />
@@ -158,8 +126,8 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
               <TextInput
                 id="durationMins"
                 invalidText={props.errors.durationMins}
-                labelText={t("durationMins", "Duration min")}
-                placeholder={t("durationMins", "Duration min")}
+                labelText={t('durationMins', 'Duration min')}
+                placeholder={t('durationMins', 'Duration min')}
                 invalid={!!(props.touched && props.errors.durationMins)}
                 onChange={props.handleChange}
                 value={props.values.durationMins}
@@ -170,16 +138,14 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
             <Layer>
               <Dropdown
                 id="default"
-                titleText={t("selectLocation", "Select location")}
-                label={t("selectLocation", "Select location")}
+                titleText={t('selectLocation', 'Select location')}
+                label={t('selectLocation', 'Select location')}
                 items={locations}
-                itemToString={(item) => (item ? item.display : "")}
+                itemToString={(item) => (item ? item.display : '')}
                 selectedItem={props.values.location}
                 invalid={!!(props.touched && props.errors.location?.uuid)}
                 name="location"
-                onChange={({ selectedItem }) =>
-                  props.setValues({ ...props.values, location: selectedItem })
-                }
+                onChange={({ selectedItem }) => props.setValues({ ...props.values, location: selectedItem })}
               />
             </Layer>
 
@@ -188,7 +154,7 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
                 invalid={!!(props.touched && props.errors.color)}
                 onChange={props.handleChange}
                 invalidText={props.errors.color}
-                labelText={t("appointmentColor", "Appointment color")}
+                labelText={t('appointmentColor', 'Appointment color')}
                 type="color"
                 name="color"
               />
@@ -197,20 +163,20 @@ const AppointmentServices: React.FC<AppointmentServicesProps> = () => {
             <ButtonSet className={styles.buttonSet}>
               <Button
                 onClick={closeOverlay}
-                style={{ maxWidth: "none", width: "50%" }}
+                style={{ maxWidth: 'none', width: '50%' }}
                 className={styles.button}
                 kind="secondary"
               >
-                {t("discard", "Discard")}
+                {t('discard', 'Discard')}
               </Button>
               <Button
                 disabled={!props.isValid}
-                style={{ maxWidth: "none", width: "50%" }}
+                style={{ maxWidth: 'none', width: '50%' }}
                 className={styles.button}
                 kind="primary"
                 type="submit"
               >
-                {t("save", "Save")}
+                {t('save', 'Save')}
               </Button>
             </ButtonSet>
           </Form>

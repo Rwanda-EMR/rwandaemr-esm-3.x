@@ -34,7 +34,7 @@ const UnscheduledAppointments: React.FC<UnscheduledAppointmentsProps> = ({ appoi
 
   const [searchString, setSearchString] = useState('');
   const { data: unscheduledAppointments, isLoading, error } = useUnscheduledAppointments();
-  
+
   const filteredAppointments = filterUnscheduledAppointmentsByServiceType(
     unscheduledAppointments || [],
     appointmentServiceTypes || [],
@@ -67,29 +67,30 @@ const UnscheduledAppointments: React.FC<UnscheduledAppointmentsProps> = ({ appoi
   ];
 
   const { results, currentPage, goTo } = usePagination(searchResults, pageSize);
-  
-  const rowData = results?.map((appointment) => {
-    const patientDisplay = appointment.patient?.display || '';
-    const [identifier, ...nameParts] = patientDisplay.split(' - ');
-    const patientName = nameParts.join(' - ') || 'Unknown Patient';
 
-    return {
-      id: `${appointment.appointmentId}`, 
-      name: (
-        <ConfigurableLink
-          style={{ textDecoration: 'none' }}
-          to={customPatientChartUrl}
-          templateParams={{ patientUuid: appointment.patient?.uuid }}
-        >
-          {patientName}
-        </ConfigurableLink>
-      ),
-      gender: 'Unknown', 
-      phoneNumber: '--', 
-      identifier: identifier || '--',
-      service: appointment.service?.name || t('noService', 'No service assigned'),
-    };
-  }) || [];
+  const rowData =
+    results?.map((appointment) => {
+      const patientDisplay = appointment.patient?.display || '';
+      const [identifier, ...nameParts] = patientDisplay.split(' - ');
+      const patientName = nameParts.join(' - ') || 'Unknown Patient';
+
+      return {
+        id: `${appointment.appointmentId}`,
+        name: (
+          <ConfigurableLink
+            style={{ textDecoration: 'none' }}
+            to={customPatientChartUrl}
+            templateParams={{ patientUuid: appointment.patient?.uuid }}
+          >
+            {patientName}
+          </ConfigurableLink>
+        ),
+        gender: 'Unknown',
+        phoneNumber: '--',
+        identifier: identifier || '--',
+        service: appointment.service?.name || t('noService', 'No service assigned'),
+      };
+    }) || [];
 
   if (isLoading) {
     return <DataTableSkeleton />;
@@ -116,12 +117,16 @@ const UnscheduledAppointments: React.FC<UnscheduledAppointmentsProps> = ({ appoi
     return (
       <div>
         <div style={{ padding: '10px', backgroundColor: '#fff3cd', marginBottom: '10px', border: '1px solid #ffeaa7' }}>
-          <strong>Filter Info:</strong><br />
-          Total unscheduled appointments: {unscheduledAppointments?.length || 0}<br />
-          After service filtering: {filteredAppointments?.length || 0}<br />
-          Selected filters: {appointmentServiceTypes?.join(', ') || 'None'}<br />
+          <strong>Filter Info:</strong>
+          <br />
+          Total unscheduled appointments: {unscheduledAppointments?.length || 0}
+          <br />
+          After service filtering: {filteredAppointments?.length || 0}
+          <br />
+          Selected filters: {appointmentServiceTypes?.join(', ') || 'None'}
+          <br />
         </div>
-        
+
         <EmptyState
           displayText={t('noMatchingAppointments', 'No matching appointments found')}
           headerTitle={t('noMatchingAppointments', 'No matching appointments found')}

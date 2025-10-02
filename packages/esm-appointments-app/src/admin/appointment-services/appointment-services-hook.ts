@@ -1,29 +1,29 @@
-import { openmrsFetch, restBaseUrl } from "@openmrs/esm-framework";
-import { type AppointmentService } from "../../types";
+import { openmrsFetch, restBaseUrl } from '@openmrs/esm-framework';
+import { type AppointmentService } from '../../types';
 
 const appointmentServiceInitialValue: AppointmentService = {
   serviceId: 0,
   appointmentServiceId: 0,
-  creatorName: "",
-  description: "",
+  creatorName: '',
+  description: '',
   durationMins: 0,
-  endTime: "",
-  initialAppointmentStatus: "",
-  location: { uuid: "", display: "" },
+  endTime: '',
+  initialAppointmentStatus: '',
+  location: { uuid: '', display: '' },
   maxAppointmentsLimit: 0,
-  name: "",
-  startTime: "",
-  uuid: "",
-  color: "",
-  startTimeTimeFormat: new Date().getHours() >= 12 ? "PM" : "AM",
-  endTimeTimeFormat: new Date().getHours() >= 12 ? "PM" : "AM",
+  name: '',
+  startTime: '',
+  uuid: '',
+  color: '',
+  startTimeTimeFormat: new Date().getHours() >= 12 ? 'PM' : 'AM',
+  endTimeTimeFormat: new Date().getHours() >= 12 ? 'PM' : 'AM',
 };
 
 const addNewAppointmentService = (payload) => {
   return openmrsFetch(`${restBaseUrl}/appointmentService`, {
-    method: "POST",
+    method: 'POST',
     body: payload,
-    headers: { "Content-Type": "application/json" },
+    headers: { 'Content-Type': 'application/json' },
   });
 };
 

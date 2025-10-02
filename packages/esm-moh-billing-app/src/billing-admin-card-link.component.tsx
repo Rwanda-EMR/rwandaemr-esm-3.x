@@ -9,10 +9,12 @@ const BillingAdminCardLink: React.FC = () => {
   const header = t('manageBillingAdmin', 'Manage Billing');
 
   return (
-    <Layer className="billing-admin-card">  {/* ✅ Add class here */}
+    <Layer className="billing-admin-card">
+      {' '}
+      {/* ✅ Add class here */}
       <ClickableTile
         href={`${window.spaBase}/billing-admin`}
-        className="billing-admin-card"  // ✅ Add class here
+        className="billing-admin-card" // ✅ Add class here
       >
         <div>
           <div className="heading">{header}</div>

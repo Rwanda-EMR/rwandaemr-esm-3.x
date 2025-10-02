@@ -36,12 +36,7 @@ const InsuranceActions: React.FC<InsuranceActionsProps> = ({ insurance, responsi
 
   return (
     <Layer className={styles.layer}>
-      <OverflowMenu
-        align="left"
-        aria-label={t('actionsMenu', 'Actions menu')}
-        flipped
-        selectorPrimaryFocus={'#edit'}
-      >
+      <OverflowMenu align="left" aria-label={t('actionsMenu', 'Actions menu')} flipped selectorPrimaryFocus={'#edit'}>
         <OverflowMenuItem
           className={styles.menuItem}
           id="edit"
@@ -112,7 +107,9 @@ const Insurance: React.FC<InsuranceProps> = ({ showAddButton = true }) => {
   }, [t]);
 
   const filteredInsurances = useMemo(() => {
-    if (!searchTerm) return insurances;
+    if (!searchTerm) {
+      return insurances;
+    }
     return insurances.filter(
       (insurance) =>
         insurance.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

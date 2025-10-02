@@ -1,50 +1,40 @@
-import React from "react";
-import { useTranslation } from "react-i18next";
-import { InlineLoading } from "@carbon/react";
-import { useConfig } from "@openmrs/esm-framework";
-import { ErrorState } from "@openmrs/esm-patient-common-lib";
-import { useEncounterObservations } from "./encounters.resource";
-import styles from "./encounterObservations.scss";
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { InlineLoading } from '@carbon/react';
+import { useConfig } from '@openmrs/esm-framework';
+import { ErrorState } from '@openmrs/esm-patient-common-lib';
+import { useEncounterObservations } from './encounters.resource';
+import styles from './encounterObservations.scss';
 
 interface EncounterObservationsProps {
   encounterUuid: string;
 }
 
-const EncounterObservations: React.FC<EncounterObservationsProps> = ({
-  encounterUuid,
-}) => {
+const EncounterObservations: React.FC<EncounterObservationsProps> = ({ encounterUuid }) => {
   const { t } = useTranslation();
-  const { observations, isLoading, error } =
-    useEncounterObservations(encounterUuid);
+  const { observations, isLoading, error } = useEncounterObservations(encounterUuid);
 
   const { obsConceptUuidsToHide = [] } = useConfig();
 
   function getAnswerFromDisplay(display: string): string {
-    const colonIndex = display.indexOf(":");
+    const colonIndex = display.indexOf(':');
     if (colonIndex === -1) {
-      return "";
+      return '';
     } else {
       return display.substring(colonIndex + 1).trim();
     }
   }
 
   if (isLoading) {
-    return (
-      <InlineLoading
-        description={`${t("loadingObs", "Loading Observations")} ...`}
-        role="progressbar"
-      />
-    );
+    return <InlineLoading description={`${t('loadingObs', 'Loading Observations')} ...`} role="progressbar" />;
   }
 
   if (error) {
-    return (
-      <ErrorState headerTitle={t("encounters", "Encounters")} error={error} />
-    );
+    return <ErrorState headerTitle={t('encounters', 'Encounters')} error={error} />;
   }
 
   if (observations.length === 0) {
-    return <p>{t("noObservationsFound", "No observations found")}</p>;
+    return <p>{t('noObservationsFound', 'No observations found')}</p>;
   }
 
   const filteredObservations = obsConceptUuidsToHide.length
@@ -59,15 +49,11 @@ const EncounterObservations: React.FC<EncounterObservationsProps> = ({
         if (obs.groupMembers) {
           return (
             <React.Fragment key={index}>
-              <span className={styles.parentConcept}>
-                {obs.concept.display}
-              </span>
+              <span className={styles.parentConcept}>{obs.concept.display}</span>
               <span />
               {obs.groupMembers.map((member) => (
                 <React.Fragment key={index}>
-                  <span className={styles.childConcept}>
-                    {member.concept.display}
-                  </span>
+                  <span className={styles.childConcept}>{member.concept.display}</span>
                   <span>{getAnswerFromDisplay(member.display)}</span>
                 </React.Fragment>
               ))}

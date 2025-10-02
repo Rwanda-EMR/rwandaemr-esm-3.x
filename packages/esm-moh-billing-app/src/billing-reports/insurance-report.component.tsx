@@ -17,10 +17,9 @@ import {
 } from '@carbon/react';
 import { fetchAllInsuranceReportData, fetchInsuranceReport } from '../api/billing';
 import dayjs from 'dayjs';
-import { exportSingleRecordToPDF, exportToExcel, formatValue } from './utils/download-utils';
+import { exportSingleRecordToPDF, exportToExcel, formatToYMD, formatValue } from './utils/download-utils';
 import styles from './billing-reports.scss';
 import { useTranslation } from 'react-i18next';
-import { formatToYMD } from './utils/download-utils';
 import { fetchInsuranceFirms } from '../insurance/insurance-resource';
 
 interface ReportRecord {
@@ -114,7 +113,9 @@ const InsuranceReport: React.FC = () => {
   };
 
   const handleExportClick = async () => {
-    if (!currentFilters) return;
+    if (!currentFilters) {
+      return;
+    }
 
     setLoading(true);
     try {

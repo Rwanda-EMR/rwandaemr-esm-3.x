@@ -72,8 +72,10 @@ const AddressSearchComponent: React.FC<AddressSearchComponentProps> = ({ address
         /* Since the input has a marginBottom of 1rem */
         <ul className={styles.suggestions}>
           {addressOptions.map((address, index) => (
-            <li key={index} onClick={(e) => handleChange(address)}>
-              {address}
+            <li key={index}>
+              <button type="button" className={styles.suggestionButton} onClick={() => handleChange(address)}>
+                {address}
+              </button>
             </li>
           ))}
         </ul>

@@ -30,7 +30,9 @@ const ConsommationsList = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!globalBillId) return;
+      if (!globalBillId) {
+        return;
+      }
 
       try {
         const [consommationData, departmentData] = await Promise.all([
