@@ -82,7 +82,7 @@ jobs:
         run: |
           for pkg in packages/*; do
             if [ -d "$pkg/dist" ]; then
-              rsync -a packages/**/dist/ "$pkg/dist/" || true
+              rsync -a "packages/$pkg/dist/" "$pkg/dist/" || true
             fi
           done
 
