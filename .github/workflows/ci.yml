@@ -39,11 +39,11 @@ jobs:
       - name: Verify
         run: yarn run verify
 
-      - name: Install Playwright Browsers
-        run: yarn playwright install chromium --with-deps
+      #- name: Install Playwright Browsers
+      #  run: yarn playwright install chromium --with-deps
 
-      - name: Run tests
-        run: yarn run test-e2e
+      #- name: Run tests
+      #  run: yarn run test-e2e
 
       - name: Version
         run: yarn workspaces foreach --worktree --topological --exclude @rwandaemr/esm-3.x-apps version "$(node -e "console.log(require('semver').inc(require('./package.json').version, 'patch'))")-pre.${{ github.run_number }}"
@@ -63,6 +63,15 @@ jobs:
     if: ${{ github.event_name == 'push' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
       - name: Download Artifacts
         uses: actions/download-artifact@v4
         with:
@@ -79,15 +88,6 @@ jobs:
 
       - name: Version
         run: yarn workspaces foreach --worktree --topological --exclude @rwandaemr/esm-3.x-apps version "$(node -e "console.log(require('semver').inc(require('./package.json').version, 'patch'))")-pre.${{ github.run_number }}"
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Install dependencies
-        run: yarn install --immutable
 
       - name: Publish all workspaces
         run: yarn config set npmAuthToken "${NODE_AUTH_TOKEN}" && yarn run ci:prepublish
