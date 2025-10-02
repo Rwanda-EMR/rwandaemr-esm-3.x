@@ -40,7 +40,7 @@ jobs:
         run: yarn run verify
 
       - name: Install Playwright Browsers
-        run: yarn playwright install --with-deps
+        run: yarn playwright install chromium --with-deps
 
       - name: Run tests
         run: yarn run test-e2e
@@ -69,14 +69,19 @@ jobs:
           name: packages
           path: packages/**/dist
 
+      - name: Restore dist folders to packages
+        run: |
+          for pkg in packages/*; do
+            if [ -d "$pkg/dist" ]; then
+              rsync -a packages/**/dist/ "$pkg/dist/" || true
+            fi
+          done
+
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           registry-url: 'https://registry.npmjs.org'
-
-      - name: Install dependencies
-        run: yarn install --immutable
 
       - name: Publish all workspaces
         run: yarn config set npmAuthToken "${NODE_AUTH_TOKEN}" && yarn run ci:prepublish
