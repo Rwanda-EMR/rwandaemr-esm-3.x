@@ -3066,9 +3066,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@openmrs/esm-api@npm:8.0.1-pre.3349":
-  version: 8.0.1-pre.3349
-  resolution: "@openmrs/esm-api@npm:8.0.1-pre.3349"
+"@openmrs/esm-api@npm:7.0.1-pre.3293":
+  version: 7.0.1-pre.3293
+  resolution: "@openmrs/esm-api@npm:7.0.1-pre.3293"
   dependencies:
     lodash-es: "npm:^4.17.21"
   peerDependencies:
@@ -5610,6 +5610,98 @@ __metadata:
   checksum: 10/240b7832965bca5a52d1f03a8539dab5810958ce24b5a670405b2505d81350f10d668f4055648f5918bc18ac033e637bcb7f92189345f0f2f671b546019c2f9e
   languageName: node
   linkType: hard
+
+"@rwanda/esm-appointments-app@workspace:packages/esm-appointments-app":
+  version: 0.0.0-use.local
+  resolution: "@rwanda/esm-appointments-app@workspace:packages/esm-appointments-app"
+  dependencies:
+    lodash-es: "npm:^4.17.15"
+    webpack: "npm:^5.99.9"
+  peerDependencies:
+    "@carbon/react": 1.x
+    "@openmrs/esm-framework": 7.x
+    react: ^18.1.0
+    react-i18next: 11.x
+    react-router-dom: 6.x
+    swr: 2.x
+  languageName: unknown
+  linkType: soft
+
+"@rwanda/esm-billing-app@workspace:packages/esm-moh-billing-app":
+  version: 0.0.0-use.local
+  resolution: "@rwanda/esm-billing-app@workspace:packages/esm-moh-billing-app"
+  dependencies:
+    jspdf: "npm:^3.0.1"
+    jspdf-autotable: "npm:^5.0.2"
+    lodash-es: "npm:^4.17.21"
+    react-hook-form: "npm:^7.54.2"
+    react-to-print: "npm:^3.0.5"
+    webpack: "npm:^5.99.9"
+    webpack-dev-server: "npm:^5.2.1"
+    xlsx: "npm:^0.18.5"
+    zod: "npm:^3.24.2"
+  peerDependencies:
+    "@openmrs/esm-framework": "*"
+    dayjs: 1.x
+    react: 18.x
+    react-i18next: 11.x
+    react-router-dom: 6.x
+    rxjs: 6.x
+  languageName: unknown
+  linkType: soft
+
+"@rwanda/esm-patient-registration-app@workspace:packages/esm-patient-registration-app":
+  version: 0.0.0-use.local
+  resolution: "@rwanda/esm-patient-registration-app@workspace:packages/esm-patient-registration-app"
+  dependencies:
+    "@carbon/react": "npm:^1.83.0"
+    classnames: "npm:^2.3.2"
+    formik: "npm:^2.1.5"
+    lodash-es: "npm:^4.17.15"
+    uuid: "npm:^8.3.2"
+    webpack: "npm:^5.99.9"
+    yup: "npm:^0.29.1"
+  peerDependencies:
+    "@openmrs/esm-framework": 7.x
+    dayjs: 1.x
+    react: 18.x
+    react-i18next: 11.x
+    react-router-dom: 6.x
+    swr: 2.x
+  languageName: unknown
+  linkType: soft
+
+"@rwanda/esm-radiology-app@workspace:packages/esm-radiology-app":
+  version: 0.0.0-use.local
+  resolution: "@rwanda/esm-radiology-app@workspace:packages/esm-radiology-app"
+  dependencies:
+    lodash-es: "npm:^4.17.15"
+    webpack: "npm:^5.99.9"
+  peerDependencies:
+    "@carbon/react": 1.x
+    "@openmrs/esm-framework": 7.x
+    react: ^18.1.0
+    react-i18next: 11.x
+    react-router-dom: 6.x
+    swr: 2.x
+  languageName: unknown
+  linkType: soft
+
+"@rwanda/esm-rwanda-app@workspace:packages/esm-rwanda-app":
+  version: 0.0.0-use.local
+  resolution: "@rwanda/esm-rwanda-app@workspace:packages/esm-rwanda-app"
+  dependencies:
+    lodash-es: "npm:^4.17.15"
+    webpack: "npm:^5.99.9"
+  peerDependencies:
+    "@carbon/react": 1.x
+    "@openmrs/esm-framework": 7.x
+    react: ^18.1.0
+    react-i18next: 11.x
+    react-router-dom: 6.x
+    swr: 2.x
+  languageName: unknown
+  linkType: soft
 
 "@rwandaemr/esm-3.x-apps@workspace:.":
   version: 0.0.0-use.local
