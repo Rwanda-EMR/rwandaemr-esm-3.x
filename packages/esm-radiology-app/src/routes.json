@@ -7,7 +7,7 @@
   "extensions": [
     {
       "component": "radiologyDashboardLink",
-      "name": "radiology-dashboard-link",
+      "name": "rwanda-radiology-dashboard-link",
       "slot": "homepage-dashboard-slot",
       "meta": {
         "name": "radiology",
