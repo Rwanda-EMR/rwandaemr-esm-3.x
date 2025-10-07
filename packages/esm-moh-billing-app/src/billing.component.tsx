@@ -108,7 +108,7 @@ const Billing: React.FC = () => {
         </div>
 
         {/* Metrics Cards */}
-        <div className={styles.metricsContainer}>
+        {/* <div className={styles.metricsContainer}>
           {loading ? (
             <CodeSnippetSkeleton className={styles.loadingSkeleton} />
           ) : error ? (
@@ -129,7 +129,7 @@ const Billing: React.FC = () => {
               </div>
             </div>
           )}
-        </div>
+        </div> */}
 
         <div className={styles.content}>
           <Tabs onChange={({ selectedIndex }) => setActive(selectedIndex)}>
