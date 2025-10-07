@@ -2802,8 +2802,8 @@ __metadata:
   linkType: hard
 
 "@jsonjoy.com/json-pack@npm:^1.11.0":
-  version: 1.14.0
-  resolution: "@jsonjoy.com/json-pack@npm:1.14.0"
+  version: 1.15.0
+  resolution: "@jsonjoy.com/json-pack@npm:1.15.0"
   dependencies:
     "@jsonjoy.com/base64": "npm:^1.1.2"
     "@jsonjoy.com/buffers": "npm:^1.0.0"
@@ -2814,7 +2814,7 @@ __metadata:
     thingies: "npm:^2.5.0"
   peerDependencies:
     tslib: 2
-  checksum: 10/53fca5727128c711f33dc80af1f4bb36be2edf8b5914071ccfd57e7408912e8d066d48791677b4d09462d4bff52f165cc998760c76109d7d7d345a879c7f92f5
+  checksum: 10/d2bce20fd62f6b77953a3bead126fdc0c3cb5a8e7b616ee18d3bff4318bc7b8af4a310b5b9fb0a992d242f978048115a3795f5a73c35387a5590860e389c1211
   languageName: node
   linkType: hard
 
@@ -19022,7 +19022,7 @@ __metadata:
     supports-preserve-symlinks-flag: "npm:^1.0.0"
   bin:
     resolve: bin/resolve
-  checksum: 10/367f6859a7b120a100463b3e039bff961285ab8a95a185aca48016e0efa28b2a7316c6f5040e4918ae6b4727a96dac344d997432dd68fd2defe20fc6252a030a
+  checksum: 10/d4d878bfe3702d215ea23e75e0e9caf99468e3db76f5ca100d27ebdc527366fee3877e54bce7d47cc72ca8952fc2782a070d238bfa79a550eeb0082384c3b81a
   languageName: node
   linkType: hard
 
@@ -21400,7 +21400,7 @@ __metadata:
   bin:
     tsc: bin/tsc
     tsserver: bin/tsserver
-  checksum: 10/7f0623212a67cf24e2802dc3f8a041741ce78a883be4086ff2e469ff9c6f231f64b747cce6cd31cea27019b178254347ad2b12e270f66263a7d154dd7f0b99d5
+  checksum: 10/5659316360b5cc2d6f5931b346401fa534107b68b60179cf14970e27978f0936c1d5c46f4b5b8175f8cba0430f522b3ce355b4b724c0ea36ce6c0347fab25afd
   languageName: node
   linkType: hard
 
