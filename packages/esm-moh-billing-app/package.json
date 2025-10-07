@@ -1,5 +1,5 @@
 {
-  "name": "@rwanda/esm-billing-app",
+  "name": "@rwandaemr/esm-billing-app",
   "version": "4.0.0",
   "license": "MPL-2.0",
   "description": "An OpenMRS microfrontend app for RwandaEMR billing feature",
