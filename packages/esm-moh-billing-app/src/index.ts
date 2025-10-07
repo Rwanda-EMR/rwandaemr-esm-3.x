@@ -13,7 +13,7 @@ import AdmissionHistory from './admission-information/admission-history.componen
 import InsuranceForm from './insurance/insurance-forms.component';
 import InsurancePolicyRootComponent from './insurance-root.component';
 
-const moduleName = '@rwanda/esm-billing-app';
+const moduleName = '@rwandaemr/esm-billing-app';
 
 const options = { featureName: 'RwandaEMR Billing', moduleName };
 
