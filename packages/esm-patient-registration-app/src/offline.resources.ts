@@ -109,6 +109,11 @@ async function fetchPatientIdentifierTypes(): Promise<Array<FetchedPatientIdenti
 
     const primaryIdentifierTypeUuid = primaryIdentifierTypeResponse?.data?.results?.[0]?.metadataUuid;
 
+    if (!primaryIdentifierTypeUuid) {
+      console.warn('Primary identifier type is not set. Please set it in the metadata mappings.');
+      return patientIdentifierTypes.map((type) => mapPatientIdentifierType(type, false));
+    }
+
     let identifierTypes = [];
 
     patientIdentifierTypes.forEach((type) => {
@@ -116,7 +121,7 @@ async function fetchPatientIdentifierTypes(): Promise<Array<FetchedPatientIdenti
         identifierTypes.push(mapPatientIdentifierType(type, false));
       }
     });
-    return identifierTypes;
+    return patientIdentifierTypes;
   }
 
   return [];

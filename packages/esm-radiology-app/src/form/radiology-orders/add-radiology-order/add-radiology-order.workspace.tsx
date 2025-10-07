@@ -4,7 +4,7 @@ import capitalize from 'lodash-es/capitalize';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@carbon/react';
 import {
-  DefaultWorkspaceProps,
+  type DefaultWorkspaceProps,
   age,
   formatDate,
   parseDate,
