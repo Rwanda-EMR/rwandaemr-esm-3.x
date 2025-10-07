@@ -3239,7 +3239,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@openmrs/esm-framework@npm:8.0.1-pre.3397, @openmrs/esm-framework@npm:^8.0.1-pre.3349":
+"@openmrs/esm-framework@npm:8.0.1-pre.3397, @openmrs/esm-framework@npm:next":
   version: 8.0.1-pre.3397
   resolution: "@openmrs/esm-framework@npm:8.0.1-pre.3397"
   dependencies:
@@ -5640,7 +5640,7 @@ __metadata:
     "@carbon/pictograms-react": "npm:^11.66.0"
     "@hookform/resolvers": "npm:^3.1.1"
     "@openmrs/esm-form-engine-lib": "npm:next"
-    "@openmrs/esm-framework": "npm:^8.0.1-pre.3349"
+    "@openmrs/esm-framework": "npm:next"
     "@openmrs/esm-patient-common-lib": "npm:next"
     "@openmrs/esm-styleguide": "npm:next"
     "@playwright/test": "npm:^1.53.2"
@@ -5689,7 +5689,7 @@ __metadata:
     jest-environment-jsdom: "npm:^29.7.0"
     lint-staged: "npm:^15.2.1"
     lodash: "npm:^4.17.21"
-    openmrs: "npm:^8.0.1-pre.3349"
+    openmrs: "npm:next"
     pinst: "npm:^3.0.0"
     prettier: "npm:^2.2.1"
     pretty-quick: "npm:^2.0.2"
@@ -5707,7 +5707,7 @@ __metadata:
     swr: "npm:^2.2.4"
     ts-dotenv: "npm:^0.9.1"
     turbo: "npm:^2.1.3"
-    typescript: "npm:^4.0.3"
+    typescript: "npm:5.4.5"
     uuid: "npm:^9.0.1"
     webpack: "npm:^5.99.9"
     webpack-cli: "npm:^6.0.1"
@@ -5726,7 +5726,7 @@ __metadata:
     webpack: "npm:^5.99.9"
   peerDependencies:
     "@carbon/react": 1.x
-    "@openmrs/esm-framework": 7.x
+    "@openmrs/esm-framework": 8.x
     react: ^18.1.0
     react-i18next: 11.x
     react-router-dom: 6.x
@@ -5746,7 +5746,7 @@ __metadata:
     webpack: "npm:^5.99.9"
     yup: "npm:^0.29.1"
   peerDependencies:
-    "@openmrs/esm-framework": 7.x
+    "@openmrs/esm-framework": 8.x
     dayjs: 1.x
     react: 18.x
     react-i18next: 11.x
@@ -5763,7 +5763,7 @@ __metadata:
     webpack: "npm:^5.99.9"
   peerDependencies:
     "@carbon/react": 1.x
-    "@openmrs/esm-framework": 7.x
+    "@openmrs/esm-framework": 8.x
     react: ^18.1.0
     react-i18next: 11.x
     react-router-dom: 6.x
@@ -5779,7 +5779,7 @@ __metadata:
     webpack: "npm:^5.99.9"
   peerDependencies:
     "@carbon/react": 1.x
-    "@openmrs/esm-framework": 7.x
+    "@openmrs/esm-framework": 8.x
     react: ^18.1.0
     react-i18next: 11.x
     react-router-dom: 6.x
@@ -16912,7 +16912,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"openmrs@npm:^8.0.1-pre.3349":
+"openmrs@npm:next":
   version: 8.0.1-pre.3397
   resolution: "openmrs@npm:8.0.1-pre.3397"
   dependencies:
@@ -21374,7 +21374,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@npm:^4.0.3, typescript@npm:^4.2.4":
+"typescript@npm:5.4.5":
+  version: 5.4.5
+  resolution: "typescript@npm:5.4.5"
+  bin:
+    tsc: bin/tsc
+    tsserver: bin/tsserver
+  checksum: 10/d04a9e27e6d83861f2126665aa8d84847e8ebabcea9125b9ebc30370b98cb38b5dff2508d74e2326a744938191a83a69aa9fddab41f193ffa43eabfdf3f190a5
+  languageName: node
+  linkType: hard
+
+"typescript@npm:^4.2.4":
   version: 4.9.5
   resolution: "typescript@npm:4.9.5"
   bin:
@@ -21394,7 +21404,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@patch:typescript@npm%3A^4.0.3#optional!builtin<compat/typescript>, typescript@patch:typescript@npm%3A^4.2.4#optional!builtin<compat/typescript>":
+"typescript@patch:typescript@npm%3A5.4.5#optional!builtin<compat/typescript>":
+  version: 5.4.5
+  resolution: "typescript@patch:typescript@npm%3A5.4.5#optional!builtin<compat/typescript>::version=5.4.5&hash=5adc0c"
+  bin:
+    tsc: bin/tsc
+    tsserver: bin/tsserver
+  checksum: 10/760f7d92fb383dbf7dee2443bf902f4365db2117f96f875cf809167f6103d55064de973db9f78fe8f31ec08fff52b2c969aee0d310939c0a3798ec75d0bca2e1
+  languageName: node
+  linkType: hard
+
+"typescript@patch:typescript@npm%3A^4.2.4#optional!builtin<compat/typescript>":
   version: 4.9.5
   resolution: "typescript@patch:typescript@npm%3A4.9.5#optional!builtin<compat/typescript>::version=4.9.5&hash=289587"
   bin:
