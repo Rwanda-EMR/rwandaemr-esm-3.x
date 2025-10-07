@@ -11,7 +11,7 @@ import radiologyRejectReasonModal from './radiology-tabs/test-ordered/reject-ord
 const moduleName = '@rwandaemr/esm-radiology-app';
 
 const options = {
-  featureName: 'rwanda/esm-rwanda-app',
+  featureName: 'rwandaemr/esm-rwanda-app',
   moduleName,
 };
 
