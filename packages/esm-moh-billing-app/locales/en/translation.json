@@ -340,6 +340,7 @@
   "insuranceIsInvalid": "Insurance is not valid",
   "unableToCheckEligibility": "Unable to check insurance eligibility at this time",
   "insuranceSection": "Insurance",
+  "loadingInsuranceFirms": "Loading insurance firms...",
   "selectAnOption": "Select an option",
   "checkingInsuranceEligibility": "Checking insurance eligibility...",
   "checkInsuranceEligibility": "Check insurance eligibility",
