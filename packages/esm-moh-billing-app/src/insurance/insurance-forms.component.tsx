@@ -28,10 +28,10 @@ import dayjs from 'dayjs';
 import styles from './insurance.scss';
 import { getThirdParties } from '../api/billing';
 import {
-  fetchInsuranceFirms,
   createInsurancePolicy,
   checkInsuranceEligibility,
   useInsuranceTypes,
+  useInsuranceFirms,
 } from './insurance-resource';
 
 interface InsuranceFormProps {
@@ -94,7 +94,6 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [insuranceOptions, setInsuranceOptions] = useState<{ value: string; label: string }[]>([]);
   const [thirdPartyOptions, setThirdPartyOptions] = useState<{ value: string; label: string }[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [eligibilityMessage, setEligibilityMessage] = useState<string | null>(null);
@@ -102,6 +101,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
   const [eligibilityDetails, setEligibilityDetails] = useState<any>(null);
   const [insuranceType, setInsuranceType] = useState<string | null>(null);
   const [selectedBeneficiaryDoc, setSelectedBeneficiaryDoc] = useState<string | null>(null);
+  const { insuranceOptions, isLoading: isLoadingInsuranceFirms, error: insuranceFirmsError } = useInsuranceFirms();
   const { determineInsuranceType, isLoading: typesLoading } = useInsuranceTypes();
 
   const methods = useForm<InsuranceFormSchema>({
@@ -189,15 +189,6 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
       setIsSubmitting(false);
     }
   };
-
-  useEffect(() => {
-    const loadInsuranceFirms = async () => {
-      const options = await fetchInsuranceFirms();
-      setInsuranceOptions(options);
-    };
-
-    loadInsuranceFirms();
-  }, []);
 
   useEffect(() => {
     const loadThirdParties = async () => {
@@ -323,6 +314,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
                   id="insuranceName"
                   style={{ marginBottom: '0.5rem' }}
                   labelText={<RequiredFieldLabel label={t('insuranceName', 'Insurance Name')} t={t} />}
+                  disabled={isLoadingInsuranceFirms}
                   {...field}
                   onChange={(e) => {
                     field.onChange(e);
@@ -332,7 +324,16 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
                     methods.setValue('family', '');
                   }}
                 >
-                  <SelectItem disabled hidden value="" text={t('selectAnOption', 'Select an option')} />
+                  <SelectItem
+                    disabled
+                    hidden
+                    value=""
+                    text={
+                      isLoadingInsuranceFirms
+                        ? t('loadingInsuranceFirms', 'Loading insurance firms...')
+                        : t('selectAnOption', 'Select an option')
+                    }
+                  />
                   {insuranceOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value} text={option.label} />
                   ))}
