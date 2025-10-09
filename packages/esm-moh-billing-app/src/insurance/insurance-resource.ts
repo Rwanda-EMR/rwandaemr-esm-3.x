@@ -67,45 +67,7 @@ export function useInsuranceFirms() {
       setIsLoading(true);
       setError(null);
       try {
-        const allResults = [];
-        let startIndex = 0;
-        const limit = 50; // Backend limit per request
-        let hasMore = true;
-
-        // Fetch all pages of data
-        while (hasMore) {
-          const paginationParams = new URLSearchParams({
-            v: 'full',
-            startIndex: startIndex.toString(),
-            limit: limit.toString(),
-          });
-
-          const { data } = await openmrsFetch(`${BASE_API_URL}/insurance?${paginationParams.toString()}`);
-
-          if (!data?.results || !Array.isArray(data.results)) {
-            console.error('Unexpected API response:', data);
-            break;
-          }
-
-          allResults.push(...data.results);
-
-          // Check if we have more data to fetch
-          // If we received fewer results than the limit, we've reached the end
-          hasMore = data.results.length === limit;
-          startIndex += limit;
-
-          // Safety check to prevent infinite loops
-          if (startIndex > 10000) {
-            console.warn('Reached maximum pagination limit for insurance firms');
-            break;
-          }
-        }
-
-        const options = allResults.map((item) => ({
-          value: item?.insuranceId ?? '',
-          label: item?.name ?? 'Unknown',
-        }));
-
+        const options = await fetchInsuranceFirms();
         setInsuranceOptions(options);
       } catch (error) {
         console.error('Error loading insurance firms:', error);
