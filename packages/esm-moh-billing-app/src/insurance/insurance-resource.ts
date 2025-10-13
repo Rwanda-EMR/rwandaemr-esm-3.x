@@ -41,9 +41,7 @@ export async function fetchInsuranceFirmsWithLimit(maxResults: number) {
         limit: maxResults.toString(),
       });
 
-      const { data } = await openmrsFetch(
-        `${BASE_API_URL}/insurance?${requestParams.toString()}`,
-      );
+      const { data } = await openmrsFetch(`${BASE_API_URL}/insurance?${requestParams.toString()}`);
 
       if (!data?.results || !Array.isArray(data.results)) {
         console.error('Unexpected API response:', data);
