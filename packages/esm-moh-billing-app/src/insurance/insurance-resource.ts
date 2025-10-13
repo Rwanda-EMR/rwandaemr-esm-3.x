@@ -2,25 +2,42 @@ import { openmrsFetch, restBaseUrl, showSnackbar } from '@openmrs/esm-framework'
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { mutate } from 'swr';
+import { useRestApiMaxResults } from '../hooks';
 
 const BASE_API_URL = '/ws/rest/v1/mohbilling';
-const BASE_MAMBA_API = '/ws/rest/v1/mamba/report';
 
 export async function fetchInsuranceFirms() {
-  const params = new URLSearchParams({ report_id: 'insurance_firm_report' });
+  try {
+    const { data } = await openmrsFetch(`${BASE_API_URL}/insurance?v=full`);
 
+    if (!data?.results || !Array.isArray(data.results)) {
+      console.error('Unexpected API response:', data);
+      return [];
+    }
+
+    return data.results.map((item) => {
+      return {
+        value: item?.insuranceId ?? '',
+        label: item?.name ?? 'Unknown',
+      };
+    });
+  } catch (error) {
+    console.error('Failed to fetch insurance firms:', error);
+    return [];
+  }
+}
+
+export async function fetchInsuranceFirmsWithLimit(maxResults: number) {
   try {
     const allResults = [];
     let startIndex = 0;
-    const limit = 50; // Backend limit per request
     let hasMore = true;
 
-    // Fetch all pages of data
     while (hasMore) {
       const paginationParams = new URLSearchParams({
         v: 'full',
         startIndex: startIndex.toString(),
-        limit: limit.toString(),
+        limit: maxResults.toString(),
       });
 
       const { data } = await openmrsFetch(`${BASE_API_URL}/insurance?${paginationParams.toString()}`);
@@ -34,8 +51,8 @@ export async function fetchInsuranceFirms() {
 
       // Check if we have more data to fetch
       // If we received fewer results than the limit, we've reached the end
-      hasMore = data.results.length === limit;
-      startIndex += limit;
+      hasMore = data.results.length === maxResults;
+      startIndex += maxResults;
 
       // Safety check to prevent infinite loops (optional)
       if (startIndex > 10000) {
@@ -58,16 +75,21 @@ export async function fetchInsuranceFirms() {
 
 export function useInsuranceFirms() {
   const { t } = useTranslation();
+  const { maxResults, isLoading: isLoadingMaxResults } = useRestApiMaxResults();
   const [insuranceOptions, setInsuranceOptions] = useState<{ value: string; label: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isLoadingMaxResults) {
+      return;
+    }
+
     const loadInsuranceFirms = async () => {
       setIsLoading(true);
       setError(null);
       try {
-        const options = await fetchInsuranceFirms();
+        const options = await fetchInsuranceFirmsWithLimit(maxResults);
         setInsuranceOptions(options);
       } catch (error) {
         console.error('Error loading insurance firms:', error);
@@ -83,11 +105,11 @@ export function useInsuranceFirms() {
     };
 
     loadInsuranceFirms();
-  }, [t]);
+  }, [t, maxResults, isLoadingMaxResults]);
 
   return {
     insuranceOptions,
-    isLoading,
+    isLoading: isLoading || isLoadingMaxResults,
     error,
   };
 }
