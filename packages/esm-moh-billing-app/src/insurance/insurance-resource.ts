@@ -40,7 +40,7 @@ export async function fetchInsuranceFirmsWithLimit(maxResults: number) {
       });
 
       const { data } = await openmrsFetch(
-        `${BASE_API_URL}/insurance?v=custom:(insuranceId,name,category)&${paginationParams.toString()}`,
+        `${BASE_API_URL}/insurance?v=custom:(insuranceId,name,category)&includeAll=false&${paginationParams.toString()}`,
       );
 
       if (!data?.results || !Array.isArray(data.results)) {
