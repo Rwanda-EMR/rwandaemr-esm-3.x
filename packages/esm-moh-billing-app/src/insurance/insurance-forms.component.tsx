@@ -346,7 +346,6 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
               labelText={<RequiredFieldLabel label={t('cardNumber', 'Card Number')} t={t} />}
               {...register('cardNumber', {
                 onChange: (e) => {
-                  register('cardNumber').onChange(e);
                   // Clear prepopulated fields when cardNumber changes
                   methods.setValue('companyName', '');
                   methods.setValue('insuranceOwner', '');
