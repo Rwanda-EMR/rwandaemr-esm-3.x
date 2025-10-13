@@ -1,0 +1,1 @@
+export { useRestApiMaxResults } from './useRestApiMaxResults';
