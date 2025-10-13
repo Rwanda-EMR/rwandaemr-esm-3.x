@@ -34,13 +34,15 @@ export async function fetchInsuranceFirmsWithLimit(maxResults: number) {
     let hasMore = true;
 
     while (hasMore) {
-      const paginationParams = new URLSearchParams({
+      const requestParams = new URLSearchParams({
+        v: 'custom:(insuranceId,name)',
+        includeAll: 'false',
         startIndex: startIndex.toString(),
         limit: maxResults.toString(),
       });
 
       const { data } = await openmrsFetch(
-        `${BASE_API_URL}/insurance?v=custom:(insuranceId,name,category)&includeAll=false&${paginationParams.toString()}`,
+        `${BASE_API_URL}/insurance?${requestParams.toString()}`,
       );
 
       if (!data?.results || !Array.isArray(data.results)) {
