@@ -30,7 +30,7 @@ export type {
 } from '../types';
 
 // Department operations
-export { getDepartments, type DepartmentResponse } from './departments';
+export { getDepartments, createDepartment, type DepartmentResponse } from './departments';
 
 // Services operations
 export {

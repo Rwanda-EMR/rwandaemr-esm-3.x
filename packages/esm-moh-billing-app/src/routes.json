@@ -162,5 +162,11 @@
       "component": "insuranceFormWorkspace",
       "type": "form"
     }
+  ],
+  "modals": [
+    {
+      "name": "department-form-modal",
+      "component": "departmentFormModal"
+    }
   ]
 }
