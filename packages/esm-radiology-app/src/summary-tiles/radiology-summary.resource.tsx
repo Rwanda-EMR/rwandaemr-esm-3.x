@@ -4,12 +4,12 @@ import { openmrsFetch, restBaseUrl, useConfig } from '@openmrs/esm-framework';
 import { Result } from '../radiology-tabs/work-list/work-list.resource';
 import { useCallback } from 'react';
 import { RadiologyConfig } from '../config-schema';
-import { radiologyConceptClass_UUID } from '../constants';
 
 // worklist
 export function useProcedureOrderStats(fulfillerStatus: string) {
   const {
     orders: { radiologyOrderTypeUuid },
+    radiologyConceptClassUuid,
   } = useConfig<RadiologyConfig>();
   const responseFormat =
     'custom:(uuid,orderNumber,patient:ref,concept:(uuid,display,conceptClass),action,careSetting,orderer:ref,urgency,instructions,commentToFulfiller,display,fulfillerStatus,dateStopped)';
@@ -33,35 +33,35 @@ export function useProcedureOrderStats(fulfillerStatus: string) {
         order.fulfillerStatus === null &&
         order.dateStopped === null &&
         order.action === 'NEW' &&
-        order.concept.conceptClass.uuid === radiologyConceptClass_UUID
+        order.concept.conceptClass.uuid === radiologyConceptClassUuid
       );
     } else if (fulfillerStatus === 'IN_PROGRESS') {
       return (
         order.fulfillerStatus === 'IN_PROGRESS' &&
         order.dateStopped === null &&
         order.action !== 'DISCONTINUE' &&
-        order.concept.conceptClass.uuid === radiologyConceptClass_UUID
+        order.concept.conceptClass.uuid === radiologyConceptClassUuid
       );
     } else if (fulfillerStatus === 'DECLINED') {
       return (
         order.fulfillerStatus === 'DECLINED' &&
         order.dateStopped === null &&
         order.action !== 'DISCONTINUE' &&
-        order.concept.conceptClass.uuid === radiologyConceptClass_UUID
+        order.concept.conceptClass.uuid === radiologyConceptClassUuid
       );
     } else if (fulfillerStatus === 'COMPLETED') {
       return (
         order.fulfillerStatus === 'COMPLETED' &&
         order.dateStopped === null &&
         order.action !== 'DISCONTINUE' &&
-        order.concept.conceptClass.uuid === radiologyConceptClass_UUID
+        order.concept.conceptClass.uuid === radiologyConceptClassUuid
       );
     } else if (fulfillerStatus === 'EXCEPTION') {
       return (
         order.fulfillerStatus === 'EXCEPTION' &&
         order.dateStopped === null &&
         order.action !== 'DISCONTINUE' &&
-        order.concept.conceptClass.uuid === radiologyConceptClass_UUID
+        order.concept.conceptClass.uuid === radiologyConceptClassUuid
       );
     }
   });
