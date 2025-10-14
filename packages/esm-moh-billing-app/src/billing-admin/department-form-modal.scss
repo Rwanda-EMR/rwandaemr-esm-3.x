@@ -1,0 +1,51 @@
+@use '~@openmrs/esm-styleguide/src/vars';
+
+.form {
+  padding: 0;
+}
+
+.formGroup {
+  margin-bottom: 1rem;
+}
+
+.errorNotification {
+  margin-top: 1rem;
+}
+
+.formGroup :global(.bx--text-input),
+.formGroup :global(.bx--text-area) {
+  width: 100%;
+}
+
+.formGroup :global(.bx--label) {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.modalHeader {
+  padding-bottom: 1rem;
+  
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.4;
+  }
+}
+
+.modalFooter {
+  padding-top: 1rem;
+}
+
+.buttonSet {
+  width: 100%;
+  display: flex;
+  gap: 0;
+}
+
+.button {
+  flex: 1;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}

@@ -86,3 +86,8 @@ export const patientInsurancePolicyTag = getAsyncLifecycle(
   () => import('./patient-insurance-tag/patient-insurance-tag.component'),
   options,
 );
+
+export const departmentFormModal = getAsyncLifecycle(
+  () => import('./billing-admin/department-form-modal.component'),
+  options,
+);

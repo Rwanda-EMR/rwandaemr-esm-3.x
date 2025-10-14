@@ -16,3 +16,23 @@ export const getDepartments = async (): Promise<Array<Department>> => {
   const response = await openmrsFetch<DepartmentResponse>(`${BASE_API_URL}/department`);
   return response.data.results;
 };
+
+/**
+ * Creates a new department
+ * @param departmentData - The department data to create
+ * @returns Promise containing the created department
+ */
+export const createDepartment = async (departmentData: { name: string; description: string }): Promise<Department> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/department`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(departmentData),
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};

@@ -13,13 +13,11 @@ import {
   TableHeader,
   TableRow,
   TableToolbarContent,
-  Tile,
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
-import { showToast, usePagination } from '@openmrs/esm-framework';
+import { showToast, usePagination, showModal } from '@openmrs/esm-framework';
 import { getDepartments } from '../api/billing';
-import BackButton from '../components/back-button';
 import styles from './Department.scss';
 
 interface DepartmentProps {
@@ -82,6 +80,15 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
 
   const { results: paginatedRows, goTo, currentPage } = usePagination(rows, defaultPageSize);
 
+  const handleAddDepartment = () => {
+    const dispose = showModal('department-form-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadDepartments(setDepartments, setError, showToast, t, setIsLoading);
+      },
+    });
+  };
+
   if (isLoading) {
     return <DataTableSkeleton role="progressbar" zebra />;
   }
@@ -110,9 +117,9 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
               kind="ghost"
               renderIcon={Add}
               iconDescription={t('add', 'Add')}
-              onClick={() => 'Add department clicked'}
+              onClick={handleAddDepartment}
             >
-              {t('add', 'Add')}
+              {t('addDepartment', 'Add Department')}
             </Button>
           )}
         </div>
