@@ -114,14 +114,21 @@ async function fetchPatientIdentifierTypes(): Promise<Array<FetchedPatientIdenti
       return patientIdentifierTypes.map((type) => mapPatientIdentifierType(type, false));
     }
 
-    let identifierTypes = [];
+    let identifierTypes = primaryIdentifierTypeResponse?.ok
+      ? [
+          mapPatientIdentifierType(
+            patientIdentifierTypes?.find((type) => type.uuid === primaryIdentifierTypeUuid),
+            true,
+          ),
+        ]
+      : [];
 
     patientIdentifierTypes.forEach((type) => {
       if (type.uuid !== primaryIdentifierTypeUuid) {
         identifierTypes.push(mapPatientIdentifierType(type, false));
       }
     });
-    return patientIdentifierTypes;
+    return identifierTypes;
   }
 
   return [];
