@@ -171,6 +171,10 @@
     {
       "name": "department-services-modal",
       "component": "departmentServicesModal"
+    },
+    {
+      "name": "service-form-modal",
+      "component": "serviceFormModal"
     }
   ]
 }

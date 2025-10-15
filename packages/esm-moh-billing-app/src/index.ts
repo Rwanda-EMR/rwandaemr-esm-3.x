@@ -96,3 +96,8 @@ export const departmentServicesModal = getAsyncLifecycle(
   () => import('./billing-admin/department-services-modal.component'),
   options,
 );
+
+export const serviceFormModal = getAsyncLifecycle(
+  () => import('./billing-admin/service-form-modal.component'),
+  options,
+);
