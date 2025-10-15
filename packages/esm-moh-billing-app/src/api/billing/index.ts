@@ -35,6 +35,7 @@ export { getDepartments, createDepartment, type DepartmentResponse } from './dep
 // Services operations
 export {
   getServices,
+  getServicesByDepartment,
   getServiceCategories,
   getBillableServices,
   getFacilityServicePrices,
