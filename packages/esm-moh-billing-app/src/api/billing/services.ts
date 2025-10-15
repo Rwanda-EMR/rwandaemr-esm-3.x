@@ -29,6 +29,16 @@ export const getServices = async (): Promise<Array<HopService>> => {
 };
 
 /**
+ * Fetches services by department ID
+ * @param departmentId - The department ID to fetch services for
+ * @returns Promise containing array of services for the department
+ */
+export const getServicesByDepartment = async (departmentId: number | string): Promise<Array<HopService>> => {
+  const response = await openmrsFetch<ServiceResponse>(`${BASE_API_URL}/hopService?department=${departmentId}`);
+  return response.data.results;
+};
+
+/**
  * Fetches service categories for a specific department
  *
  * @param departmentId - The department ID

@@ -89,6 +89,14 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
     });
   };
 
+  const handleViewServices = (departmentId: number, departmentName: string) => {
+    const dispose = showModal('department-services-modal', {
+      onClose: () => dispose(),
+      departmentId: departmentId,
+      departmentName: departmentName,
+    });
+  };
+
   if (isLoading) {
     return <DataTableSkeleton role="progressbar" zebra />;
   }
@@ -157,8 +165,12 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
                         {row.cells.map((cell, index) => (
                           <TableCell key={cell.id}>
                             {index === 3 ? (
-                              <Button kind="ghost" size="sm">
-                                {t('viewServices', '(0) view')}
+                              <Button
+                                kind="ghost"
+                                size="sm"
+                                onClick={() => handleViewServices(row.cells[0].value, row.cells[1].value)}
+                              >
+                                {t('viewServices', 'View Services')}
                               </Button>
                             ) : (
                               cell.value
