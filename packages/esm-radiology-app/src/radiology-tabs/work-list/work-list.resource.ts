@@ -1,5 +1,6 @@
-import { openmrsFetch } from '@openmrs/esm-framework';
+import { openmrsFetch, useConfig } from '@openmrs/esm-framework';
 import useSWR from 'swr';
+import { RadiologyConfig } from '../../config-schema';
 export interface Result {
   [x: string]: any;
   uuid: string;
@@ -129,8 +130,10 @@ export interface SpecimenSource {
 }
 
 export function useGetOrdersWorklist(activatedOnOrAfterDate: string, fulfillerStatus: string) {
-  const apiUrl = `/ws/rest/v1/order?orderTypes=52a447d3-a64a-11e3-9aeb-50e549534c5e&activatedOnOrAfterDate=${activatedOnOrAfterDate}&isStopped=false&fulfillerStatus=${fulfillerStatus}&v=full
-`;
+  const {
+    orders: { radiologyOrderTypeUuid },
+  } = useConfig<RadiologyConfig>();
+  const apiUrl = `/ws/rest/v1/order?orderTypes=${radiologyOrderTypeUuid}&activatedOnOrAfterDate=${activatedOnOrAfterDate}&isStopped=false&fulfillerStatus=${fulfillerStatus}&v=full`;
 
   const { data, error, isLoading } = useSWR<{ data: { results: Array<Result> } }, Error>(apiUrl, openmrsFetch);
 

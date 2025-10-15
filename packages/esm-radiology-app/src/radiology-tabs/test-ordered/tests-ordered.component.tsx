@@ -6,10 +6,10 @@ import GroupedOrdersTable from '../common/grouped-orders-table.component';
 import { useTranslation } from 'react-i18next';
 
 export const TestsOrdered: React.FC = () => {
-  const { workListEntries, isLoading } = useOrdersWorklist('', '');
+  const { workListEntries, isLoading, isValidating } = useOrdersWorklist('', '');
   const { t } = useTranslation();
 
-  if (isLoading) {
+  if (isLoading || isValidating) {
     return <DataTableSkeleton />;
   }
   return (

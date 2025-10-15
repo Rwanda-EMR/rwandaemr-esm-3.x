@@ -6,6 +6,11 @@ export const configSchema = {
     _description: 'Radiology Concept SET UUID',
     _default: '164068AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
   },
+  radiologyConceptClassUuid: {
+    _type: Type.String,
+    _description: 'Radiology Concept Class UUID',
+    _default: 'bf72f681-531f-48c7-b049-76db836c3081',
+  },
   orders: {
     radiologyOrderTypeUuid: {
       _type: Type.UUID,
@@ -36,6 +41,7 @@ interface OrderReason {
 }
 export type RadiologyConfig = {
   radiologyConceptSetUuid: string;
+  radiologyConceptClassUuid: string;
   orders: {
     labOrderTypeUuid: string;
     labOrderableConcepts: Array<string>;
