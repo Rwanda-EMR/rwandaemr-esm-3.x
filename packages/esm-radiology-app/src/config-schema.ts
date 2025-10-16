@@ -9,7 +9,7 @@ export const configSchema = {
   radiologyConceptClassUuid: {
     _type: Type.String,
     _description: 'Radiology Concept Class UUID',
-    _default: 'bf72f681-531f-48c7-b049-76db836c3081',
+    _default: '8caa332c-efe4-4025-8b18-3398328e1323',
   },
   orders: {
     radiologyOrderTypeUuid: {

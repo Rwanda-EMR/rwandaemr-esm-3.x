@@ -67,6 +67,11 @@ export const configSchema = {
       problemFormUuid: '3a1f6357-ed3e-3917-bdcc-7af720ac3813',
     },
   },
+  laboratoryOrderTypeUuid: {
+    _type: Type.UUID,
+    _description: 'UUID for the laboratory order type',
+    _default: '89da4d80-f1a3-11e1-bf88-bc305be7bdd2',
+  },
 };
 
 export interface ConfigObject {
@@ -75,4 +80,5 @@ export interface ConfigObject {
   obsConcepts: object;
   formNames: object;
   formUuids: object;
+  laboratoryOrderTypeUuid: string;
 }

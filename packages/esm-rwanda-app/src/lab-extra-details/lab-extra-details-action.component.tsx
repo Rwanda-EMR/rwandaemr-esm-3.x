@@ -24,10 +24,10 @@ const LabExtraDetailsAction: React.FC<LabExtraDetailsActionMenuProps> = ({ order
     return (
       <>
         <p style={{ fontWeight: 'bold', fontSize: '0.8rem' }}>{t('labOrderDetails', 'Lab Order Details')} : </p>
-        <p style={{ fontSize: '0.8rem' }}>{t('personAssigned', 'Person assigned')}</p>
-        <p style={{ fontWeight: 'bold', fontSize: '0.8rem' }}>{order.fulfillerComment} : </p>
-        <p style={{ fontSize: '0.8rem' }}>{t('accessionNumber', 'Accession Number')}</p>
-        <p>{order.accessionNumber}</p>
+        <p style={{ fontWeight: 'bold', fontSize: '0.8rem' }}>{t('personAssigned', 'Person assigned')}</p>
+        <p style={{ fontSize: '0.8rem' }}>{order.fulfillerComment} : </p>
+        <p style={{ fontWeight: 'bold', fontSize: '0.8rem' }}>{t('accessionNumber', 'Accession Number')}</p>
+        <p style={{ fontSize: '0.8rem' }}>{order.accessionNumber}</p>
       </>
     );
   }
