@@ -18,7 +18,7 @@ import {
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
-import { showToast, usePagination } from '@openmrs/esm-framework';
+import { showToast, usePagination, showModal } from '@openmrs/esm-framework';
 import { getServices, type HopService } from '../api/billing';
 import styles from './Service.scss';
 
@@ -41,17 +41,13 @@ const ServiceActions: React.FC<ServiceActionsProps> = ({ service, responsiveSize
           className={styles.menuItem}
           id="edit"
           itemText={t('editService', 'Edit service')}
-          onClick={() => {
-            /* TODO: Implement edit */
-          }}
+          onClick={() => {}}
         />
         <OverflowMenuItem
           className={styles.menuItem}
           id="view"
           itemText={t('viewDetails', 'View details')}
-          onClick={() => {
-            /* TODO: Implement view */
-          }}
+          onClick={() => {}}
         />
       </OverflowMenu>
     </Layer>
@@ -112,6 +108,15 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
 
   const { results: paginatedRows, goTo, currentPage } = usePagination(rows, defaultPageSize);
 
+  const handleAddService = () => {
+    const dispose = showModal('service-form-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadServices(setServices, setError, showToast, t, setIsLoading);
+      },
+    });
+  };
+
   if (isLoading) {
     return (
       <div className={styles.loaderContainer}>
@@ -150,11 +155,9 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
               kind="ghost"
               renderIcon={Add}
               iconDescription={t('add', 'Add')}
-              onClick={() => {
-                /* TODO: Implement add */
-              }}
+              onClick={handleAddService}
             >
-              {t('add', 'Add')}
+              {t('addService', 'Add Service')}
             </Button>
           )}
         </div>
