@@ -87,7 +87,7 @@ const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess 
   return (
     <React.Fragment>
       <ModalHeader closeModal={onClose} className={styles.modalHeader}>
-        <h3>{t('addService', 'Add Service')}</h3>
+        <h3>{t('addHopService', 'Add Hop Service')}</h3>
       </ModalHeader>
 
       <ModalBody>
@@ -155,7 +155,7 @@ const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess 
             {isSubmitting ? (
               <InlineLoading description={t('creating', 'Creating...')} />
             ) : (
-              t('createService', 'Create Service')
+              t('createHopService', 'Create Hop Service')
             )}
           </Button>
         </ButtonSet>
