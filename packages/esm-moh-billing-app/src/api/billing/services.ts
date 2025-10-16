@@ -43,7 +43,7 @@ export const getServicesByDepartment = async (departmentId: number | string): Pr
  * @param serviceData - The service data to create
  * @returns Promise containing the created service
  */
-export const createService = async (serviceData: { name: string; description: string }): Promise<HopService> => {
+export const createHopService = async (serviceData: { name: string; description: string }): Promise<HopService> => {
   try {
     const response = await openmrsFetch(`${BASE_API_URL}/hopService`, {
       method: 'POST',

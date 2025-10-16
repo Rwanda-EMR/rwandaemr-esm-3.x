@@ -15,7 +15,7 @@ import {
   ModalFooter,
 } from '@carbon/react';
 import { showSnackbar } from '@openmrs/esm-framework';
-import { createService } from '../api/billing';
+import { createHopService } from '../api/billing';
 import styles from './service-form-modal.scss';
 
 interface ServiceFormModalProps {
@@ -59,7 +59,7 @@ const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess 
         description: data.description,
       };
 
-      await createService(serviceData);
+      await createHopService(serviceData);
 
       showSnackbar({
         title: t('serviceCreated', 'Service created'),
