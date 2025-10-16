@@ -5,7 +5,8 @@ import { Button, ModalBody, ModalFooter, ModalHeader, TextInput, Layer } from '@
 import styles from './lab-extra-details.scss';
 import { useLabEncounters, updateLabOrder } from './lab-extra-details.resource';
 import { showSnackbar } from '@openmrs/esm-styleguide';
-import { useAbortController } from '@openmrs/esm-framework';
+import { Config, restBaseUrl, useAbortController, useConfig, useSession } from '@openmrs/esm-framework';
+import useSWR, { mutate } from 'swr';
 
 interface LabExtraDetailsComponentProps {
   closeModal: () => void;
@@ -13,11 +14,13 @@ interface LabExtraDetailsComponentProps {
 }
 export const LabExtraDetailsComponent: React.FC<LabExtraDetailsComponentProps> = ({ closeModal, order }) => {
   const { t } = useTranslation();
+  const currentUser = useSession();
   const [labId, setLabId] = useState('');
-  const [labPerson, setLabPerson] = useState('');
+  const [labPerson, setLabPerson] = useState(currentUser?.user?.person?.display || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { data, isLoading, isError } = useLabEncounters(order?.patient?.uuid ?? '');
   const abortController = useAbortController();
+  const { laboratoryOrderTypeUuid } = useConfig<Config>();
 
   const handleSubmit = async () => {
     if (!labId.trim() || !labPerson.trim()) {
@@ -38,7 +41,15 @@ export const LabExtraDetailsComponent: React.FC<LabExtraDetailsComponentProps> =
       );
 
       await Promise.all(updatePromises);
+      // Revalidate SWR cache for this order after update
+      mutate(
+        (key) =>
+          typeof key === 'string' && key.startsWith(`${restBaseUrl}/order?orderTypes=${laboratoryOrderTypeUuid}`),
+        undefined,
+        { revalidate: true },
+      );
       closeModal();
+      window.location.reload();
       showSnackbar({
         isLowContrast: true,
         kind: 'success',
