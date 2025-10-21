@@ -1,4 +1,5 @@
 {
   "cumulativeBills": "Cumulative Bills",
-  "createService": "Create Service"
+  "addHopService": "Add Hop Service",
+  "createHopService": "Create Hop Service"
 }
