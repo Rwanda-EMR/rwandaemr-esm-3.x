@@ -27,11 +27,12 @@ interface ServiceProps {
 }
 
 interface ServiceActionsProps {
-  service: any;
+  service: HopService;
   responsiveSize: string;
+  onEditService: (service: HopService) => void;
 }
 
-const ServiceActions: React.FC<ServiceActionsProps> = ({ service, responsiveSize }) => {
+const ServiceActions: React.FC<ServiceActionsProps> = ({ service, responsiveSize, onEditService }) => {
   const { t } = useTranslation();
 
   return (
@@ -41,13 +42,7 @@ const ServiceActions: React.FC<ServiceActionsProps> = ({ service, responsiveSize
           className={styles.menuItem}
           id="edit"
           itemText={t('editService', 'Edit service')}
-          onClick={() => {}}
-        />
-        <OverflowMenuItem
-          className={styles.menuItem}
-          id="view"
-          itemText={t('viewDetails', 'View details')}
-          onClick={() => {}}
+          onClick={() => onEditService(service)}
         />
       </OverflowMenu>
     </Layer>
@@ -117,6 +112,17 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
     });
   };
 
+  const handleEditService = (service: HopService) => {
+    const dispose = showModal('service-form-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadServices(setServices, setError, showToast, t, setIsLoading);
+      },
+      service: service,
+      isEditMode: true,
+    });
+  };
+
   if (isLoading) {
     return (
       <div className={styles.loaderContainer}>
@@ -163,7 +169,7 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
         </div>
 
         <DataTable rows={paginatedRows} headers={headers} useZebraStyles size="sm" isSortable>
-          {({ rows, headers, getHeaderProps, getTableProps }) => (
+          {({ rows, headers, getHeaderProps, getTableProps, getRowProps }) => (
             <TableContainer>
               <div className={styles.toolbarContent}>
                 <TableToolbarContent>
@@ -190,15 +196,27 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
                 </TableHead>
                 <TableBody>
                   {rows.length > 0 ? (
-                    rows.map((row) => (
-                      <TableRow key={row.id}>
-                        {row.cells.map((cell, index) => (
-                          <TableCell key={cell.id}>
-                            {index === 3 ? <ServiceActions service={row} responsiveSize="sm" /> : cell.value}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ))
+                    rows.map((row, rowIndex) => {
+                      const serviceId = row.id;
+                      const currentService = filteredServices.find((s) => s.serviceId.toString() === serviceId);
+                      return (
+                        <TableRow key={row.id} {...getRowProps({ row })}>
+                          {row.cells.map((cell, index) => (
+                            <TableCell key={cell.id}>
+                              {index === 3 ? (
+                                <ServiceActions
+                                  service={currentService!}
+                                  responsiveSize="sm"
+                                  onEditService={handleEditService}
+                                />
+                              ) : (
+                                cell.value
+                              )}
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      );
+                    })
                   ) : (
                     <TableRow>
                       <TableCell colSpan={headers.length}>
