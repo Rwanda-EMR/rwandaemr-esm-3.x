@@ -59,6 +59,30 @@ export const createHopService = async (serviceData: { name: string; description:
 };
 
 /**
+ * Updates an existing service
+ * @param serviceId - The ID of the service to update
+ * @param serviceData - The service data to update
+ * @returns Promise containing the updated service
+ */
+export const updateHopService = async (
+  serviceId: number,
+  serviceData: { name: string; description: string },
+): Promise<HopService> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/hopService/${serviceId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(serviceData),
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
  * Fetches service categories for a specific department
  *
  * @param departmentId - The department ID

@@ -15,12 +15,14 @@ import {
   ModalFooter,
 } from '@carbon/react';
 import { showSnackbar } from '@openmrs/esm-framework';
-import { createHopService } from '../api/billing';
+import { createHopService, updateHopService, type HopService } from '../api/billing';
 import styles from './service-form-modal.scss';
 
 interface ServiceFormModalProps {
   onClose: () => void;
   onSuccess?: () => void;
+  service?: HopService;
+  isEditMode?: boolean;
 }
 
 // Validation schema
@@ -31,7 +33,7 @@ const serviceSchema = z.object({
 
 type ServiceFormData = z.infer<typeof serviceSchema>;
 
-const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess }) => {
+const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess, service, isEditMode = false }) => {
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -44,8 +46,8 @@ const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess 
     mode: 'onChange',
     resolver: zodResolver(serviceSchema),
     defaultValues: {
-      name: '',
-      description: '',
+      name: service?.name || '',
+      description: service?.description || '',
     },
   });
 
@@ -59,24 +61,36 @@ const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess 
         description: data.description,
       };
 
-      await createHopService(serviceData);
-
-      showSnackbar({
-        title: t('serviceCreated', 'Service created'),
-        subtitle: t('serviceCreatedSuccessfully', 'Service "{{name}}" has been created successfully', {
-          name: data.name,
-        }),
-        kind: 'success',
-      });
+      if (isEditMode && service?.serviceId) {
+        await updateHopService(service.serviceId, serviceData);
+        showSnackbar({
+          title: t('serviceUpdated', 'Service updated'),
+          subtitle: t('serviceUpdatedSuccessfully', 'Service "{{name}}" has been updated successfully', {
+            name: data.name,
+          }),
+          kind: 'success',
+        });
+      } else {
+        await createHopService(serviceData);
+        showSnackbar({
+          title: t('serviceCreated', 'Service created'),
+          subtitle: t('serviceCreatedSuccessfully', 'Service "{{name}}" has been created successfully', {
+            name: data.name,
+          }),
+          kind: 'success',
+        });
+      }
 
       onSuccess?.();
-
       onClose();
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.error?.message ||
         error?.message ||
-        t('errorCreatingService', 'An error occurred while creating the service');
+        t(
+          isEditMode ? 'errorUpdatingService' : 'errorCreatingService',
+          isEditMode ? 'An error occurred while updating the service' : 'An error occurred while creating the service',
+        );
 
       setSubmitError(errorMessage);
     } finally {
@@ -87,7 +101,7 @@ const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess 
   return (
     <React.Fragment>
       <ModalHeader closeModal={onClose} className={styles.modalHeader}>
-        <h3>{t('addHopService', 'Add Hop Service')}</h3>
+        <h3>{isEditMode ? t('editService', 'Edit Service') : t('addService', 'Add Service')}</h3>
       </ModalHeader>
 
       <ModalBody>
@@ -153,9 +167,11 @@ const ServiceFormModal: React.FC<ServiceFormModalProps> = ({ onClose, onSuccess 
             disabled={!isValid || isSubmitting}
           >
             {isSubmitting ? (
-              <InlineLoading description={t('creating', 'Creating...')} />
+              <InlineLoading description={isEditMode ? t('updating', 'Updating...') : t('creating', 'Creating...')} />
+            ) : isEditMode ? (
+              t('updateService', 'Update Service')
             ) : (
-              t('createHopService', 'Create Hop Service')
+              t('createService', 'Create Service')
             )}
           </Button>
         </ButtonSet>
