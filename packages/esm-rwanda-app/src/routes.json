@@ -65,6 +65,12 @@
     {
       "name": "lab-extra-details-modal",
       "component": "labExtraDetailsModal"
+    },
+    {
+      "name": "order-price-details-extension",
+      "component": "orderPriceDetails",
+      "slot": "order-item-additional-info-slot",
+      "order": 0
     }
   ]
 }
