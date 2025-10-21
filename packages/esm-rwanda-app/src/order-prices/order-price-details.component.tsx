@@ -9,19 +9,23 @@ import {
   StructuredListBody,
   Tile,
   InlineNotification,
+  SkeletonText,
 } from '@carbon/react';
+import { useOrderPrice } from '../api/useOrderPrice';
 
 type PriceInfoOrderProps = {
-  billableItem: any;
-  error?: boolean;
+  orderItemUuid: string;
+  billableItem?: any;
 };
 
-const PriceInfoOrder: React.FC<PriceInfoOrderProps> = ({ billableItem, error }) => {
+const PriceInfoOrder: React.FC<PriceInfoOrderProps> = ({ orderItemUuid, billableItem }) => {
   const { t } = useTranslation();
+  const { data, error, isLoading } = useOrderPrice(orderItemUuid);
 
-  const hasPrice = billableItem?.servicePrices?.length > 0;
-
-  if (error || !hasPrice) {
+  if (isLoading) {
+    return <p className={styles.loadingText}>Loading price...</p>;
+  }
+  if (error || !data) {
     return (
       <InlineNotification kind="warning" title={t('noprice', 'No price configured for this service')} lowContrast />
     );
