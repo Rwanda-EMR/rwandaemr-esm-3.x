@@ -196,3 +196,86 @@ export const getBillableServiceId = async (
     return null;
   }
 };
+
+/**
+ * Creates a new facility service price
+ * @param facilityServiceData - The facility service price data to create
+ * @returns Promise containing the created facility service price
+ */
+export const createFacilityServicePrice = async (facilityServiceData: {
+  name: string;
+  shortName?: string;
+  description?: string;
+  fullPrice: string | number;
+  startDate: string;
+  location: { uuid: string };
+  category?: string;
+  concept?: { uuid: string };
+  itemType?: number;
+}): Promise<FacilityServicePrice> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/facilityServicePrice`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: facilityServiceData,
+    });
+    return response.data;
+  } catch (error) {
+    errorHandler.handleError(
+      error,
+      {
+        component: 'billing-api',
+        action: 'createFacilityServicePrice',
+        metadata: { facilityServiceData },
+      },
+      { title: 'Error creating facility service price', kind: 'error' },
+    );
+    throw error;
+  }
+};
+
+/**
+ * Updates an existing facility service price
+ * @param facilityServicePriceId - The ID of the facility service price to update
+ * @param facilityServiceData - The updated facility service price data
+ * @returns Promise containing the updated facility service price
+ */
+export const updateFacilityServicePrice = async (
+  facilityServicePriceId: number | string,
+  facilityServiceData: {
+    name: string;
+    shortName?: string;
+    description?: string;
+    fullPrice: string | number;
+    startDate: string;
+    location: { uuid: string };
+    category?: string;
+    concept?: { uuid: string };
+    itemType?: number;
+    endDate?: string | null;
+  },
+): Promise<FacilityServicePrice> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/facilityServicePrice/${facilityServicePriceId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: facilityServiceData,
+    });
+    return response.data;
+  } catch (error) {
+    errorHandler.handleError(
+      error,
+      {
+        component: 'billing-api',
+        action: 'updateFacilityServicePrice',
+        metadata: { facilityServicePriceId, facilityServiceData },
+      },
+      { title: 'Error updating facility service price', kind: 'error' },
+    );
+    throw error;
+  }
+};

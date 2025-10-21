@@ -101,3 +101,8 @@ export const serviceFormModal = getAsyncLifecycle(
   () => import('./billing-admin/service-form-modal.component'),
   options,
 );
+
+export const facilityServicePriceFormModal = getAsyncLifecycle(
+  () => import('./billing-admin/facility-service-price-form-modal.component'),
+  options,
+);

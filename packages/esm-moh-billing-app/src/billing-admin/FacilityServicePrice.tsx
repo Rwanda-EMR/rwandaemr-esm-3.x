@@ -15,9 +15,11 @@ import {
   TableRow,
   TableToolbarContent,
   Tag,
+  OverflowMenu,
+  OverflowMenuItem,
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
-import { showToast, usePagination } from '@openmrs/esm-framework';
+import { showToast, usePagination, showModal } from '@openmrs/esm-framework';
 import { type FacilityServicePrice as FacilityServicePriceType, getFacilityServicePrices } from '../api/billing';
 import styles from './FacilityServicePrice.scss';
 import { Add, Edit } from '@carbon/react/icons';
@@ -26,22 +28,6 @@ interface FacilityServicePriceProps {
   showAddButton?: boolean;
 }
 
-const loadFacilityServices = async (setFacilityServices, setError, showToast, t, setIsLoading) => {
-  try {
-    const response = await getFacilityServicePrices(0, 100); // Fetch more items at once since we'll handle pagination client-side
-    setFacilityServices(response.results);
-  } catch (error) {
-    setError(error);
-    showToast({
-      title: t('facilityServiceLoadError', 'Error loading facility services'),
-      kind: 'error',
-      description: error.message,
-    });
-  } finally {
-    setIsLoading(false);
-  }
-};
-
 const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButton = true }) => {
   const { t } = useTranslation();
   const defaultPageSize = 10;
@@ -49,6 +35,60 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+
+  const loadFacilityServices = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await getFacilityServicePrices(0, 100); // Fetch more items at once since we'll handle pagination client-side
+      setFacilityServices(response.results);
+    } catch (error) {
+      setError(error);
+      showToast({
+        title: t('facilityServiceLoadError', 'Error loading facility services'),
+        kind: 'error',
+        description: error.message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAddItem = () => {
+    const dispose = showModal('facility-service-price-form-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadFacilityServices();
+        dispose();
+      },
+      isEditMode: false,
+    });
+  };
+
+  const handleEditItem = (facilityService: FacilityServicePriceType) => {
+    const dispose = showModal('facility-service-price-form-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadFacilityServices();
+        dispose();
+      },
+      facilityService,
+      isEditMode: true,
+    });
+  };
+
+  const handleToggleAvailability = async (facilityService: FacilityServicePriceType) => {
+    // This would update the 'hidden' field to toggle availability
+    // For now, we'll just show a placeholder notification
+    showToast({
+      title: t('featureNotImplemented', 'Feature not implemented'),
+      kind: 'info',
+      description: t(
+        'toggleAvailabilityNotImplemented',
+        'Toggle availability feature will be implemented in a future update',
+      ),
+    });
+  };
 
   const headers = [
     { key: 'name', header: t('name', 'Name') },
@@ -62,8 +102,8 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   ];
 
   useEffect(() => {
-    loadFacilityServices(setFacilityServices, setError, showToast, t, setIsLoading);
-  }, [t]);
+    loadFacilityServices();
+  }, []);
 
   const filteredServices = useMemo(() => {
     return facilityServices.filter(
@@ -83,6 +123,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     fullPrice: service.fullPrice,
     itemType: service.itemType === 1 ? 'Ordinary' : String(service.itemType),
     serviceStatus: service.hidden ? 'Not Available' : 'Available',
+    originalData: service, // Keep original data for actions
   }));
 
   const { results: paginatedRows, goTo, currentPage } = usePagination(rows, defaultPageSize);
@@ -125,9 +166,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
               kind="ghost"
               renderIcon={Add}
               iconDescription={t('add', 'Add')}
-              onClick={() => {
-                /* TODO: Implement add */
-              }}
+              onClick={handleAddItem}
             >
               {t('add', 'Add')}
             </Button>
@@ -174,10 +213,37 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
                           <Tag type={row.cells[6].value === 'Available' ? 'green' : 'red'}>{row.cells[6].value}</Tag>
                         </TableCell>
                         <TableCell>
-                          <ButtonSet className={styles.actionsCell}>
-                            <Button kind="ghost" renderIcon={Edit} hasIconOnly iconDescription={t('edit', 'Edit')} />
-                            <Button kind="ghost" renderIcon={Add} hasIconOnly iconDescription={t('add', 'Add')} />
-                          </ButtonSet>
+                          <OverflowMenu size="sm" flipped>
+                            <OverflowMenuItem
+                              itemText={t('edit', 'Edit')}
+                              onClick={() => {
+                                const service = facilityServices.find(
+                                  (s) => s.facilityServicePriceId.toString() === row.id,
+                                );
+                                if (service) {
+                                  handleEditItem(service);
+                                }
+                              }}
+                            />
+                            <OverflowMenuItem
+                              itemText={(() => {
+                                const service = facilityServices.find(
+                                  (s) => s.facilityServicePriceId.toString() === row.id,
+                                );
+                                return service?.hidden
+                                  ? t('markAsAvailable', 'Mark as Available')
+                                  : t('markAsUnavailable', 'Mark as Unavailable');
+                              })()}
+                              onClick={() => {
+                                const service = facilityServices.find(
+                                  (s) => s.facilityServicePriceId.toString() === row.id,
+                                );
+                                if (service) {
+                                  handleToggleAvailability(service);
+                                }
+                              }}
+                            />
+                          </OverflowMenu>
                         </TableCell>
                       </TableRow>
                     ))

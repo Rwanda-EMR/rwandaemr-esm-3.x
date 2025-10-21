@@ -175,6 +175,10 @@
     {
       "name": "service-form-modal",
       "component": "serviceFormModal"
+    },
+    {
+      "name": "facility-service-price-form-modal",
+      "component": "facilityServicePriceFormModal"
     }
   ]
 }
