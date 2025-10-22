@@ -106,7 +106,7 @@ const FacilityServicePriceFormModal: React.FC<FacilityServicePriceFormModalProps
   const session = useSession();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [conceptSearchTerm, setConceptSearchTerm] = useState('');
+  const [conceptSearchTerm, setConceptSearchTerm] = useState(facilityService?.concept?.display || '');
 
   const { concepts, isLoading: isLoadingConcepts } = useConceptSearch(conceptSearchTerm);
   const { categories, isLoading: isLoadingCategories } = useServiceCategories();
@@ -148,7 +148,7 @@ const FacilityServicePriceFormModal: React.FC<FacilityServicePriceFormModalProps
         name: data.name.trim(),
         shortName: data.shortName?.trim() || undefined,
         description: data.description?.trim() || undefined,
-        fullPrice: data.fullPrice,
+        fullPrice: parseFloat(Number(data.fullPrice).toFixed(2)),
         startDate: new Date(data.startDate).toISOString(),
         location: {
           uuid: session?.sessionLocation?.uuid || '',
@@ -298,10 +298,20 @@ const FacilityServicePriceFormModal: React.FC<FacilityServicePriceFormModalProps
                     }
                     items={conceptOptions}
                     itemToString={(item: any) => (item ? item.text : '')}
-                    onInputChange={(inputValue) => setConceptSearchTerm(inputValue)}
-                    onChange={({ selectedItem }) => field.onChange(selectedItem?.value || '')}
+                    onInputChange={(inputValue) => {
+                      setConceptSearchTerm(inputValue);
+                    }}
+                    onChange={({ selectedItem }) => {
+                      if (selectedItem) {
+                        field.onChange(selectedItem.value);
+                        setConceptSearchTerm(selectedItem.text);
+                      } else {
+                        field.onChange('');
+                        setConceptSearchTerm('');
+                      }
+                    }}
                     selectedItem={
-                      selectedConcept
+                      field.value && selectedConcept
                         ? {
                             id: selectedConcept.uuid,
                             text: selectedConcept.display,
@@ -421,7 +431,7 @@ const FacilityServicePriceFormModal: React.FC<FacilityServicePriceFormModalProps
                 id="location"
                 labelText={t('location', 'Location')}
                 value={session?.sessionLocation?.display || t('unknownLocation', 'Unknown Location')}
-                // readOnly
+                readOnly
               />
             </div>
 

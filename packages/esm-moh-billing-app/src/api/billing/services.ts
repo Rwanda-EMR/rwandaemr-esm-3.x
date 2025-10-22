@@ -206,7 +206,7 @@ export const createFacilityServicePrice = async (facilityServiceData: {
   name: string;
   shortName?: string;
   description?: string;
-  fullPrice: string | number;
+  fullPrice: number;
   startDate: string;
   location: { uuid: string };
   category?: string;
@@ -248,7 +248,7 @@ export const updateFacilityServicePrice = async (
     name: string;
     shortName?: string;
     description?: string;
-    fullPrice: string | number;
+    fullPrice: number;
     startDate: string;
     location: { uuid: string };
     category?: string;
