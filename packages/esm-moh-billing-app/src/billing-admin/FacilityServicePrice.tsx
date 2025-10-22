@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
-  ButtonSet,
   DataTable,
   DataTableSkeleton,
   Layer,
@@ -36,12 +35,14 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const loadFacilityServices = async () => {
+  const loadFacilityServices = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await getFacilityServicePrices(0, 100); // Fetch more items at once since we'll handle pagination client-side
-      setFacilityServices(response.results);
+      const response = await getFacilityServicePrices(0, 100);
+      if (response && response.results) {
+        setFacilityServices(response.results);
+      }
     } catch (error) {
       setError(error);
       showToast({
@@ -52,7 +53,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [t]);
 
   const handleAddItem = () => {
     const dispose = showModal('facility-service-price-form-modal', {
