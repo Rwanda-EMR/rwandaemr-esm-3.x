@@ -103,7 +103,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
 
   useEffect(() => {
     loadFacilityServices();
-  }, []);
+  }, [loadFacilityServices]);
 
   const filteredServices = useMemo(() => {
     return facilityServices.filter(
