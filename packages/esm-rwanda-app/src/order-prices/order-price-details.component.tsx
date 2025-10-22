@@ -15,15 +15,14 @@ import { useOrderPrice } from '../api/useOrderPrice';
 
 type PriceInfoOrderProps = {
   orderItemUuid: string;
-  billableItem?: any;
 };
 
-const PriceInfoOrder: React.FC<PriceInfoOrderProps> = ({ orderItemUuid, billableItem }) => {
+const PriceInfoOrder: React.FC<PriceInfoOrderProps> = ({ orderItemUuid }) => {
   const { t } = useTranslation();
   const { data, error, isLoading } = useOrderPrice(orderItemUuid);
 
   if (isLoading) {
-    return <p className={styles.loadingText}>Loading price...</p>;
+    return <SkeletonText className={styles.loadingText} width="120px" />;
   }
   if (error || !data) {
     return (
@@ -32,7 +31,7 @@ const PriceInfoOrder: React.FC<PriceInfoOrderProps> = ({ orderItemUuid, billable
   }
 
   return (
-    <Tile id="" className={styles.prices}>
+    <Tile className={styles.prices}>
       <div className={styles.listContainer}>
         <StructuredListWrapper isCondensed>
           <StructuredListHead>
@@ -46,10 +45,10 @@ const PriceInfoOrder: React.FC<PriceInfoOrderProps> = ({ orderItemUuid, billable
             </StructuredListRow>
           </StructuredListHead>
           <StructuredListBody>
-            {billableItem.servicePrices.map((priceItem: any) => (
-              <StructuredListRow key={priceItem.uuid}>
-                <StructuredListCell className={styles.cell}>{priceItem.paymentMode.name}</StructuredListCell>
-                <StructuredListCell className={styles.cell}>{priceItem.price}</StructuredListCell>
+            {data.map((orderItem: any) => (
+              <StructuredListRow key={orderItem.uuid}>
+                <StructuredListCell className={styles.cell}>{orderItem.category}</StructuredListCell>
+                <StructuredListCell className={styles.cell}>{orderItem.fullPrice}</StructuredListCell>
               </StructuredListRow>
             ))}
           </StructuredListBody>
