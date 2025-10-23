@@ -255,6 +255,7 @@ export const updateFacilityServicePrice = async (
     concept?: { uuid: string };
     itemType?: number;
     endDate?: string | null;
+    hidden?: boolean;
   },
 ): Promise<FacilityServicePrice> => {
   try {
@@ -275,6 +276,39 @@ export const updateFacilityServicePrice = async (
         metadata: { facilityServicePriceId, facilityServiceData },
       },
       { title: 'Error updating facility service price', kind: 'error' },
+    );
+    throw error;
+  }
+};
+
+/**
+ * Updates the availability status (hidden field) of a facility service price
+ * @param facilityServicePriceId - The ID of the facility service price to update
+ * @param hidden - The new hidden status (true = unavailable, false = available)
+ * @returns Promise containing the updated facility service price
+ */
+export const updateFacilityServiceAvailability = async (
+  facilityServicePriceId: number | string,
+  hidden: boolean,
+): Promise<FacilityServicePrice> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/facilityServicePrice/${facilityServicePriceId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: { hidden },
+    });
+    return response.data;
+  } catch (error) {
+    errorHandler.handleError(
+      error,
+      {
+        component: 'billing-api',
+        action: 'updateFacilityServiceAvailability',
+        metadata: { facilityServicePriceId, hidden },
+      },
+      { title: 'Error updating facility service availability', kind: 'error' },
     );
     throw error;
   }
