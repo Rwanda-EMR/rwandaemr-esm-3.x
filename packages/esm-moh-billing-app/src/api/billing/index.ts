@@ -44,6 +44,7 @@ export {
   getBillableServiceId,
   createFacilityServicePrice,
   updateFacilityServicePrice,
+  updateFacilityServiceAvailability,
   type ServiceResponse,
   type ServiceCategoryResponse,
   type BillableServiceResponse,

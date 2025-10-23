@@ -19,7 +19,11 @@ import {
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
 import { showToast, usePagination, showModal } from '@openmrs/esm-framework';
-import { type FacilityServicePrice as FacilityServicePriceType, getFacilityServicePrices } from '../api/billing';
+import {
+  type FacilityServicePrice as FacilityServicePriceType,
+  getFacilityServicePrices,
+  updateFacilityServiceAvailability,
+} from '../api/billing';
 import styles from './FacilityServicePrice.scss';
 import { Add, Edit } from '@carbon/react/icons';
 
@@ -79,16 +83,43 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   };
 
   const handleToggleAvailability = async (facilityService: FacilityServicePriceType) => {
-    // This would update the 'hidden' field to toggle availability
-    // For now, we'll just show a placeholder notification
-    showToast({
-      title: t('featureNotImplemented', 'Feature not implemented'),
-      kind: 'info',
-      description: t(
-        'toggleAvailabilityNotImplemented',
-        'Toggle availability feature will be implemented in a future update',
-      ),
-    });
+    try {
+      const newHiddenStatus = !facilityService.hidden;
+
+      // Optimistically update the UI immediately before sending the actual request (genius!)
+      setFacilityServices((prevServices) =>
+        prevServices.map((service) =>
+          service.facilityServicePriceId === facilityService.facilityServicePriceId
+            ? { ...service, hidden: newHiddenStatus }
+            : service,
+        ),
+      );
+
+      await updateFacilityServiceAvailability(facilityService.facilityServicePriceId, newHiddenStatus);
+
+      showToast({
+        title: t('availabilityUpdated', 'Availability Updated'),
+        kind: 'success',
+        description: t('facilityServiceAvailabilityChanged', 'Facility service is now {{status}}', {
+          name: facilityService.name,
+          status: newHiddenStatus ? t('unavailable', 'unavailable') : t('available', 'available'),
+        }),
+      });
+    } catch (error) {
+      setFacilityServices((prevServices) =>
+        prevServices.map((service) =>
+          service.facilityServicePriceId === facilityService.facilityServicePriceId
+            ? { ...service, hidden: facilityService.hidden }
+            : service,
+        ),
+      );
+
+      showToast({
+        title: t('errorUpdatingAvailability', 'Error updating availability'),
+        kind: 'error',
+        description: error?.message || t('unknownError', 'An unknown error occurred'),
+      });
+    }
   };
 
   const headers = [
