@@ -49,3 +49,8 @@ export const labExtraDetailsAction = getAsyncLifecycle(
   () => import('./lab-extra-details/lab-extra-details-action.component'),
   options,
 );
+
+export const orderPriceDetails = getAsyncLifecycle(
+  () => import('./order-prices/order-price-details.component'),
+  options,
+);
