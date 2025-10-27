@@ -58,7 +58,7 @@ const ListOrderDetails: React.FC<ListOrdersDetailsProps> = (props) => {
                           });
                         }}
                       >
-                        {t('picklabrequest', 'Pick Lab Request')}
+                        {t('pickRadiologyRequest', 'Pick radiology request')}
                       </Button>
                     );
                   }

@@ -1,6 +1,6 @@
 {
-  "allFormsLoaded_one": "All forms loaded ({{count}} total)",
-  "allFormsLoaded_other": "All forms loaded ({{count}} total)",
+  "allFormsLoaded": "All forms loaded ({{count}} total)",
+  "allFormsLoaded_plural": "All forms loaded ({{count}} total)",
   "clinicalForm": "Clinical Form",
   "clinicalForms": "Clinical forms",
   "formName": "Form Name (A-Z)",
@@ -20,5 +20,6 @@
   "offlinePatientsTableSearchPlaceholder": "Search this list",
   "offlineToggle": "Offline toggle",
   "scrollToLoadMore": "Scroll to load more forms...",
+  "searching": "Searching...",
   "searchThisList": "Search this list"
 }
