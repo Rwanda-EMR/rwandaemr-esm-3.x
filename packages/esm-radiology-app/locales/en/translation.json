@@ -75,6 +75,7 @@
   "errorRejecting order', 'Error Rejecting a order": "",
   "notes": "Enter Comments ",
   "testsOrdered": "Tests Ordered",
+  "transitionPatientToNewQueue": "Transition patient to new queue",
   "transition": "Transition",
   "loadingTestDetails": "Loading test details",
   "saveReport": "Report updated sucessful",

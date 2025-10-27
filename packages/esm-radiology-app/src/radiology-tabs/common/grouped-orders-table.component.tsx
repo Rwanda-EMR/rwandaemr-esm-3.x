@@ -64,7 +64,7 @@ const GroupedOrdersTable: React.FC<GroupedOrdersTableProps> = (props) => {
       fulfillerStatus: patient.orders[0].fulfillerStatus,
       action:
         patient.orders[0].fulfillerStatus === 'COMPLETED' ? (
-          <TransitionLatestQueueEntryButton patientUuid={patient.patientId} />
+          <TransitionLatestQueueEntryButton patientUuid={patient?.patientId} />
         ) : null,
     }));
   }, [paginatedResults]);
