@@ -33,7 +33,7 @@
   "searchByPatientName": "Search by patient name",
   "noOrdersFound": "No Orders Found",
   "NoOrdersFound": "There are no orders to display for this patient",
-  "picklabrequest": "Pick Lab Request",
+  "pickRadiologyRequest": "Pick radiology request",
   "procedureReportForm": "Procedure report form",
   "procedurereportform": "Procedure Report Form",
   "reviewradiologyreport": "Review Radiology Report",
