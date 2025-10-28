@@ -111,3 +111,8 @@ export const insuranceFormModal = getAsyncLifecycle(
   () => import('./billing-admin/insurance-form-modal.component'),
   options,
 );
+
+export const voidInsuranceConfirmationModal = getAsyncLifecycle(
+  () => import('./billing-admin/void-insurance-confirmation-modal.component'),
+  options,
+);

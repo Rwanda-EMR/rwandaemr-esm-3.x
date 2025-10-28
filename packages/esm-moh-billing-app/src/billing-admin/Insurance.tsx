@@ -155,10 +155,13 @@ const Insurance: React.FC<InsuranceProps> = ({ showAddButton = true }) => {
   };
 
   const handleVoidInsurance = (insurance: InsuranceType) => {
-    showSnackbar({
-      title: t('voidInsurance', 'Void Insurance'),
-      subtitle: t('voidInsuranceNotImplemented', 'Void insurance functionality is not yet implemented'),
-      kind: 'warning',
+    const dispose = showModal('void-insurance-confirmation-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadInsurances(setInsurances, setError, showToast, t, setIsLoading);
+        dispose();
+      },
+      insurance,
     });
   };
 

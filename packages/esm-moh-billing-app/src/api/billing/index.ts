@@ -64,6 +64,7 @@ export {
   findBeneficiaryByPolicyNumber,
   createInsurance,
   updateInsurance,
+  voidInsurance,
   type InsuranceResponse,
   type UserResponse,
   type ThirdPartyResponse,

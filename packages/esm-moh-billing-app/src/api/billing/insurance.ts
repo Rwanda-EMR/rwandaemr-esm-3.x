@@ -232,3 +232,29 @@ export const updateInsurance = async (insuranceId: number, insuranceData: Partia
     commonErrorMessages.saveError,
   );
 };
+
+/**
+ * Voids an insurance provider
+ * @param insuranceId - The ID of the insurance to void
+ * @param voidReason - The reason for voiding the insurance
+ * @returns Promise with the voided insurance data
+ */
+export const voidInsurance = async (insuranceId: number, voidReason: string): Promise<Insurance> => {
+  return errorHandler.wrapAsync(
+    async () => {
+      const response = await openmrsFetch(`${BASE_API_URL}/insurance/${insuranceId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          voided: true,
+          voidReason: voidReason,
+        }),
+      });
+      return response.data;
+    },
+    { component: 'billing-api', action: 'voidInsurance', metadata: { insuranceId } },
+    commonErrorMessages.saveError,
+  );
+};
