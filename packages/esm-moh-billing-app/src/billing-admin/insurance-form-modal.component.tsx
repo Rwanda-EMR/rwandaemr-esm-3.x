@@ -121,29 +121,35 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
     setSubmitError(null);
 
     try {
-      const conceptData = selectedConcept
-        ? {
-            uuid: selectedConcept.uuid,
-            display: selectedConcept.display,
-            links: selectedConcept.links || [],
-          }
-        : undefined;
+      // Format start date as ISO string with timezone
+      const startDate = new Date(data.startDate);
+      const isoStartDate = startDate.toISOString().replace('Z', '+0000');
 
       const insuranceData = {
         name: data.name.trim(),
         address: data.address.trim(),
         phone: data.phone.trim(),
-        category: data.insuranceCategory,
-        rate: parseFloat(data.rate),
-        flatFee: data.flatFee,
-        ...(conceptData && { concept: conceptData }),
+        ...(selectedConcept && {
+          concept: { uuid: selectedConcept.uuid },
+        }),
+        rates: [
+          {
+            rate: parseFloat(data.rate),
+            flatFee: parseFloat(data.flatFee),
+            startDate: isoStartDate,
+            endDate: null,
+          },
+        ],
+        categories: [],
       };
 
       let result;
       if (isEditMode && insurance) {
-        result = await updateInsurance(insurance.insuranceId, insuranceData);
+        // Cast to any to match the new API payload structure
+        result = await updateInsurance(insurance.insuranceId, insuranceData as any);
       } else {
-        result = await createInsurance(insuranceData);
+        // Cast to any to match the new API payload structure
+        result = await createInsurance(insuranceData as any);
       }
 
       // Check if the API call actually succeeded (errorHandler.wrapAsync returns null on error)
