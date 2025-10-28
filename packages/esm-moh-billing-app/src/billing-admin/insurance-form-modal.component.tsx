@@ -15,6 +15,8 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
+  Accordion,
+  AccordionItem,
 } from '@carbon/react';
 import { showSnackbar, openmrsFetch } from '@openmrs/esm-framework';
 import { createInsurance, updateInsurance, type Insurance } from '../api/billing';
@@ -227,74 +229,74 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
 
       <ModalBody>
         <form className={styles.form}>
-          <div className={styles.formGrid}>
-            {/* Name */}
-            <div className={styles.formGroup}>
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <TextInput
-                    id="insurance-name"
-                    labelText={t('name', 'Name')}
-                    placeholder={t('enterInsuranceName', 'Enter insurance name')}
-                    invalid={!!errors.name}
-                    invalidText={errors.name?.message}
-                    {...field}
-                  />
-                )}
-              />
-            </div>
+          {/* Name */}
+          <div className={styles.formGroup}>
+            <Controller
+              name="name"
+              control={control}
+              render={({ field }) => (
+                <TextInput
+                  id="insurance-name"
+                  labelText={t('name', 'Name')}
+                  placeholder={t('enterInsuranceName', 'Enter insurance name')}
+                  invalid={!!errors.name}
+                  invalidText={errors.name?.message}
+                  {...field}
+                />
+              )}
+            />
+          </div>
 
-            {/* Insurance Category */}
-            <div className={styles.formGroup}>
-              <Controller
-                name="insuranceCategory"
-                control={control}
-                render={({ field }) => (
-                  <ComboBox
-                    id="insurance-category"
-                    titleText={t('insuranceCategory', 'Insurance Category')}
-                    placeholder={t('selectOrTypeInsuranceCategory', 'Select or type insurance category')}
-                    items={categoryOptions}
-                    itemToString={(item: any) => (item ? item.text : '')}
-                    onInputChange={(inputValue) => {
-                      // Allow custom input for new categories
-                      field.onChange(inputValue);
-                    }}
-                    onChange={({ selectedItem, inputValue }) => {
-                      // Use selected item value or custom input
-                      field.onChange(selectedItem?.value || inputValue || '');
-                    }}
-                    selectedItem={categoryOptions.find((option) => option.value === field.value) || null}
-                    invalid={!!errors.insuranceCategory}
-                    invalidText={errors.insuranceCategory?.message}
-                    allowCustomValue
-                  />
-                )}
-              />
-            </div>
+          {/* Insurance Category */}
+          <div className={styles.formGroup}>
+            <Controller
+              name="insuranceCategory"
+              control={control}
+              render={({ field }) => (
+                <ComboBox
+                  id="insurance-category"
+                  titleText={t('insuranceCategory', 'Insurance Category')}
+                  placeholder={t('selectOrTypeInsuranceCategory', 'Select or type insurance category')}
+                  items={categoryOptions}
+                  itemToString={(item: any) => (item ? item.text : '')}
+                  onInputChange={(inputValue) => {
+                    // Allow custom input for new categories
+                    field.onChange(inputValue);
+                  }}
+                  onChange={({ selectedItem, inputValue }) => {
+                    // Use selected item value or custom input
+                    field.onChange(selectedItem?.value || inputValue || '');
+                  }}
+                  selectedItem={categoryOptions.find((option) => option.value === field.value) || null}
+                  invalid={!!errors.insuranceCategory}
+                  invalidText={errors.insuranceCategory?.message}
+                  allowCustomValue
+                />
+              )}
+            />
+          </div>
 
-            {/* Address */}
-            <div className={styles.formGroup}>
-              <Controller
-                name="address"
-                control={control}
-                render={({ field }) => (
-                  <TextInput
-                    id="insurance-address"
-                    labelText={t('address', 'Address')}
-                    placeholder={t('enterAddress', 'Enter address')}
-                    invalid={!!errors.address}
-                    invalidText={errors.address?.message}
-                    {...field}
-                  />
-                )}
-              />
-            </div>
+          {/* Address */}
+          <div className={styles.formGroup}>
+            <Controller
+              name="address"
+              control={control}
+              render={({ field }) => (
+                <TextInput
+                  id="insurance-address"
+                  labelText={t('address', 'Address')}
+                  placeholder={t('enterAddress', 'Enter address')}
+                  invalid={!!errors.address}
+                  invalidText={errors.address?.message}
+                  {...field}
+                />
+              )}
+            />
+          </div>
 
-            {/* Phone */}
-            <div className={styles.formGroup}>
+          {/* Phone and Concept Fields - Side by Side */}
+          <div className={styles.twoColumnRow}>
+            <div className={styles.columnField}>
               <Controller
                 name="phone"
                 control={control}
@@ -311,73 +313,7 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
               />
             </div>
 
-            {/* Rate */}
-            <div className={styles.formGroup}>
-              <Controller
-                name="rate"
-                control={control}
-                render={({ field }) => (
-                  <TextInput
-                    id="insurance-rate"
-                    labelText={t('rate', 'Rate (decimal)')}
-                    placeholder={t('enterRate', 'Enter rate (e.g., 0.85)')}
-                    type="number"
-                    min="0"
-                    max="1"
-                    step="0.01"
-                    invalid={!!errors.rate}
-                    invalidText={errors.rate?.message}
-                    {...field}
-                  />
-                )}
-              />
-            </div>
-
-            {/* Flat Fee */}
-            <div className={styles.formGroup}>
-              <Controller
-                name="flatFee"
-                control={control}
-                render={({ field }) => (
-                  <TextInput
-                    id="insurance-flat-fee"
-                    labelText={t('flatFee', 'Flat Fee (decimal)')}
-                    placeholder={t('enterFlatFee', 'Enter flat fee')}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    invalid={!!errors.flatFee}
-                    invalidText={errors.flatFee?.message}
-                    {...field}
-                  />
-                )}
-              />
-            </div>
-
-            {/* Start Date */}
-            <div className={styles.formGroup}>
-              <Controller
-                name="startDate"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    datePickerType="single"
-                    onChange={(dates) => field.onChange(dates[0]?.toISOString().split('T')[0])}
-                  >
-                    <DatePickerInput
-                      id="start-date"
-                      labelText={t('startDate', 'Start Date')}
-                      placeholder="dd/mm/yyyy"
-                      invalid={!!errors.startDate}
-                      invalidText={errors.startDate?.message}
-                    />
-                  </DatePicker>
-                )}
-              />
-            </div>
-
-            {/* Related Concept (Optional) */}
-            <div className={styles.formGroup}>
+            <div className={styles.columnField}>
               <Controller
                 name="conceptUuid"
                 control={control}
@@ -418,6 +354,78 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
                 )}
               />
             </div>
+          </div>
+
+          {/* Insurance Rate Section */}
+          <div className={styles.formGroup}>
+            <Accordion align="start">
+              <AccordionItem title={t('insuranceRate', 'Insurance Rate')}>
+                {/* Rate */}
+                <div className={styles.formGroup}>
+                  <Controller
+                    name="rate"
+                    control={control}
+                    render={({ field }) => (
+                      <TextInput
+                        id="insurance-rate"
+                        labelText={t('rate', 'Rate (decimal)')}
+                        placeholder={t('enterRate', 'Enter rate (e.g., 0.85)')}
+                        type="number"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        invalid={!!errors.rate}
+                        invalidText={errors.rate?.message}
+                        {...field}
+                      />
+                    )}
+                  />
+                </div>
+
+                {/* Flat Fee */}
+                <div className={styles.formGroup}>
+                  <Controller
+                    name="flatFee"
+                    control={control}
+                    render={({ field }) => (
+                      <TextInput
+                        id="insurance-flat-fee"
+                        labelText={t('flatFee', 'Flat Fee (decimal)')}
+                        placeholder={t('enterFlatFee', 'Enter flat fee')}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        invalid={!!errors.flatFee}
+                        invalidText={errors.flatFee?.message}
+                        {...field}
+                      />
+                    )}
+                  />
+                </div>
+
+                {/* Start Date */}
+                <div className={styles.formGroup}>
+                  <Controller
+                    name="startDate"
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        datePickerType="single"
+                        onChange={(dates) => field.onChange(dates[0]?.toISOString().split('T')[0])}
+                      >
+                        <DatePickerInput
+                          id="start-date"
+                          labelText={t('startDate', 'Start Date')}
+                          placeholder="dd/mm/yyyy"
+                          invalid={!!errors.startDate}
+                          invalidText={errors.startDate?.message}
+                        />
+                      </DatePicker>
+                    )}
+                  />
+                </div>
+              </AccordionItem>
+            </Accordion>
           </div>
 
           {submitError && (
