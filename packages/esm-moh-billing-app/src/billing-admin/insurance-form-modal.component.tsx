@@ -137,28 +137,43 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
         ...(conceptData && { concept: conceptData }),
       };
 
+      let result;
       if (isEditMode && insurance) {
-        await updateInsurance(insurance.insuranceId, insuranceData);
-        showSnackbar({
-          title: t('insuranceUpdated', 'Insurance updated'),
-          subtitle: t('insuranceUpdatedSuccessfully', 'Insurance "{{name}}" has been updated successfully', {
-            name: data.name,
-          }),
-          kind: 'success',
-        });
+        result = await updateInsurance(insurance.insuranceId, insuranceData);
       } else {
-        await createInsurance(insuranceData);
-        showSnackbar({
-          title: t('insuranceCreated', 'Insurance created'),
-          subtitle: t('insuranceCreatedSuccessfully', 'Insurance "{{name}}" has been created successfully', {
-            name: data.name,
-          }),
-          kind: 'success',
-        });
+        result = await createInsurance(insuranceData);
       }
 
-      onSuccess?.();
-      onClose();
+      // Check if the API call actually succeeded (errorHandler.wrapAsync returns null on error)
+      if (result) {
+        // Only show success message and close modal if we got a valid result
+        showSnackbar({
+          title: isEditMode ? t('insuranceUpdated', 'Insurance updated') : t('insuranceCreated', 'Insurance created'),
+          subtitle: t(
+            isEditMode ? 'insuranceUpdatedSuccessfully' : 'insuranceCreatedSuccessfully',
+            isEditMode
+              ? 'Insurance "{{name}}" has been updated successfully'
+              : 'Insurance "{{name}}" has been created successfully',
+            {
+              name: data.name,
+            },
+          ),
+          kind: 'success',
+        });
+
+        onSuccess?.();
+        onClose();
+      } else {
+        // API call failed but didn't throw - set error message
+        setSubmitError(
+          t(
+            isEditMode ? 'errorUpdatingInsurance' : 'errorCreatingInsurance',
+            isEditMode
+              ? 'An error occurred while updating the insurance'
+              : 'An error occurred while creating the insurance',
+          ),
+        );
+      }
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.error?.message ||
