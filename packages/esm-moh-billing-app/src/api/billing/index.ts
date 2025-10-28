@@ -62,6 +62,8 @@ export {
   fetchGlobalBillsByInsuranceCard,
   getInsurancePoliciesByPatient,
   findBeneficiaryByPolicyNumber,
+  createInsurance,
+  updateInsurance,
   type InsuranceResponse,
   type UserResponse,
   type ThirdPartyResponse,
