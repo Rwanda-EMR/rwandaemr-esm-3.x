@@ -16,9 +16,10 @@ import {
   Tag,
   OverflowMenu,
   OverflowMenuItem,
+  Pagination,
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
-import { showToast, usePagination, showModal } from '@openmrs/esm-framework';
+import { showToast, showModal } from '@openmrs/esm-framework';
 import {
   type FacilityServicePrice as FacilityServicePriceType,
   getFacilityServicePrices,
@@ -33,31 +34,55 @@ interface FacilityServicePriceProps {
 
 const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButton = true }) => {
   const { t } = useTranslation();
-  const defaultPageSize = 10;
   const [facilityServices, setFacilityServices] = useState<Array<FacilityServicePriceType>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const loadFacilityServices = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await getFacilityServicePrices(0, 100);
-      if (response && response.results) {
-        setFacilityServices(response.results);
+  // Server-side pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [totalItems, setTotalItems] = useState(0);
+
+  const loadFacilityServices = useCallback(
+    async (page: number = 1, size: number = 20, search: string = '') => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const startIndex = (page - 1) * size;
+        const response = await getFacilityServicePrices(startIndex, size);
+
+        if (response && response.results) {
+          setFacilityServices(response.results);
+
+          // Calculate total items from response
+          // If we got a full page, there might be more items
+          // This is an estimation - ideally the API should return totalCount
+          if (response.totalCount !== undefined) {
+            setTotalItems(response.totalCount);
+          } else {
+            // Estimate based on response size
+            const estimatedTotal =
+              response.results.length < size
+                ? startIndex + response.results.length
+                : startIndex + response.results.length + 1; // +1 indicates there might be more
+            setTotalItems(estimatedTotal);
+          }
+        }
+      } catch (error) {
+        setError(error);
+        showToast({
+          title: t('facilityServiceLoadError', 'Error loading facility services'),
+          kind: 'error',
+          description: error.message,
+        });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      setError(error);
-      showToast({
-        title: t('facilityServiceLoadError', 'Error loading facility services'),
-        kind: 'error',
-        description: error.message,
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [t]);
+    },
+    [t],
+  );
 
   const handleAddItem = () => {
     const dispose = showModal('facility-service-price-form-modal', {
@@ -122,31 +147,24 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     }
   };
 
-  const headers = [
-    { key: 'name', header: t('name', 'Name') },
-    { key: 'category', header: t('category', 'Category') },
-    { key: 'description', header: t('description', 'Description') },
-    { key: 'relatedConcept', header: t('relatedConcept', 'Related Concept') },
-    { key: 'fullPrice', header: t('fullPrice', 'Full Price') },
-    { key: 'itemType', header: t('itemType', 'Item Type') },
-    { key: 'serviceStatus', header: t('serviceStatus', 'Item Status') },
-    { key: 'actions', header: t('actions', 'Actions') },
-  ];
-
+  // Load initial data
   useEffect(() => {
-    loadFacilityServices();
-  }, [loadFacilityServices]);
+    loadFacilityServices(currentPage, pageSize, searchTerm);
+  }, [loadFacilityServices, currentPage, pageSize]);
 
-  const filteredServices = useMemo(() => {
-    return facilityServices.filter(
-      (service) =>
-        service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        service.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        service.category.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
-  }, [facilityServices, searchTerm]);
+  // Handle search changes with debouncing - reset to first page only when search term changes
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      // Reset to first page when searching
+      setCurrentPage(1);
+      loadFacilityServices(1, pageSize, searchTerm);
+    }, 300);
 
-  const rows = filteredServices.map((service) => ({
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm, loadFacilityServices, pageSize]);
+
+  // Since we're doing server-side pagination, we don't need client-side filtering
+  const rows = facilityServices.map((service) => ({
     id: service.facilityServicePriceId.toString(),
     name: service.name,
     category: service.category,
@@ -158,7 +176,25 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     originalData: service, // Keep original data for actions
   }));
 
-  const { results: paginatedRows, goTo, currentPage } = usePagination(rows, defaultPageSize);
+  // Pagination handlers
+  const handlePageChange = ({ page, pageSize: newPageSize }) => {
+    setCurrentPage(page);
+    if (newPageSize !== pageSize) {
+      setPageSize(newPageSize);
+      setCurrentPage(1); // Reset to first page when page size changes
+    }
+  };
+
+  const headers = [
+    { key: 'name', header: t('name', 'Name') },
+    { key: 'category', header: t('category', 'Category') },
+    { key: 'description', header: t('description', 'Description') },
+    { key: 'relatedConcept', header: t('relatedConcept', 'Related Concept') },
+    { key: 'fullPrice', header: t('fullPrice', 'Full Price') },
+    { key: 'itemType', header: t('itemType', 'Item Type') },
+    { key: 'serviceStatus', header: t('serviceStatus', 'Item Status') },
+    { key: 'actions', header: t('actions', 'Actions') },
+  ];
 
   if (isLoading) {
     return (
@@ -205,7 +241,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
           )}
         </div>
 
-        <DataTable rows={paginatedRows} headers={headers} useZebraStyles size="sm">
+        <DataTable rows={rows} headers={headers} useZebraStyles size="sm">
           {({ rows, headers, getHeaderProps, getTableProps }) => (
             <TableContainer>
               <div className={styles.toolbarContent}>
@@ -297,26 +333,19 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
           )}
         </DataTable>
 
-        {rows.length > 0 && (
-          <div className={styles.paginationContainer}>
-            <div>
-              {t('showing', 'Showing')} {Math.min((currentPage - 1) * defaultPageSize + 1, rows.length)} -{' '}
-              {Math.min(currentPage * defaultPageSize, rows.length)} {t('of', 'of')} {rows.length} {t('items', 'items')}
-            </div>
-            <div className={styles.pagination}>
-              <Button kind="ghost" size="sm" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
-                {t('previous', 'Previous')}
-              </Button>
-              <Button
-                kind="ghost"
-                disabled={currentPage === Math.ceil(rows.length / defaultPageSize)}
-                onClick={() => goTo(currentPage + 1)}
-              >
-                {t('next', 'Next')}
-              </Button>
-            </div>
-          </div>
-        )}
+        {/* Carbon Pagination Component */}
+        <Pagination
+          backwardText={t('previousPage', 'Previous page')}
+          forwardText={t('nextPage', 'Next page')}
+          itemsPerPageText={t('itemsPerPage', 'Items per page:')}
+          page={currentPage}
+          pageNumberText={t('pageNumber', 'Page Number')}
+          pageSize={pageSize}
+          pageSizes={[10, 20, 30, 40, 50]}
+          totalItems={totalItems}
+          onChange={handlePageChange}
+          size="md"
+        />
       </div>
     </>
   );
