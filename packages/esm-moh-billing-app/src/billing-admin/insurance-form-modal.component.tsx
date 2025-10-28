@@ -1,0 +1,447 @@
+import React, { useState, useMemo } from 'react';
+import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useTranslation } from 'react-i18next';
+import {
+  Button,
+  ButtonSet,
+  InlineLoading,
+  InlineNotification,
+  TextInput,
+  ComboBox,
+  DatePicker,
+  DatePickerInput,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+} from '@carbon/react';
+import { showSnackbar, openmrsFetch } from '@openmrs/esm-framework';
+import { createInsurance, updateInsurance, type Insurance } from '../api/billing';
+import useSWR from 'swr';
+import styles from './insurance-form-modal.scss';
+
+interface InsuranceFormModalProps {
+  onClose: () => void;
+  onSuccess?: () => void;
+  insurance?: Insurance;
+  isEditMode?: boolean;
+  existingInsurances?: Insurance[];
+}
+
+// Validation schema
+const insuranceSchema = z.object({
+  name: z.string().min(1, 'Name is required').max(100, 'Name must be less than 100 characters'),
+  insuranceCategory: z.string().min(1, 'Insurance category is required'),
+  address: z.string().min(1, 'Address is required').max(255, 'Address must be less than 255 characters'),
+  phone: z.string().min(1, 'Phone is required').max(20, 'Phone must be less than 20 characters'),
+  rate: z
+    .string()
+    .min(1, 'Rate is required')
+    .refine(
+      (val) => !isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 1,
+      'Rate must be a decimal between 0 and 1',
+    ),
+  flatFee: z
+    .string()
+    .min(1, 'Flat fee is required')
+    .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, 'Flat fee must be a positive number'),
+  startDate: z.string().min(1, 'Start date is required'),
+  conceptUuid: z.string().optional(),
+});
+
+type InsuranceFormData = z.infer<typeof insuranceSchema>;
+
+// Concept search hook
+const useConceptSearch = (searchTerm: string) => {
+  const { data, error } = useSWR(
+    searchTerm && searchTerm.length >= 2
+      ? `/ws/rest/v1/concept?q=${encodeURIComponent(searchTerm)}&v=custom:(uuid,display,name)`
+      : null,
+    (url) => openmrsFetch(url).then((res) => res.data),
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 300000, // 5 minutes
+    },
+  );
+
+  return {
+    concepts: data?.results || [],
+    isLoading: !error && !data && searchTerm?.length >= 2,
+    error,
+  };
+};
+
+const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
+  onClose,
+  onSuccess,
+  insurance,
+  isEditMode = false,
+  existingInsurances = [],
+}) => {
+  const { t } = useTranslation();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [conceptSearchTerm, setConceptSearchTerm] = useState(insurance?.concept?.display || '');
+
+  const { concepts, isLoading: isLoadingConcepts } = useConceptSearch(conceptSearchTerm);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isValid },
+    watch,
+  } = useForm<InsuranceFormData>({
+    mode: 'onChange',
+    resolver: zodResolver(insuranceSchema),
+    defaultValues: {
+      name: insurance?.name || '',
+      insuranceCategory: insurance?.category || '',
+      address: insurance?.address || '',
+      phone: insurance?.phone || '',
+      rate: insurance?.rate?.toString() || '',
+      flatFee: insurance?.flatFee || '',
+      startDate: insurance ? new Date().toISOString().split('T')[0] : new Date().toISOString().split('T')[0], // Default to today for both create and edit
+      conceptUuid: insurance?.concept?.uuid || '',
+    },
+  });
+
+  const selectedConceptUuid = watch('conceptUuid');
+  const selectedConcept = useMemo(() => {
+    if (!selectedConceptUuid || !concepts.length) {
+      return null;
+    }
+    return concepts.find((c) => c.uuid === selectedConceptUuid);
+  }, [selectedConceptUuid, concepts]);
+
+  const onSubmit: SubmitHandler<InsuranceFormData> = async (data) => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const conceptData = selectedConcept
+        ? {
+            uuid: selectedConcept.uuid,
+            display: selectedConcept.display,
+            links: selectedConcept.links || [],
+          }
+        : undefined;
+
+      const insuranceData = {
+        name: data.name.trim(),
+        address: data.address.trim(),
+        phone: data.phone.trim(),
+        category: data.insuranceCategory,
+        rate: parseFloat(data.rate),
+        flatFee: data.flatFee,
+        ...(conceptData && { concept: conceptData }),
+      };
+
+      if (isEditMode && insurance) {
+        await updateInsurance(insurance.insuranceId, insuranceData);
+        showSnackbar({
+          title: t('insuranceUpdated', 'Insurance updated'),
+          subtitle: t('insuranceUpdatedSuccessfully', 'Insurance "{{name}}" has been updated successfully', {
+            name: data.name,
+          }),
+          kind: 'success',
+        });
+      } else {
+        await createInsurance(insuranceData);
+        showSnackbar({
+          title: t('insuranceCreated', 'Insurance created'),
+          subtitle: t('insuranceCreatedSuccessfully', 'Insurance "{{name}}" has been created successfully', {
+            name: data.name,
+          }),
+          kind: 'success',
+        });
+      }
+
+      onSuccess?.();
+      onClose();
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.error?.message ||
+        error?.message ||
+        t(
+          isEditMode ? 'errorUpdatingInsurance' : 'errorCreatingInsurance',
+          isEditMode
+            ? 'An error occurred while updating the insurance'
+            : 'An error occurred while creating the insurance',
+        );
+
+      setSubmitError(errorMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const conceptOptions = useMemo(() => {
+    if (!concepts.length) {
+      return [];
+    }
+    return concepts.map((concept) => ({
+      id: concept.uuid,
+      text: concept.display,
+      value: concept.uuid,
+    }));
+  }, [concepts]);
+
+  // Generate category options from existing insurance data
+  const categoryOptions = useMemo(() => {
+    // Extract unique categories from existing insurances
+    const uniqueCategories = [
+      ...new Set(
+        existingInsurances.map((ins) => ins.category).filter((category) => category && category.trim() !== ''),
+      ),
+    ];
+
+    // Convert to ComboBox format
+    return uniqueCategories.map((category) => ({
+      id: category,
+      text: category,
+      value: category,
+    }));
+  }, [existingInsurances]);
+
+  return (
+    <React.Fragment>
+      <ModalHeader closeModal={onClose} className={styles.modalHeader}>
+        <h3>{isEditMode ? t('editInsurance', 'Edit Insurance') : t('addInsurance', 'Add Insurance')}</h3>
+      </ModalHeader>
+
+      <ModalBody>
+        <form className={styles.form}>
+          <div className={styles.formGrid}>
+            {/* Name */}
+            <div className={styles.formGroup}>
+              <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                  <TextInput
+                    id="insurance-name"
+                    labelText={t('name', 'Name')}
+                    placeholder={t('enterInsuranceName', 'Enter insurance name')}
+                    invalid={!!errors.name}
+                    invalidText={errors.name?.message}
+                    {...field}
+                  />
+                )}
+              />
+            </div>
+
+            {/* Insurance Category */}
+            <div className={styles.formGroup}>
+              <Controller
+                name="insuranceCategory"
+                control={control}
+                render={({ field }) => (
+                  <ComboBox
+                    id="insurance-category"
+                    titleText={t('insuranceCategory', 'Insurance Category')}
+                    placeholder={t('selectOrTypeInsuranceCategory', 'Select or type insurance category')}
+                    items={categoryOptions}
+                    itemToString={(item: any) => (item ? item.text : '')}
+                    onInputChange={(inputValue) => {
+                      // Allow custom input for new categories
+                      field.onChange(inputValue);
+                    }}
+                    onChange={({ selectedItem, inputValue }) => {
+                      // Use selected item value or custom input
+                      field.onChange(selectedItem?.value || inputValue || '');
+                    }}
+                    selectedItem={categoryOptions.find((option) => option.value === field.value) || null}
+                    invalid={!!errors.insuranceCategory}
+                    invalidText={errors.insuranceCategory?.message}
+                    allowCustomValue
+                  />
+                )}
+              />
+            </div>
+
+            {/* Address */}
+            <div className={styles.formGroup}>
+              <Controller
+                name="address"
+                control={control}
+                render={({ field }) => (
+                  <TextInput
+                    id="insurance-address"
+                    labelText={t('address', 'Address')}
+                    placeholder={t('enterAddress', 'Enter address')}
+                    invalid={!!errors.address}
+                    invalidText={errors.address?.message}
+                    {...field}
+                  />
+                )}
+              />
+            </div>
+
+            {/* Phone */}
+            <div className={styles.formGroup}>
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <TextInput
+                    id="insurance-phone"
+                    labelText={t('phone', 'Phone')}
+                    placeholder={t('enterPhone', 'Enter phone number')}
+                    invalid={!!errors.phone}
+                    invalidText={errors.phone?.message}
+                    {...field}
+                  />
+                )}
+              />
+            </div>
+
+            {/* Rate */}
+            <div className={styles.formGroup}>
+              <Controller
+                name="rate"
+                control={control}
+                render={({ field }) => (
+                  <TextInput
+                    id="insurance-rate"
+                    labelText={t('rate', 'Rate (decimal)')}
+                    placeholder={t('enterRate', 'Enter rate (e.g., 0.85)')}
+                    type="number"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    invalid={!!errors.rate}
+                    invalidText={errors.rate?.message}
+                    {...field}
+                  />
+                )}
+              />
+            </div>
+
+            {/* Flat Fee */}
+            <div className={styles.formGroup}>
+              <Controller
+                name="flatFee"
+                control={control}
+                render={({ field }) => (
+                  <TextInput
+                    id="insurance-flat-fee"
+                    labelText={t('flatFee', 'Flat Fee (decimal)')}
+                    placeholder={t('enterFlatFee', 'Enter flat fee')}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    invalid={!!errors.flatFee}
+                    invalidText={errors.flatFee?.message}
+                    {...field}
+                  />
+                )}
+              />
+            </div>
+
+            {/* Start Date */}
+            <div className={styles.formGroup}>
+              <Controller
+                name="startDate"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    datePickerType="single"
+                    onChange={(dates) => field.onChange(dates[0]?.toISOString().split('T')[0])}
+                  >
+                    <DatePickerInput
+                      id="start-date"
+                      labelText={t('startDate', 'Start Date')}
+                      placeholder="dd/mm/yyyy"
+                      invalid={!!errors.startDate}
+                      invalidText={errors.startDate?.message}
+                    />
+                  </DatePicker>
+                )}
+              />
+            </div>
+
+            {/* Related Concept (Optional) */}
+            <div className={styles.formGroup}>
+              <Controller
+                name="conceptUuid"
+                control={control}
+                render={({ field }) => (
+                  <ComboBox
+                    id="related-concept"
+                    titleText={t('relatedConcept', 'Related Concept (Optional)')}
+                    placeholder={
+                      isLoadingConcepts ? t('searching', 'Searching...') : t('searchConcepts', 'Search concepts')
+                    }
+                    items={conceptOptions}
+                    itemToString={(item: any) => (item ? item.text : '')}
+                    onInputChange={(inputValue) => {
+                      setConceptSearchTerm(inputValue);
+                    }}
+                    onChange={({ selectedItem }) => {
+                      if (selectedItem) {
+                        field.onChange(selectedItem.value);
+                        setConceptSearchTerm(selectedItem.text);
+                      } else {
+                        field.onChange('');
+                        setConceptSearchTerm('');
+                      }
+                    }}
+                    selectedItem={
+                      field.value && selectedConcept
+                        ? {
+                            id: selectedConcept.uuid,
+                            text: selectedConcept.display,
+                            value: selectedConcept.uuid,
+                          }
+                        : null
+                    }
+                    invalid={!!errors.conceptUuid}
+                    invalidText={errors.conceptUuid?.message}
+                    shouldFilterItem={() => true} // We handle filtering via API
+                  />
+                )}
+              />
+            </div>
+          </div>
+
+          {submitError && (
+            <InlineNotification
+              kind="error"
+              lowContrast
+              title={t('errorCreatingInsurance', 'Error creating insurance')}
+              subtitle={submitError}
+              role="alert"
+              className={styles.errorNotification}
+            />
+          )}
+        </form>
+      </ModalBody>
+
+      <ModalFooter className={styles.modalFooter}>
+        <ButtonSet className={styles.buttonSet}>
+          <Button className={styles.button} kind="secondary" onClick={onClose} disabled={isSubmitting}>
+            {t('cancel', 'Cancel')}
+          </Button>
+
+          <Button
+            className={styles.button}
+            kind="primary"
+            onClick={handleSubmit(onSubmit)}
+            disabled={!isValid || isSubmitting}
+          >
+            {isSubmitting ? (
+              <InlineLoading description={isEditMode ? t('updating', 'Updating...') : t('creating', 'Creating...')} />
+            ) : isEditMode ? (
+              t('updateInsurance', 'Update Insurance')
+            ) : (
+              t('createInsurance', 'Create Insurance')
+            )}
+          </Button>
+        </ButtonSet>
+      </ModalFooter>
+    </React.Fragment>
+  );
+};
+
+export default InsuranceFormModal;
