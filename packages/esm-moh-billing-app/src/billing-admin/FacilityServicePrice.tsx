@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import {
   Button,
   DataTable,
@@ -39,6 +39,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Server-side pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -54,12 +55,11 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
 
       try {
         const startIndex = (page - 1) * size;
-        const response = await getFacilityServicePrices(startIndex, size);
+        const response = await getFacilityServicePrices(startIndex, size, search);
 
         if (response && response.results) {
           setFacilityServices(response.results);
 
-          // Extract pagination links from response
           const links = response.links || [];
           const nextLink = links.find((link) => link.rel === 'next');
           const prevLink = links.find((link) => link.rel === 'prev');
@@ -67,14 +67,12 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
           setNextPageUrl(nextLink?.uri || null);
           setPrevPageUrl(prevLink?.uri || null);
 
-          // Use totalCount if available, otherwise estimate
           if (response.totalCount !== undefined) {
             setTotalItems(response.totalCount);
           } else {
-            // Estimate based on response size and pagination links
             const hasMore = !!nextLink;
             const estimatedTotal = hasMore
-              ? startIndex + response.results.length + 1 // +1 indicates there might be more
+              ? startIndex + response.results.length + 1
               : startIndex + response.results.length;
             setTotalItems(estimatedTotal);
           }
@@ -105,7 +103,6 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
           setFacilityServices(response.results);
           setCurrentPage(targetPage);
 
-          // Extract pagination links from response
           const links = response.links || [];
           const nextLink = links.find((link) => link.rel === 'next');
           const prevLink = links.find((link) => link.rel === 'prev');
@@ -113,7 +110,6 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
           setNextPageUrl(nextLink?.uri || null);
           setPrevPageUrl(prevLink?.uri || null);
 
-          // Use totalCount if available, otherwise estimate
           if (response.totalCount !== undefined) {
             setTotalItems(response.totalCount);
           }
@@ -198,20 +194,21 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   // Load initial data
   useEffect(() => {
     loadFacilityServices(currentPage, pageSize, searchTerm);
-  }, [loadFacilityServices, currentPage, pageSize]);
+  }, [currentPage, pageSize]);
 
-  // Handle search changes with debouncing - reset to first page only when search term changes
   useEffect(() => {
+    if (searchTerm === '') {
+      return;
+    }
+
     const timeoutId = setTimeout(() => {
-      // Reset to first page when searching
       setCurrentPage(1);
       loadFacilityServices(1, pageSize, searchTerm);
-    }, 300);
+    }, 800);
 
     return () => clearTimeout(timeoutId);
-  }, [searchTerm, loadFacilityServices, pageSize]);
+  }, [searchTerm, pageSize]);
 
-  // Since we're doing server-side pagination, we don't need client-side filtering
   const rows = facilityServices.map((service) => ({
     id: service.facilityServicePriceId.toString(),
     name: service.name,
@@ -221,15 +218,13 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     fullPrice: service.fullPrice,
     itemType: service.itemType === 1 ? 'Ordinary' : String(service.itemType),
     serviceStatus: service.hidden ? 'Not Available' : 'Available',
-    originalData: service, // Keep original data for actions
+    originalData: service,
   }));
 
-  // Pagination handlers
   const handlePageChange = ({ page, pageSize: newPageSize }) => {
-    // Handle page size changes
     if (newPageSize !== pageSize) {
       setPageSize(newPageSize);
-      setCurrentPage(1); // Reset to first page when page size changes
+      setCurrentPage(1);
       loadFacilityServices(1, newPageSize, searchTerm);
       return;
     }
@@ -311,6 +306,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
                 <TableToolbarContent>
                   <Layer>
                     <Search
+                      ref={searchInputRef}
                       size="lg"
                       isExpanded
                       labelText=""
@@ -397,18 +393,18 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
         </DataTable>
 
         {/* Carbon Pagination Component */}
-        <Pagination
-          backwardText={t('previousPage', 'Previous page')}
-          forwardText={t('nextPage', 'Next page')}
-          itemsPerPageText={t('itemsPerPage', 'Items per page:')}
-          page={currentPage}
-          pageNumberText={t('pageNumber', 'Page Number')}
-          pageSize={pageSize}
-          pageSizes={[10, 20, 30, 40, 50]}
-          totalItems={totalItems}
-          onChange={handlePageChange}
-          size="md"
-        />
+        <div className={styles.paginationWrapper}>
+          <Pagination
+            itemsPerPageText={t('itemsPerPage', 'Items per page:')}
+            page={currentPage}
+            pageNumberText={t('pageNumber', 'Page Number')}
+            pageSize={pageSize}
+            pageSizes={[10]}
+            totalItems={totalItems}
+            onChange={handlePageChange}
+            size="md"
+          />
+        </div>
       </div>
     </>
   );
