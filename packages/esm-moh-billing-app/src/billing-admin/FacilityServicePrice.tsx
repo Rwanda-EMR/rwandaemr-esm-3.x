@@ -23,6 +23,7 @@ import { showToast, showModal } from '@openmrs/esm-framework';
 import {
   type FacilityServicePrice as FacilityServicePriceType,
   getFacilityServicePrices,
+  getFacilityServicePricesByUrl,
   updateFacilityServiceAvailability,
 } from '../api/billing';
 import styles from './FacilityServicePrice.scss';
@@ -41,8 +42,10 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
 
   // Server-side pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [prevPageUrl, setPrevPageUrl] = useState<string | null>(null);
 
   const loadFacilityServices = useCallback(
     async (page: number = 1, size: number = 20, search: string = '') => {
@@ -56,18 +59,63 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
         if (response && response.results) {
           setFacilityServices(response.results);
 
-          // Calculate total items from response
-          // If we got a full page, there might be more items
-          // This is an estimation - ideally the API should return totalCount
+          // Extract pagination links from response
+          const links = response.links || [];
+          const nextLink = links.find((link) => link.rel === 'next');
+          const prevLink = links.find((link) => link.rel === 'prev');
+
+          setNextPageUrl(nextLink?.uri || null);
+          setPrevPageUrl(prevLink?.uri || null);
+
+          // Use totalCount if available, otherwise estimate
           if (response.totalCount !== undefined) {
             setTotalItems(response.totalCount);
           } else {
-            // Estimate based on response size
-            const estimatedTotal =
-              response.results.length < size
-                ? startIndex + response.results.length
-                : startIndex + response.results.length + 1; // +1 indicates there might be more
+            // Estimate based on response size and pagination links
+            const hasMore = !!nextLink;
+            const estimatedTotal = hasMore
+              ? startIndex + response.results.length + 1 // +1 indicates there might be more
+              : startIndex + response.results.length;
             setTotalItems(estimatedTotal);
+          }
+        }
+      } catch (error) {
+        setError(error);
+        showToast({
+          title: t('facilityServiceLoadError', 'Error loading facility services'),
+          kind: 'error',
+          description: error.message,
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [t],
+  );
+
+  const loadFacilityServicesByUrl = useCallback(
+    async (url: string, targetPage: number) => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const response = await getFacilityServicePricesByUrl(url);
+
+        if (response && response.results) {
+          setFacilityServices(response.results);
+          setCurrentPage(targetPage);
+
+          // Extract pagination links from response
+          const links = response.links || [];
+          const nextLink = links.find((link) => link.rel === 'next');
+          const prevLink = links.find((link) => link.rel === 'prev');
+
+          setNextPageUrl(nextLink?.uri || null);
+          setPrevPageUrl(prevLink?.uri || null);
+
+          // Use totalCount if available, otherwise estimate
+          if (response.totalCount !== undefined) {
+            setTotalItems(response.totalCount);
           }
         }
       } catch (error) {
@@ -178,10 +226,25 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
 
   // Pagination handlers
   const handlePageChange = ({ page, pageSize: newPageSize }) => {
-    setCurrentPage(page);
+    // Handle page size changes
     if (newPageSize !== pageSize) {
       setPageSize(newPageSize);
       setCurrentPage(1); // Reset to first page when page size changes
+      loadFacilityServices(1, newPageSize, searchTerm);
+      return;
+    }
+
+    // Handle page navigation using links when available
+    if (page > currentPage && nextPageUrl) {
+      // Going to next page - use next link
+      loadFacilityServicesByUrl(nextPageUrl, page);
+    } else if (page < currentPage && prevPageUrl) {
+      // Going to previous page - use prev link
+      loadFacilityServicesByUrl(prevPageUrl, page);
+    } else {
+      // Fallback to manual calculation (for jump navigation or when links aren't available)
+      setCurrentPage(page);
+      loadFacilityServices(page, pageSize, searchTerm);
     }
   };
 

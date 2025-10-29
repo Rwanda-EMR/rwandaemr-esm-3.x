@@ -148,6 +148,23 @@ export const getFacilityServicePrices = async (
 };
 
 /**
+ * Fetches facility service prices using query parameters extracted from pagination links
+ * @param url - The full URL from pagination links (extracts startIndex and limit only)
+ * @returns Promise containing paginated facility service price response
+ */
+export const getFacilityServicePricesByUrl = async (url: string): Promise<PaginatedFacilityServicePriceResponse> => {
+  // Extract startIndex and limit parameters from the full URL to avoid CORS issues
+  const urlObj = new URL(url);
+  const startIndex = urlObj.searchParams.get('startIndex') || '0';
+  const limit = urlObj.searchParams.get('limit') || '20';
+
+  const response = await openmrsFetch<PaginatedFacilityServicePriceResponse>(
+    `${BASE_API_URL}/facilityServicePrice?startIndex=${startIndex}&limit=${limit}`,
+  );
+  return response.data;
+};
+
+/**
  * Gets the billable service ID by querying with facilityServicePriceId and serviceCategoryId
  *
  * @param serviceCategoryId - The service category ID
