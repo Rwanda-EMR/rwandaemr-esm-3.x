@@ -16,9 +16,9 @@ import {
   TableRow,
   TableToolbarContent,
 } from '@carbon/react';
-import { Add } from '@carbon/react/icons';
+import { Add, Edit, TrashCan } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
-import { showToast, usePagination } from '@openmrs/esm-framework';
+import { showToast, showSnackbar, usePagination, showModal } from '@openmrs/esm-framework';
 import { getInsurances, type Insurance as InsuranceType } from '../api/billing';
 import styles from './Insurance.scss';
 
@@ -29,9 +29,16 @@ interface InsuranceProps {
 interface InsuranceActionsProps {
   insurance: any;
   responsiveSize: string;
+  onEditInsurance: (insurance: InsuranceType) => void;
+  onVoidInsurance: (insurance: InsuranceType) => void;
 }
 
-const InsuranceActions: React.FC<InsuranceActionsProps> = ({ insurance, responsiveSize }) => {
+const InsuranceActions: React.FC<InsuranceActionsProps> = ({
+  insurance,
+  responsiveSize,
+  onEditInsurance,
+  onVoidInsurance,
+}) => {
   const { t } = useTranslation();
 
   return (
@@ -41,26 +48,15 @@ const InsuranceActions: React.FC<InsuranceActionsProps> = ({ insurance, responsi
           className={styles.menuItem}
           id="edit"
           itemText={t('editInsurance', 'Edit insurance')}
-          onClick={() => {
-            /* TODO: Implement edit */
-          }}
-        />
-        <OverflowMenuItem
-          className={styles.menuItem}
-          id="view"
-          itemText={t('viewServices', 'View services')}
-          onClick={() => {
-            /* TODO: Implement view */
-          }}
+          onClick={() => onEditInsurance(insurance)}
         />
         <OverflowMenuItem
           className={styles.menuItem}
           hasDivider
-          id="add"
-          itemText={t('addServices', 'Add services')}
-          onClick={() => {
-            /* TODO: Implement add */
-          }}
+          id="void"
+          itemText={t('voidInsurance', 'Void insurance')}
+          onClick={() => onVoidInsurance(insurance)}
+          isDelete
         />
       </OverflowMenu>
     </Layer>
@@ -120,16 +116,54 @@ const Insurance: React.FC<InsuranceProps> = ({ showAddButton = true }) => {
   }, [insurances, searchTerm]);
 
   const rows = filteredInsurances.map((insurance) => ({
+    ...insurance,
     id: insurance.insuranceId.toString(),
     name: insurance.name,
-    category: insurance.category,
+    category: insurance.category || 'N/A',
     address: insurance.address,
     phone: insurance.phone,
-    rate: 'N/A',
-    serviceCategory: '(32)',
+    rate: insurance.rate ? `${(insurance.rate * 100).toFixed(1)}%` : 'N/A',
+    serviceCategory: '(32)', // Placeholder
   }));
 
   const { results: paginatedRows, goTo, currentPage } = usePagination(rows, defaultPageSize);
+
+  // Modal handlers
+  const handleOpenAddModal = () => {
+    const dispose = showModal('insurance-form-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadInsurances(setInsurances, setError, showToast, t, setIsLoading);
+        dispose();
+      },
+      isEditMode: false,
+      existingInsurances: insurances,
+    });
+  };
+
+  const handleEditInsurance = (insurance: InsuranceType) => {
+    const dispose = showModal('insurance-form-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadInsurances(setInsurances, setError, showToast, t, setIsLoading);
+        dispose();
+      },
+      insurance,
+      isEditMode: true,
+      existingInsurances: insurances,
+    });
+  };
+
+  const handleVoidInsurance = (insurance: InsuranceType) => {
+    const dispose = showModal('void-insurance-confirmation-modal', {
+      onClose: () => dispose(),
+      onSuccess: () => {
+        loadInsurances(setInsurances, setError, showToast, t, setIsLoading);
+        dispose();
+      },
+      insurance,
+    });
+  };
 
   if (isLoading) {
     return (
@@ -168,12 +202,10 @@ const Insurance: React.FC<InsuranceProps> = ({ showAddButton = true }) => {
               className={styles.addButton}
               kind="ghost"
               renderIcon={Add}
-              iconDescription={t('add', 'Add')}
-              onClick={() => {
-                /* TODO: Implement add */
-              }}
+              iconDescription={t('addInsurance', 'Add Insurance')}
+              onClick={handleOpenAddModal}
             >
-              {t('add', 'Add')}
+              {t('addInsurance', 'Add Insurance')}
             </Button>
           )}
         </div>
@@ -200,7 +232,9 @@ const Insurance: React.FC<InsuranceProps> = ({ showAddButton = true }) => {
                 <TableHead>
                   <TableRow>
                     {headers.map((header) => (
-                      <TableHeader {...getHeaderProps({ header })}>{header.header}</TableHeader>
+                      <TableHeader key={header.key} {...getHeaderProps({ header })}>
+                        {header.header}
+                      </TableHeader>
                     ))}
                   </TableRow>
                 </TableHead>
@@ -210,7 +244,16 @@ const Insurance: React.FC<InsuranceProps> = ({ showAddButton = true }) => {
                       <TableRow key={row.id}>
                         {row.cells.map((cell, index) => (
                           <TableCell key={cell.id}>
-                            {index === 7 ? <InsuranceActions insurance={row} responsiveSize="sm" /> : cell.value}
+                            {index === 7 ? (
+                              <InsuranceActions
+                                insurance={filteredInsurances.find((ins) => ins.insuranceId.toString() === row.id)}
+                                responsiveSize="sm"
+                                onEditInsurance={handleEditInsurance}
+                                onVoidInsurance={handleVoidInsurance}
+                              />
+                            ) : (
+                              cell.value
+                            )}
                           </TableCell>
                         ))}
                       </TableRow>

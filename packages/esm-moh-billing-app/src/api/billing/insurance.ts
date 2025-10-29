@@ -187,3 +187,74 @@ export const findBeneficiaryByPolicyNumber = async (insurancePolicyNumber: strin
     return null;
   }
 };
+
+/**
+ * Creates a new insurance provider
+ * @param insuranceData - The insurance data to create
+ * @returns Promise with the created insurance data
+ */
+export const createInsurance = async (insuranceData: Partial<Insurance>): Promise<Insurance> => {
+  return errorHandler.wrapAsync(
+    async () => {
+      const response = await openmrsFetch(`${BASE_API_URL}/insurance`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(insuranceData),
+      });
+      return response.data;
+    },
+    { component: 'billing-api', action: 'createInsurance' },
+    commonErrorMessages.saveError,
+  );
+};
+
+/**
+ * Updates an existing insurance provider
+ * @param insuranceId - The ID of the insurance to update
+ * @param insuranceData - The insurance data to update
+ * @returns Promise with the updated insurance data
+ */
+export const updateInsurance = async (insuranceId: number, insuranceData: Partial<Insurance>): Promise<Insurance> => {
+  return errorHandler.wrapAsync(
+    async () => {
+      const response = await openmrsFetch(`${BASE_API_URL}/insurance/${insuranceId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(insuranceData),
+      });
+      return response.data;
+    },
+    { component: 'billing-api', action: 'updateInsurance', metadata: { insuranceId } },
+    commonErrorMessages.saveError,
+  );
+};
+
+/**
+ * Voids an insurance provider
+ * @param insuranceId - The ID of the insurance to void
+ * @param voidReason - The reason for voiding the insurance
+ * @returns Promise with the voided insurance data
+ */
+export const voidInsurance = async (insuranceId: number, voidReason: string): Promise<Insurance> => {
+  return errorHandler.wrapAsync(
+    async () => {
+      const response = await openmrsFetch(`${BASE_API_URL}/insurance/${insuranceId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          voided: true,
+          voidReason: voidReason,
+        }),
+      });
+      return response.data;
+    },
+    { component: 'billing-api', action: 'voidInsurance', metadata: { insuranceId } },
+    commonErrorMessages.saveError,
+  );
+};

@@ -1,5 +1,12 @@
 {
   "cumulativeBills": "Cumulative Bills",
   "addHopService": "Add Hop Service",
-  "createHopService": "Create Hop Service"
+  "createHopService": "Create Hop Service",
+  "publicInsurance": "Public Insurance",
+  "privateInsurance": "Private Insurance",
+  "communityInsurance": "Community Insurance",
+  "internationalInsurance": "International Insurance",
+  "selectInsuranceCategory": "Select insurance category",
+  "insuranceUpdatedSuccessfully": "Insurance \"{{name}}\" has been updated successfully",
+  "insuranceCreatedSuccessfully": "Insurance \"{{name}}\" has been created successfully"
 }

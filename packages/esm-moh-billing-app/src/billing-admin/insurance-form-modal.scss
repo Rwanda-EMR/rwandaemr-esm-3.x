@@ -1,0 +1,152 @@
+@use '@carbon/layout';
+@use '@carbon/type';
+@use '@carbon/colors' as colors;
+
+.modalHeader {
+  margin-bottom: layout.$spacing-03;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: layout.$spacing-05;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.twoColumnRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: layout.$spacing-05;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: layout.$spacing-03;
+  }
+}
+
+.columnField {
+  display: flex;
+  flex-direction: column;
+}
+
+.errorNotification {
+  margin-top: layout.$spacing-05;
+}
+
+.modalFooter {
+  margin-top: layout.$spacing-05;
+}
+
+.buttonSet {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.button {
+  max-width: none;
+  width: auto;
+  flex: 0 1 auto;
+}
+
+// Concept search enhancements
+.conceptSearch {
+  position: relative;
+}
+
+.conceptSearchResults {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  background: colors.$white;
+  border: 1px solid colors.$gray-30;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.conceptOption {
+  padding: layout.$spacing-03;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  @include type.type-style('body-short-01');
+  
+  &:hover {
+    background-color: colors.$gray-10;
+  }
+  
+  &:focus {
+    outline: 2px solid colors.$blue-60;
+    outline-offset: -2px;
+  }
+}
+
+// Form field customizations
+.formGroup :global(.cds--text-input),
+.formGroup :global(.cds--text-area),
+.formGroup :global(.cds--list-box),
+.formGroup :global(.cds--date-picker-input) {
+  width: 100%;
+}
+
+.formGroup :global(.cds--label) {
+  @include type.type-style('label-01');
+  color: colors.$gray-70;
+  margin-bottom: layout.$spacing-02;
+}
+
+// Custom styling for readonly fields
+.formGroup :global(.cds--text-input[readonly]) {
+  background-color: colors.$gray-10;
+  color: colors.$gray-60;
+  cursor: not-allowed;
+}
+
+// Enhanced spacing for better visual hierarchy
+.formGroup:last-child {
+  margin-bottom: 0;
+}
+
+// ComboBox customizations for better UX
+.formGroup :global(.cds--list-box__menu) {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.formGroup :global(.cds--list-box__menu-item__option) {
+  @include type.type-style('body-short-01');
+}
+
+// DatePicker customizations
+.formGroup :global(.cds--date-picker) {
+  width: 100%;
+}
+
+.formGroup :global(.cds--date-picker-input__wrapper) {
+  width: 100%;
+}
+
+// Error state styling
+.formGroup :global(.cds--form-requirement) {
+  @include type.type-style('caption-01');
+  color: colors.$red-60;
+  margin-top: layout.$spacing-02;
+}
+
+// Loading state for concept search
+.loadingConcepts {
+  display: flex;
+  align-items: center;
+  gap: layout.$spacing-02;
+  color: colors.$gray-70;
+  @include type.type-style('caption-01');
+}
