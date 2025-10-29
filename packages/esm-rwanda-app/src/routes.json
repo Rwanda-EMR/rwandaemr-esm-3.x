@@ -44,13 +44,6 @@
       "offline": true
     },
     {
-      "name": "lab-management-link",
-      "slot": "app-menu-slot",
-      "component": "labManagementNavLink",
-      "online": true,
-      "offline": true
-    },
-    {
       "name": "primary-care-link",
       "slot": "app-menu-slot",
       "component": "primaryCareNavLink",
