@@ -11,6 +11,7 @@ import FacilityServicePrice from '../FacilityServicePrice';
 import Insurance from '../Insurance';
 import BillingAdminHeader from '../billing-admin-header/billing-admin-header.component';
 import ThirdParty from '../ThirdParty';
+import FacilityServiceByInsurance from '../FacilityServiceByInsurance';
 
 const BillingAdminHome: React.FC = () => {
   const { t } = useTranslation();
@@ -52,6 +53,7 @@ const BillingAdminHome: React.FC = () => {
             <Route path="/" element={<Department />} />
             <Route path="/service" element={<Service />} />
             <Route path="/facility-service-price" element={<FacilityServicePrice />} />
+            <Route path="/facility-service-insurance/:facilityServiceId" element={<FacilityServiceByInsurance />} />
             <Route path="/insurance" element={<Insurance />} />
             <Route path="/third-party" element={<ThirdParty />} />
           </Routes>

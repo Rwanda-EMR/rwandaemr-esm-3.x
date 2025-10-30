@@ -342,3 +342,158 @@ export const updateFacilityServiceAvailability = async (
     throw error;
   }
 };
+
+/**
+ * Fetches a single facility service price by ID
+ * @param facilityServicePriceId - The ID of the facility service price to fetch
+ * @returns Promise containing the facility service price
+ */
+export const getFacilityServicePriceById = async (
+  facilityServicePriceId: number | string,
+): Promise<FacilityServicePrice | null> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/facilityServicePrice/${facilityServicePriceId}`);
+    return response.data;
+  } catch (error) {
+    errorHandler.handleError(
+      error,
+      {
+        component: 'billing-api',
+        action: 'getFacilityServicePriceById',
+        metadata: { facilityServicePriceId },
+      },
+      { title: 'Error fetching facility service price', kind: 'error' },
+    );
+    return null;
+  }
+};
+
+/**
+ * Fetches billable services for a specific facility service price
+ * @param facilityServicePriceId - The facility service price ID
+ * @returns Promise with billable services
+ */
+export const getBillableServicesByFacilityServicePrice = async (
+  facilityServicePriceId: string | number,
+): Promise<BillableServiceResponse> => {
+  return (
+    errorHandler.wrapAsync(
+      async () => {
+        const response = await openmrsFetch<BillableServiceResponse>(
+          `${BASE_API_URL}/billableService?facilityServicePriceId=${facilityServicePriceId}`,
+        );
+        return response.data;
+      },
+      {
+        component: 'billing-api',
+        action: 'getBillableServicesByFacilityServicePrice',
+        metadata: { facilityServicePriceId },
+      },
+      commonErrorMessages.fetchError,
+    ) || { results: [] }
+  );
+};
+
+/**
+ * Creates a new billable service (insurance service rate)
+ * @param billableServiceData - The billable service data to create
+ * @returns Promise containing the created billable service
+ */
+export const createBillableService = async (billableServiceData: {
+  insurance: { insuranceId: number };
+  facilityServicePrice: { facilityServicePriceId: number };
+  serviceCategory?: { serviceCategoryId: number };
+  maximaToPay: number;
+  startDate: string;
+}): Promise<BillableService> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/billableService`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: billableServiceData,
+    });
+    return response.data;
+  } catch (error) {
+    errorHandler.handleError(
+      error,
+      {
+        component: 'billing-api',
+        action: 'createBillableService',
+        metadata: { billableServiceData },
+      },
+      { title: 'Error creating billable service', kind: 'error' },
+    );
+    throw error;
+  }
+};
+
+/**
+ * Updates an existing billable service
+ * @param serviceId - The ID of the billable service to update
+ * @param billableServiceData - The updated billable service data
+ * @returns Promise containing the updated billable service
+ */
+export const updateBillableService = async (
+  serviceId: number,
+  billableServiceData: {
+    insurance?: { insuranceId: number };
+    facilityServicePrice?: { facilityServicePriceId: number };
+    serviceCategory?: { serviceCategoryId: number };
+    maximaToPay?: number;
+    startDate?: string;
+    endDate?: string | null;
+  },
+): Promise<BillableService> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/billableService/${serviceId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: billableServiceData,
+    });
+    return response.data;
+  } catch (error) {
+    errorHandler.handleError(
+      error,
+      {
+        component: 'billing-api',
+        action: 'updateBillableService',
+        metadata: { serviceId, billableServiceData },
+      },
+      { title: 'Error updating billable service', kind: 'error' },
+    );
+    throw error;
+  }
+};
+
+/**
+ * Voids a billable service (soft delete)
+ * @param serviceId - The ID of the billable service to void
+ * @returns Promise containing the voided billable service
+ */
+export const voidBillableService = async (serviceId: number): Promise<BillableService> => {
+  try {
+    const response = await openmrsFetch(`${BASE_API_URL}/billableService/${serviceId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: { retired: true },
+    });
+    return response.data;
+  } catch (error) {
+    errorHandler.handleError(
+      error,
+      {
+        component: 'billing-api',
+        action: 'voidBillableService',
+        metadata: { serviceId },
+      },
+      { title: 'Error voiding billable service', kind: 'error' },
+    );
+    throw error;
+  }
+};

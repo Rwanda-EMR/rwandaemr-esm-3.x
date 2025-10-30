@@ -17,9 +17,10 @@ import {
   OverflowMenu,
   OverflowMenuItem,
   Pagination,
+  Link,
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
-import { showToast, showModal } from '@openmrs/esm-framework';
+import { showToast, showModal, navigate } from '@openmrs/esm-framework';
 import {
   type FacilityServicePrice as FacilityServicePriceType,
   getFacilityServicePrices,
@@ -253,6 +254,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     { key: 'fullPrice', header: t('fullPrice', 'Full Price') },
     { key: 'itemType', header: t('itemType', 'Item Type') },
     { key: 'serviceStatus', header: t('serviceStatus', 'Item Status') },
+    { key: 'details', header: t('details', 'Details') },
     { key: 'actions', header: t('actions', 'Actions') },
   ];
 
@@ -340,6 +342,17 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
                         <TableCell>{row.cells[5].value}</TableCell>
                         <TableCell>
                           <Tag type={row.cells[6].value === 'Available' ? 'green' : 'red'}>{row.cells[6].value}</Tag>
+                        </TableCell>
+                        <TableCell>
+                          <Link
+                            onClick={() => {
+                              navigate({
+                                to: `${window.spaBase}/billing-admin/facility-service-insurance/${row.id}`,
+                              });
+                            }}
+                          >
+                            {t('viewDetails', 'View Details')}
+                          </Link>
                         </TableCell>
                         <TableCell>
                           <OverflowMenu size="sm" flipped>
