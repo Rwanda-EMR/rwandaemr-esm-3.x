@@ -70,7 +70,7 @@ export function usePatientAppointments(patientUuid: string) {
 
 // Add new function to fetch appointment states
 export const useAppointmentStates = () => {
-  const url = `${restBaseUrl}/mohappointment/appointmentstate`;
+  const url = `${restBaseUrl}/mohappointment/appointmentState`;
   const { data, error, isLoading } = useSWR(url, (url) => openmrsFetch(url).then((res) => res.data));
 
   return {

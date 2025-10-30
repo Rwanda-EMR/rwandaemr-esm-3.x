@@ -7,7 +7,7 @@ import { useSelectedDateContext } from './selected-date-context';
 
 // Hook to fetch available appointment states from backend
 export const useAppointmentStates = () => {
-  const url = `${restBaseUrl}/mohappointment/appointmentstate`;
+  const url = `${restBaseUrl}/mohappointment/appointmentState`;
   const { data, error, isLoading } = useSWR(url, (url) => openmrsFetch(url).then((res) => res.data));
 
   return {
