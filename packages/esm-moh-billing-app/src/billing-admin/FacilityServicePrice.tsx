@@ -27,7 +27,7 @@ import {
   updateFacilityServiceAvailability,
 } from '../api/billing';
 import styles from './FacilityServicePrice.scss';
-import { Add, Edit } from '@carbon/react/icons';
+import { Add } from '@carbon/react/icons';
 
 interface FacilityServicePriceProps {
   showAddButton?: boolean;
@@ -49,12 +49,12 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   const [prevPageUrl, setPrevPageUrl] = useState<string | null>(null);
 
   const loadFacilityServices = useCallback(
-    async (page: number = 1, size: number = 20, search: string = '') => {
+    async (size: number = 20, search: string = '') => {
       setIsLoading(true);
       setError(null);
 
       try {
-        const startIndex = (page - 1) * size;
+        const startIndex = 0;
         const response = await getFacilityServicePrices(startIndex, size, search);
 
         if (response && response.results) {
@@ -112,6 +112,17 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
 
           if (response.totalCount !== undefined) {
             setTotalItems(response.totalCount);
+          } else {
+            // Extract actual limit from the URL to calculate correct total
+            const urlObj = new URL(url);
+            const startIndex = parseInt(urlObj.searchParams.get('startIndex') || '0', 10);
+
+            // Estimate total based on current position and whether there's a next link
+            const hasMore = !!nextLink;
+            const estimatedTotal = hasMore
+              ? startIndex + response.results.length + 1 // +1 indicates there might be more
+              : startIndex + response.results.length;
+            setTotalItems(estimatedTotal);
           }
         }
       } catch (error) {
@@ -125,7 +136,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
         setIsLoading(false);
       }
     },
-    [t],
+    [t, pageSize],
   );
 
   const handleAddItem = () => {
@@ -194,13 +205,13 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   useEffect(() => {
     const handler = setTimeout(
       () => {
-        loadFacilityServices(currentPage, pageSize, searchTerm);
+        loadFacilityServices(pageSize, searchTerm);
       },
       searchTerm ? 800 : 0,
     );
 
     return () => clearTimeout(handler);
-  }, [currentPage, pageSize, searchTerm]);
+  }, [pageSize, searchTerm]);
 
   const rows = facilityServices.map((service) => ({
     id: service.facilityServicePriceId.toString(),
