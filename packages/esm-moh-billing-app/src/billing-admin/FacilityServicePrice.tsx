@@ -191,23 +191,16 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     }
   };
 
-  // Load initial data
   useEffect(() => {
-    loadFacilityServices(currentPage, pageSize, searchTerm);
-  }, [currentPage, pageSize]);
+    const handler = setTimeout(
+      () => {
+        loadFacilityServices(currentPage, pageSize, searchTerm);
+      },
+      searchTerm ? 800 : 0,
+    );
 
-  useEffect(() => {
-    if (searchTerm === '') {
-      return;
-    }
-
-    const timeoutId = setTimeout(() => {
-      setCurrentPage(1);
-      loadFacilityServices(1, pageSize, searchTerm);
-    }, 800);
-
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, pageSize]);
+    return () => clearTimeout(handler);
+  }, [currentPage, pageSize, searchTerm]);
 
   const rows = facilityServices.map((service) => ({
     id: service.facilityServicePriceId.toString(),
@@ -225,7 +218,6 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     if (newPageSize !== pageSize) {
       setPageSize(newPageSize);
       setCurrentPage(1);
-      loadFacilityServices(1, newPageSize, searchTerm);
       return;
     }
 
@@ -239,7 +231,6 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     } else {
       // Fallback to manual calculation (for jump navigation or when links aren't available)
       setCurrentPage(page);
-      loadFacilityServices(page, pageSize, searchTerm);
     }
   };
 
