@@ -136,7 +136,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
         setIsLoading(false);
       }
     },
-    [t, pageSize],
+    [t],
   );
 
   const handleAddItem = () => {
@@ -211,7 +211,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     );
 
     return () => clearTimeout(handler);
-  }, [pageSize, searchTerm]);
+  }, [pageSize, searchTerm, loadFacilityServices]);
 
   const rows = facilityServices.map((service) => ({
     id: service.facilityServicePriceId.toString(),
