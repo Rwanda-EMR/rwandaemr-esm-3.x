@@ -1,5 +1,5 @@
 import React, { type HTMLAttributes, useEffect, useRef, useState } from 'react';
-import { Layer, Search, type SearchProps } from '@carbon/react';
+import { Search, type SearchProps } from '@carbon/react';
 import classNames from 'classnames';
 import styles from './autosuggest.scss';
 
@@ -162,7 +162,7 @@ export const Autosuggest: React.FC<AutosuggestProps> = ({
   return (
     <div className={styles.autocomplete} ref={wrapper}>
       <label className="cds--label">{labelText}</label>
-      <Layer className={classNames({ [styles.invalid]: invalid })}>
+      <div className={classNames({ [styles.invalid]: invalid })}>
         <Search
           id="autosuggest"
           onChange={handleChange}
@@ -171,18 +171,18 @@ export const Autosuggest: React.FC<AutosuggestProps> = ({
           className={styles.autocompleteSearch}
           {...searchProps}
         />
-      </Layer>
-      {suggestions.length > 0 && (
-        <ul className={styles.suggestions}>
-          {suggestions.map((suggestion, index) => (
-            <li key={index}>
-              <button type="button" className={styles.suggestionButton} onClick={() => handleClick(index)}>
-                {getDisplayValue(suggestion)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+        {suggestions.length > 0 && (
+          <ul className={styles.suggestions}>
+            {suggestions.map((suggestion, index) => (
+              <li key={index}>
+                <button type="button" onClick={() => handleClick(index)} className={styles.suggestionItem}>
+                  {getDisplayValue(suggestion)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {invalid ? <label className={classNames(styles.invalidMsg)}>{invalidText}</label> : <></>}
     </div>
   );
