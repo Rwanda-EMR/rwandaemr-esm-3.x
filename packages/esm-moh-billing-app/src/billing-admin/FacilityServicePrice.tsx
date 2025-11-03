@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import {
   Button,
   DataTable,
@@ -16,16 +16,18 @@ import {
   Tag,
   OverflowMenu,
   OverflowMenuItem,
+  Pagination,
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
-import { showToast, usePagination, showModal } from '@openmrs/esm-framework';
+import { showToast, showModal } from '@openmrs/esm-framework';
 import {
   type FacilityServicePrice as FacilityServicePriceType,
   getFacilityServicePrices,
+  getFacilityServicePricesByUrl,
   updateFacilityServiceAvailability,
 } from '../api/billing';
 import styles from './FacilityServicePrice.scss';
-import { Add, Edit } from '@carbon/react/icons';
+import { Add } from '@carbon/react/icons';
 
 interface FacilityServicePriceProps {
   showAddButton?: boolean;
@@ -33,31 +35,109 @@ interface FacilityServicePriceProps {
 
 const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButton = true }) => {
   const { t } = useTranslation();
-  const defaultPageSize = 10;
   const [facilityServices, setFacilityServices] = useState<Array<FacilityServicePriceType>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const loadFacilityServices = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await getFacilityServicePrices(0, 100);
-      if (response && response.results) {
-        setFacilityServices(response.results);
+  // Server-side pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [prevPageUrl, setPrevPageUrl] = useState<string | null>(null);
+
+  const loadFacilityServices = useCallback(
+    async (size: number = 10, search: string = '') => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const startIndex = 0;
+        const response = await getFacilityServicePrices(startIndex, size, search);
+
+        if (response && response.results) {
+          setFacilityServices(response.results);
+
+          const links = response.links || [];
+          const nextLink = links.find((link) => link.rel === 'next');
+          const prevLink = links.find((link) => link.rel === 'prev');
+
+          setNextPageUrl(nextLink?.uri || null);
+          setPrevPageUrl(prevLink?.uri || null);
+
+          if (response.totalCount !== undefined) {
+            setTotalItems(response.totalCount);
+          } else {
+            const hasMore = !!nextLink;
+            const estimatedTotal = hasMore
+              ? startIndex + response.results.length + 1
+              : startIndex + response.results.length;
+            setTotalItems(estimatedTotal);
+          }
+        }
+      } catch (error) {
+        setError(error);
+        showToast({
+          title: t('facilityServiceLoadError', 'Error loading facility services'),
+          kind: 'error',
+          description: error.message,
+        });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      setError(error);
-      showToast({
-        title: t('facilityServiceLoadError', 'Error loading facility services'),
-        kind: 'error',
-        description: error.message,
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [t]);
+    },
+    [t],
+  );
+
+  const loadFacilityServicesByUrl = useCallback(
+    async (url: string, targetPage: number) => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const response = await getFacilityServicePricesByUrl(url);
+
+        if (response && response.results) {
+          setFacilityServices(response.results);
+          setCurrentPage(targetPage);
+
+          const links = response.links || [];
+          const nextLink = links.find((link) => link.rel === 'next');
+          const prevLink = links.find((link) => link.rel === 'prev');
+
+          setNextPageUrl(nextLink?.uri || null);
+          setPrevPageUrl(prevLink?.uri || null);
+
+          if (response.totalCount !== undefined) {
+            setTotalItems(response.totalCount);
+          } else {
+            // Extract actual limit from the URL to calculate correct total
+            const urlObj = new URL(url);
+            const startIndex = parseInt(urlObj.searchParams.get('startIndex') || '0', 10);
+
+            // Estimate total based on current position and whether there's a next link
+            const hasMore = !!nextLink;
+            const estimatedTotal = hasMore
+              ? startIndex + response.results.length + 1 // +1 indicates there might be more
+              : startIndex + response.results.length;
+            setTotalItems(estimatedTotal);
+          }
+        }
+      } catch (error) {
+        setError(error);
+        showToast({
+          title: t('facilityServiceLoadError', 'Error loading facility services'),
+          kind: 'error',
+          description: error.message,
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [t],
+  );
 
   const handleAddItem = () => {
     const dispose = showModal('facility-service-price-form-modal', {
@@ -122,6 +202,49 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     }
   };
 
+  useEffect(() => {
+    const handler = setTimeout(
+      () => {
+        loadFacilityServices(pageSize, searchTerm);
+      },
+      searchTerm ? 800 : 0,
+    );
+
+    return () => clearTimeout(handler);
+  }, [pageSize, searchTerm, loadFacilityServices]);
+
+  const rows = facilityServices.map((service) => ({
+    id: service.facilityServicePriceId.toString(),
+    name: service.name,
+    category: service.category,
+    description: service.description,
+    relatedConcept: service.concept?.display || '',
+    fullPrice: service.fullPrice,
+    itemType: service.itemType === 1 ? 'Ordinary' : String(service.itemType),
+    serviceStatus: service.hidden ? 'Not Available' : 'Available',
+    originalData: service,
+  }));
+
+  const handlePageChange = ({ page, pageSize: newPageSize }) => {
+    if (newPageSize !== pageSize) {
+      setPageSize(newPageSize);
+      setCurrentPage(1);
+      return;
+    }
+
+    // Handle page navigation using links when available
+    if (page > currentPage && nextPageUrl) {
+      // Going to next page - use next link
+      loadFacilityServicesByUrl(nextPageUrl, page);
+    } else if (page < currentPage && prevPageUrl) {
+      // Going to previous page - use prev link
+      loadFacilityServicesByUrl(prevPageUrl, page);
+    } else {
+      // Fallback to manual calculation (for jump navigation or when links aren't available)
+      setCurrentPage(page);
+    }
+  };
+
   const headers = [
     { key: 'name', header: t('name', 'Name') },
     { key: 'category', header: t('category', 'Category') },
@@ -132,33 +255,6 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
     { key: 'serviceStatus', header: t('serviceStatus', 'Item Status') },
     { key: 'actions', header: t('actions', 'Actions') },
   ];
-
-  useEffect(() => {
-    loadFacilityServices();
-  }, [loadFacilityServices]);
-
-  const filteredServices = useMemo(() => {
-    return facilityServices.filter(
-      (service) =>
-        service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        service.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        service.category.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
-  }, [facilityServices, searchTerm]);
-
-  const rows = filteredServices.map((service) => ({
-    id: service.facilityServicePriceId.toString(),
-    name: service.name,
-    category: service.category,
-    description: service.description,
-    relatedConcept: service.concept?.display || '',
-    fullPrice: service.fullPrice,
-    itemType: service.itemType === 1 ? 'Ordinary' : String(service.itemType),
-    serviceStatus: service.hidden ? 'Not Available' : 'Available',
-    originalData: service, // Keep original data for actions
-  }));
-
-  const { results: paginatedRows, goTo, currentPage } = usePagination(rows, defaultPageSize);
 
   if (isLoading) {
     return (
@@ -205,13 +301,14 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
           )}
         </div>
 
-        <DataTable rows={paginatedRows} headers={headers} useZebraStyles size="sm">
+        <DataTable rows={rows} headers={headers} useZebraStyles size="sm">
           {({ rows, headers, getHeaderProps, getTableProps }) => (
             <TableContainer>
               <div className={styles.toolbarContent}>
                 <TableToolbarContent>
                   <Layer>
                     <Search
+                      ref={searchInputRef}
                       size="lg"
                       isExpanded
                       labelText=""
@@ -297,26 +394,19 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
           )}
         </DataTable>
 
-        {rows.length > 0 && (
-          <div className={styles.paginationContainer}>
-            <div>
-              {t('showing', 'Showing')} {Math.min((currentPage - 1) * defaultPageSize + 1, rows.length)} -{' '}
-              {Math.min(currentPage * defaultPageSize, rows.length)} {t('of', 'of')} {rows.length} {t('items', 'items')}
-            </div>
-            <div className={styles.pagination}>
-              <Button kind="ghost" size="sm" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
-                {t('previous', 'Previous')}
-              </Button>
-              <Button
-                kind="ghost"
-                disabled={currentPage === Math.ceil(rows.length / defaultPageSize)}
-                onClick={() => goTo(currentPage + 1)}
-              >
-                {t('next', 'Next')}
-              </Button>
-            </div>
-          </div>
-        )}
+        {/* Carbon Pagination Component */}
+        <div className={styles.paginationWrapper}>
+          <Pagination
+            itemsPerPageText={t('itemsPerPage', 'Items per page:')}
+            page={currentPage}
+            pageNumberText={t('pageNumber', 'Page Number')}
+            pageSize={pageSize}
+            pageSizes={[10]}
+            totalItems={totalItems}
+            onChange={handlePageChange}
+            size="md"
+          />
+        </div>
       </div>
     </>
   );

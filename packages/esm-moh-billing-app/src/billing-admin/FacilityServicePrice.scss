@@ -97,6 +97,11 @@
   gap: layout.$spacing-03;
 }
 
+.paginationWrapper {
+  padding: layout.$spacing-05;
+  overflow: hidden; // Clip any tooltips that try to show
+}
+
 .actionsCell {
   display: inline-flex;
   align-items: center;
@@ -163,4 +168,15 @@
   z-index: 1;
   background: colors.$white-0;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+// Hide tooltips on pagination buttons
+:global(.cds--pagination__button .cds--assistive-text),
+:global(.cds--pagination__button .cds--btn__icon-tooltip) {
+  display: none !important;
+}
+
+:global(.cds--pagination__button:hover .cds--popover),
+:global(.cds--pagination__button .cds--popover) {
+  display: none !important;
 }

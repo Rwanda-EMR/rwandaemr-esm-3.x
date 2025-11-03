@@ -41,6 +41,7 @@ export {
   getServiceCategories,
   getBillableServices,
   getFacilityServicePrices,
+  getFacilityServicePricesByUrl,
   getBillableServiceId,
   createFacilityServicePrice,
   updateFacilityServicePrice,

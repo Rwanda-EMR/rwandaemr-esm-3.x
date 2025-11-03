@@ -139,11 +139,40 @@ export const getBillableServices = async (serviceCategoryId: string): Promise<Bi
  */
 export const getFacilityServicePrices = async (
   startIndex: number = 0,
-  limit: number = 20,
+  limit: number = 10,
+  searchQuery?: string,
 ): Promise<PaginatedFacilityServicePriceResponse> => {
-  const response = await openmrsFetch<PaginatedFacilityServicePriceResponse>(
-    `${BASE_API_URL}/facilityServicePrice?startIndex=${startIndex}&limit=${limit}`,
-  );
+  // Build URL with optional search parameter
+  let url = `${BASE_API_URL}/facilityServicePrice?startIndex=${startIndex}&limit=${limit}`;
+
+  if (searchQuery && searchQuery.trim()) {
+    url += `&q=${encodeURIComponent(searchQuery.trim())}`;
+  }
+
+  const response = await openmrsFetch<PaginatedFacilityServicePriceResponse>(url);
+  return response.data;
+};
+
+/**
+ * Fetches facility service prices using query parameters extracted from pagination links
+ * @param url - The full URL from pagination links (extracts startIndex, limit, and search query)
+ * @returns Promise containing paginated facility service price response
+ */
+export const getFacilityServicePricesByUrl = async (url: string): Promise<PaginatedFacilityServicePriceResponse> => {
+  // Extract query parameters from the full URL to avoid CORS issues
+  const urlObj = new URL(url);
+  const startIndex = urlObj.searchParams.get('startIndex') || '0';
+  const limit = urlObj.searchParams.get('limit') || '10';
+  const searchQuery = urlObj.searchParams.get('q');
+
+  // Build URL with extracted parameters
+  let requestUrl = `${BASE_API_URL}/facilityServicePrice?startIndex=${startIndex}&limit=${limit}`;
+
+  if (searchQuery) {
+    requestUrl += `&q=${encodeURIComponent(searchQuery)}`;
+  }
+
+  const response = await openmrsFetch<PaginatedFacilityServicePriceResponse>(requestUrl);
   return response.data;
 };
 
