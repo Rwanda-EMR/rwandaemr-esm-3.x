@@ -60,3 +60,17 @@
 .invalidMsg {
   color: var(--cds-text-error, #da1e28);
 }
+
+.suggestionItem {
+  border: none;
+  background-color: transparent;
+  width: 100%;
+  text-align: left;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  
+  &:focus {
+    outline: none;
+  }
+}
