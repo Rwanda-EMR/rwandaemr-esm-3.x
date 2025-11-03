@@ -49,7 +49,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   const [prevPageUrl, setPrevPageUrl] = useState<string | null>(null);
 
   const loadFacilityServices = useCallback(
-    async (size: number = 20, search: string = '') => {
+    async (size: number = 10, search: string = '') => {
       setIsLoading(true);
       setError(null);
 

@@ -139,7 +139,7 @@ export const getBillableServices = async (serviceCategoryId: string): Promise<Bi
  */
 export const getFacilityServicePrices = async (
   startIndex: number = 0,
-  limit: number = 20,
+  limit: number = 10,
   searchQuery?: string,
 ): Promise<PaginatedFacilityServicePriceResponse> => {
   // Build URL with optional search parameter
@@ -162,7 +162,7 @@ export const getFacilityServicePricesByUrl = async (url: string): Promise<Pagina
   // Extract query parameters from the full URL to avoid CORS issues
   const urlObj = new URL(url);
   const startIndex = urlObj.searchParams.get('startIndex') || '0';
-  const limit = urlObj.searchParams.get('limit') || '20';
+  const limit = urlObj.searchParams.get('limit') || '10';
   const searchQuery = urlObj.searchParams.get('q');
 
   // Build URL with extracted parameters
