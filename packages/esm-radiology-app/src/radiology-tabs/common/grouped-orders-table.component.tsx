@@ -23,7 +23,17 @@ import TransitionLatestQueueEntryButton from '../test-ordered/transition-patient
 import { CardHeader, EmptyState } from '@openmrs/esm-patient-common-lib';
 import { OrdersDateRangePicker } from './orders-date-range-picker';
 
-//  render Grouped by patient Orders in radiology module
+const extractPatientName = (displayString: string): string => {
+  if (!displayString) {
+    return '';
+  }
+  const parts = displayString.split(' - ').filter((part) => part.trim() !== '');
+  if (parts.length >= 2) {
+    return parts.slice(1).join(' - ').trim();
+  }
+  return displayString.trim();
+};
+
 const GroupedOrdersTable: React.FC<GroupedOrdersTableProps> = (props) => {
   const workListEntries = props.orders;
   const { t } = useTranslation();
@@ -58,7 +68,7 @@ const GroupedOrdersTable: React.FC<GroupedOrdersTableProps> = (props) => {
   const rowData = useMemo(() => {
     return paginatedResults.map((patient) => ({
       id: patient.patientId,
-      patientname: patient.orders[0].patient?.display?.split('-')[1],
+      patientname: extractPatientName(patient.orders[0].patient?.display || ''),
       orders: patient.orders,
       totalorders: patient.orders?.length,
       fulfillerStatus: patient.orders[0].fulfillerStatus,
