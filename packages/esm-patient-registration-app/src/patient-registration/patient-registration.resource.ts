@@ -135,18 +135,32 @@ export async function savePatientPhoto(
 
 export async function fetchPerson(query: string, abortController: AbortController) {
   const [patientsRes, personsRes] = await Promise.all([
-    openmrsFetch(`${restBaseUrl}/patient?q=${query}`, {
+    openmrsFetch(`${restBaseUrl}/patient?q=${query}&v=custom:(uuid,display,person:(display,names))`, {
       signal: abortController.signal,
     }),
-    openmrsFetch(`${restBaseUrl}/person?q=${query}`, {
+    openmrsFetch(`${restBaseUrl}/person?q=${query}&v=custom:(uuid,display,names)`, {
       signal: abortController.signal,
     }),
   ]);
 
   const results = [...patientsRes.data.results];
 
+  // Process patients to ensure they have display names
+  results.forEach((patient) => {
+    if (!patient.display && patient.person?.names?.length > 0) {
+      const name = patient.person.names[0];
+      patient.display = `${name.givenName || ''} ${name.middleName || ''} ${name.familyName || ''}`.trim();
+    } else if (!patient.display && patient.person?.display) {
+      patient.display = patient.person.display;
+    }
+  });
+
   personsRes.data.results.forEach((person) => {
     if (!results.some((patient) => patient.uuid === person.uuid)) {
+      if (!person.display && person.names?.length > 0) {
+        const name = person.names[0];
+        person.display = `${name.givenName || ''} ${name.middleName || ''} ${name.familyName || ''}`.trim();
+      }
       results.push(person);
     }
   });
