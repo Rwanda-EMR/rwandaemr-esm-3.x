@@ -3,7 +3,6 @@ import { configSchema } from './config-schema';
 import { createDashboardLink } from '@openmrs/esm-patient-common-lib';
 import { dashboardMeta } from './dashboard.meta';
 import versionTwoNavigationButton from './app-menu-navigation/app-menu-navigation';
-import labManagementNavigationButton from './app-menu-navigation/lab-management-navigation';
 import primaryCareNavigationButton from './app-menu-navigation/primary-care-navigation';
 import { registerPostSubmissionAction } from '@openmrs/esm-form-engine-lib';
 
@@ -35,8 +34,6 @@ export const encountersDashboardLink = getSyncLifecycle(
 export const allEncounters = getAsyncLifecycle(() => import('./encounters/encounters.component'), options);
 
 export const versionTwoNavLink = getSyncLifecycle(versionTwoNavigationButton, options);
-
-export const labManagementNavLink = getSyncLifecycle(labManagementNavigationButton, options);
 
 export const primaryCareNavLink = getSyncLifecycle(primaryCareNavigationButton, options);
 
