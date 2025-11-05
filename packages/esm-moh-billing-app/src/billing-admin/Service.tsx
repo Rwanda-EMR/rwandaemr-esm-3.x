@@ -247,6 +247,7 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
               </Button>
               <Button
                 kind="ghost"
+                size="sm"
                 disabled={currentPage === Math.ceil(rows.length / defaultPageSize)}
                 onClick={() => goTo(currentPage + 1)}
               >

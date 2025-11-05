@@ -238,6 +238,7 @@ const ThirdParty: React.FC<ThirdPartyProps> = ({ showAddButton = true }) => {
               </Button>
               <Button
                 kind="ghost"
+                size="sm"
                 disabled={currentPage === Math.ceil(rows.length / defaultPageSize)}
                 onClick={() => goTo(currentPage + 1)}
               >
