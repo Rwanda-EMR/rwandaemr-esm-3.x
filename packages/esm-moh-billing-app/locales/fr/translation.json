@@ -139,6 +139,7 @@
   "enterAddress": "Enter address",
   "phone": "Phone",
   "enterPhone": "Enter phone number",
+  "rateOrFlatFeeInfo": "Please fill in either Rate or Flat Fee, but not both.",
   "enterRate": "Enter rate (e.g., 0.85)",
   "enterFlatFee": "Enter flat fee",
   "errorCreatingInsurance": "Error creating insurance",
