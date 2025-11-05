@@ -110,6 +110,24 @@ export const getServiceCategories = async (
 };
 
 /**
+ * Fetches all service categories without filters
+ *
+ * @returns Promise with all service categories
+ */
+export const getAllServiceCategories = async (): Promise<ServiceCategoryResponse> => {
+  return (
+    errorHandler.wrapAsync(
+      async () => {
+        const response = await openmrsFetch<ServiceCategoryResponse>(`${BASE_API_URL}/serviceCategory`);
+        return response.data;
+      },
+      { component: 'billing-api', action: 'getAllServiceCategories' },
+      commonErrorMessages.fetchError,
+    ) || { results: [] }
+  );
+};
+
+/**
  * Fetches billable services for a specific service category
  *
  * @param serviceCategoryId - The service category ID

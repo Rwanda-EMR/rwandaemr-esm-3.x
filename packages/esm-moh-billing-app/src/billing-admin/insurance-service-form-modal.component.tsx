@@ -22,7 +22,8 @@ import {
   updateBillableService,
   type BillableService,
   getInsurances,
-  getServiceCategories,
+  getAllServiceCategories,
+  getFacilityServicePrices,
 } from '../api/billing';
 import useSWR from 'swr';
 import styles from './insurance-service-form-modal.scss';
@@ -30,7 +31,7 @@ import styles from './insurance-service-form-modal.scss';
 interface InsuranceServiceFormModalProps {
   onClose: () => void;
   onSuccess?: () => void;
-  facilityServicePriceId: number;
+  facilityServicePriceId?: number;
   insuranceService?: BillableService;
   isEditMode?: boolean;
 }
@@ -39,6 +40,7 @@ interface InsuranceServiceFormModalProps {
 const insuranceServiceSchema = z.object({
   insuranceId: z.string().min(1, 'Insurance is required'),
   serviceCategoryId: z.string().optional(),
+  facilityServicePriceId: z.string().min(1, 'Facility service is required'),
   maximaToPay: z
     .string()
     .min(1, 'Maximum rate is required')
@@ -62,13 +64,20 @@ const InsuranceServiceFormModal: React.FC<InsuranceServiceFormModalProps> = ({
   // Fetch insurances
   const { data: insurances, isLoading: isLoadingInsurances } = useSWR('insurances', getInsurances);
 
-  // Fetch service categories
+  // Fetch all service categories without filters
   const { data: serviceCategoriesData, isLoading: isLoadingCategories } = useSWR(
-    'service-categories',
-    () => getServiceCategories('0'), // Pass default department ID, adjust as needed
+    'all-service-categories',
+    getAllServiceCategories,
+  );
+
+  // Fetch all facility service prices
+  const { data: facilityServicePricesData, isLoading: isLoadingFacilityServices } = useSWR(
+    'facility-service-prices',
+    () => getFacilityServicePrices(0, 100), // Limit to 100 items
   );
 
   const serviceCategories = useMemo(() => serviceCategoriesData?.results || [], [serviceCategoriesData]);
+  const facilityServicePrices = useMemo(() => facilityServicePricesData?.results || [], [facilityServicePricesData]);
 
   const {
     control,
@@ -79,6 +88,10 @@ const InsuranceServiceFormModal: React.FC<InsuranceServiceFormModalProps> = ({
     defaultValues: {
       insuranceId: insuranceService?.insurance?.insuranceId?.toString() || '',
       serviceCategoryId: '',
+      facilityServicePriceId:
+        facilityServicePriceId?.toString() ||
+        insuranceService?.facilityServicePrice?.facilityServicePriceId?.toString() ||
+        '',
       maximaToPay: insuranceService?.maximaToPay?.toString() || '',
       startDate: insuranceService?.startDate ? new Date(insuranceService.startDate).toISOString().split('T')[0] : '',
     },
@@ -91,7 +104,7 @@ const InsuranceServiceFormModal: React.FC<InsuranceServiceFormModalProps> = ({
     try {
       const payload = {
         insurance: { insuranceId: parseInt(data.insuranceId) },
-        facilityServicePrice: { facilityServicePriceId },
+        facilityServicePrice: { facilityServicePriceId: parseInt(data.facilityServicePriceId) },
         ...(data.serviceCategoryId && { serviceCategory: { serviceCategoryId: parseInt(data.serviceCategoryId) } }),
         maximaToPay: parseFloat(data.maximaToPay),
         startDate: new Date(data.startDate).toISOString(),
@@ -139,6 +152,15 @@ const InsuranceServiceFormModal: React.FC<InsuranceServiceFormModalProps> = ({
     [serviceCategories],
   );
 
+  const facilityServiceItems = useMemo(
+    () =>
+      facilityServicePrices?.map((service) => ({
+        id: service.facilityServicePriceId.toString(),
+        text: service.name,
+      })) || [],
+    [facilityServicePrices],
+  );
+
   return (
     <div>
       <ModalHeader
@@ -171,6 +193,7 @@ const InsuranceServiceFormModal: React.FC<InsuranceServiceFormModalProps> = ({
                   titleText={t('insurance', 'Insurance')}
                   placeholder={t('selectInsurance', 'Select insurance')}
                   items={insuranceItems}
+                  itemToString={(item) => item?.text || ''}
                   selectedItem={insuranceItems.find((item) => item.id === field.value)}
                   onChange={({ selectedItem }) => field.onChange(selectedItem?.id || '')}
                   invalid={!!errors.insuranceId}
@@ -189,9 +212,29 @@ const InsuranceServiceFormModal: React.FC<InsuranceServiceFormModalProps> = ({
                   titleText={t('serviceCategory', 'Service Category')}
                   placeholder={t('selectServiceCategory', 'Select service category (optional)')}
                   items={categoryItems}
+                  itemToString={(item) => item?.text || ''}
                   selectedItem={categoryItems.find((item) => item.id === field.value)}
                   onChange={({ selectedItem }) => field.onChange(selectedItem?.id || '')}
                   disabled={isLoadingCategories}
+                />
+              )}
+            />
+
+            <Controller
+              name="facilityServicePriceId"
+              control={control}
+              render={({ field }) => (
+                <ComboBox
+                  id="facilityService"
+                  titleText={t('facilityService', 'Facility Service')}
+                  placeholder={t('selectFacilityService', 'Select facility service')}
+                  items={facilityServiceItems}
+                  itemToString={(item) => item?.text || ''}
+                  selectedItem={facilityServiceItems.find((item) => item.id === field.value)}
+                  onChange={({ selectedItem }) => field.onChange(selectedItem?.id || '')}
+                  invalid={!!errors.facilityServicePriceId}
+                  invalidText={errors.facilityServicePriceId?.message}
+                  disabled={isLoadingFacilityServices}
                 />
               )}
             />

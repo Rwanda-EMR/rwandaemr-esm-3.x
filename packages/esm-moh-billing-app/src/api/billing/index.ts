@@ -39,6 +39,7 @@ export {
   createHopService,
   updateHopService,
   getServiceCategories,
+  getAllServiceCategories,
   getBillableServices,
   getFacilityServicePrices,
   getFacilityServicePricesByUrl,
