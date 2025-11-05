@@ -153,6 +153,8 @@
   "addInsuranceService": "Add Insurance Service",
   "selectInsurance": "Select insurance",
   "selectServiceCategory": "Select service category (optional)",
+  "facilityService": "Facility Service",
+  "selectFacilityService": "Select facility service",
   "maximumRate": "Maximum Rate",
   "enterMaximumRate": "Enter maximum rate",
   "saving": "Saving",
