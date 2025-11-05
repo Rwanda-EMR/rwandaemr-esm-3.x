@@ -31,6 +31,16 @@ interface InsuranceFormModalProps {
   existingInsurances?: Insurance[];
 }
 
+// Predefined insurance categories
+const INSURANCE_CATEGORIES = [
+  { id: 'MUTUELLE', text: 'MUTUELLE', value: 'MUTUELLE' },
+  { id: 'RSSB', text: 'RSSB', value: 'RSSB' },
+  { id: 'MMI_UR', text: 'MMI_UR', value: 'MMI_UR' },
+  { id: 'PRIVATE', text: 'PRIVATE', value: 'PRIVATE' },
+  { id: 'NONE', text: 'NONE', value: 'NONE' },
+  { id: 'BASE', text: 'BASE', value: 'BASE' },
+];
+
 // Validation schema
 const insuranceSchema = z
   .object({
@@ -146,6 +156,7 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
 
       const insuranceData = {
         name: data.name.trim(),
+        category: data.insuranceCategory,
         address: data.address.trim(),
         phone: data.phone.trim(),
         ...(selectedConcept && {
@@ -229,23 +240,6 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
     }));
   }, [concepts]);
 
-  // Generate category options from existing insurance data
-  const categoryOptions = useMemo(() => {
-    // Extract unique categories from existing insurances
-    const uniqueCategories = [
-      ...new Set(
-        existingInsurances.map((ins) => ins.category).filter((category) => category && category.trim() !== ''),
-      ),
-    ];
-
-    // Convert to ComboBox format
-    return uniqueCategories.map((category) => ({
-      id: category,
-      text: category,
-      value: category,
-    }));
-  }, [existingInsurances]);
-
   return (
     <React.Fragment>
       <ModalHeader closeModal={onClose} className={styles.modalHeader}>
@@ -281,21 +275,15 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
                 <ComboBox
                   id="insurance-category"
                   titleText={t('insuranceCategory', 'Insurance Category')}
-                  placeholder={t('selectOrTypeInsuranceCategory', 'Select or type insurance category')}
-                  items={categoryOptions}
+                  placeholder={t('selectInsuranceCategory', 'Select insurance category')}
+                  items={INSURANCE_CATEGORIES}
                   itemToString={(item: any) => (item ? item.text : '')}
-                  onInputChange={(inputValue) => {
-                    // Allow custom input for new categories
-                    field.onChange(inputValue);
+                  onChange={({ selectedItem }) => {
+                    field.onChange(selectedItem?.value || '');
                   }}
-                  onChange={({ selectedItem, inputValue }) => {
-                    // Use selected item value or custom input
-                    field.onChange(selectedItem?.value || inputValue || '');
-                  }}
-                  selectedItem={categoryOptions.find((option) => option.value === field.value) || null}
+                  selectedItem={INSURANCE_CATEGORIES.find((option) => option.value === field.value) || null}
                   invalid={!!errors.insuranceCategory}
                   invalidText={errors.insuranceCategory?.message}
-                  allowCustomValue
                 />
               )}
             />
