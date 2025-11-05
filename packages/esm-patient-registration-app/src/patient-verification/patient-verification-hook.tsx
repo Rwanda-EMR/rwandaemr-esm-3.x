@@ -114,15 +114,6 @@ const swrFetcher = async (url) => {
   return res.json();
 };
 
-export function useGlobalProperties() {
-  const { data, isLoading, error } = useSWRImmutable(
-    `https://afyakenyaidentityapi.health.go.ke/connect/token`,
-    swrFetcher,
-    { refreshInterval: 864000 },
-  );
-  return { data: data, isLoading, error };
-}
-
 async function postToRegistry(
   formValues: FormValues,
   setValues: (values: FormValues, shouldValidate?: boolean) => void,

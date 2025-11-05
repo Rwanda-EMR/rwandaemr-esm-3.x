@@ -14,7 +14,6 @@ import useSWR from 'swr';
 import { v4 } from 'uuid';
 import { type RegistrationConfig } from '../config-schema';
 import { patientRegistration } from '../constants';
-import { useConceptAnswers, useGlobalProperties } from '../patient-verification/patient-verification-hook';
 import {
   type FormValues,
   type PatientRegistration,
@@ -42,7 +41,6 @@ export function useInitialFormValues(patientUuid: string): [FormValues, Dispatch
   const { data: identifiers, isLoading: isLoadingIdentifiers } = useInitialPatientIdentifiers(patientUuid);
   const { data: relationships, isLoading: isLoadingRelationships } = useInitialPatientRelationships(patientUuid);
   const { data: obs, isLoading: isLoadingObs, obs: observations } = usePatientObs(patientUuid);
-  const { data: token, isLoading: isLoadingToken } = useGlobalProperties();
   const [initialFormValues, setInitialFormValues] = useState<FormValues>({
     patientUuid: v4(),
     givenName: '',
@@ -104,10 +102,8 @@ export function useInitialFormValues(patientUuid: string): [FormValues, Dispatch
   // Setting authentication token
 
   useEffect(() => {
-    if (!isLoadingToken && token) {
-      setInitialFormValues((initialFormValues) => ({ ...initialFormValues, token: String(token.access_token) }));
-    }
-  }, [isLoadingToken, token]);
+    setInitialFormValues((initialFormValues) => ({ ...initialFormValues }));
+  }, []);
 
   // Set initial patient relationships
   useEffect(() => {

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Tile, ComboBox, Layer, Button, Search, InlineLoading, InlineNotification } from '@carbon/react';
 import styles from './patient-verification.scss';
 import { countries, verificationIdentifierTypes } from './assets/verification-assets';
-import { searchClientRegistry, useGlobalProperties } from './patient-verification-hook';
+import { searchClientRegistry } from './patient-verification-hook';
 import { showSnackbar, showToast } from '@openmrs/esm-framework';
 import { handleClientRegistryResponse } from './patient-verification-utils';
 import { type FormikProps } from 'formik';
@@ -16,7 +16,6 @@ interface PatientVerificationProps {
 
 const PatientVerification: React.FC<PatientVerificationProps> = ({ props }) => {
   const { t } = useTranslation();
-  const { data, isLoading, error } = useGlobalProperties();
   const [verificationCriteria, setVerificationCriteria] = useState({
     searchTerm: '',
     identifierType: 'nid',
@@ -54,23 +53,6 @@ const PatientVerification: React.FC<PatientVerificationProps> = ({ props }) => {
         {t('clientVerificationWithClientRegistry', 'Client verification with client registry')}
       </h3>
       <div style={{ margin: '1rem 0 1rem' }}>
-        <Layer>
-          {isLoading && <InlineLoading status="active" iconDescription="Loading" description="Loading data..." />}
-        </Layer>
-        {error && (
-          <InlineNotification
-            className={styles.errorWrapper}
-            aria-label="closes notification"
-            kind="error"
-            lowContrast
-            statusIconDescription="notification"
-            subtitle={t(
-              'clientRegistryErrorSubtitle',
-              'Please proceed with registration contact system admin and  try again later',
-            )}
-            title={t('clientRegistryError', 'Error occurred while reaching the client registry')}
-          />
-        )}
         <Tile className={styles.verificationWrapper}>
           <Layer>
             <Search
@@ -81,7 +63,7 @@ const PatientVerification: React.FC<PatientVerificationProps> = ({ props }) => {
             />
           </Layer>
           {!isLoadingSearch ? (
-            <Button disabled={!verificationCriteria.searchTerm && !isLoading} size="md" onClick={handleSearch}>
+            <Button disabled={!verificationCriteria.searchTerm} size="md" onClick={handleSearch}>
               {t('validate', 'Validate')}
             </Button>
           ) : (
