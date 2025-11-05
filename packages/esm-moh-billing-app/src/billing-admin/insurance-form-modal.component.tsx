@@ -164,8 +164,8 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
         }),
         rates: [
           {
-            rate: data.rate && data.rate !== '0' ? parseFloat(data.rate) : 0,
-            flatFee: data.flatFee && data.flatFee !== '0' ? parseFloat(data.flatFee) : 0,
+            rate: data.rate && data.rate !== '0' ? parseFloat(data.rate) : 0.0,
+            flatFee: data.flatFee && data.flatFee !== '0' ? parseFloat(data.flatFee) : 0.0,
             startDate: isoStartDate,
             endDate: null,
           },
