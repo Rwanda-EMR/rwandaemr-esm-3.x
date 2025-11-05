@@ -32,25 +32,39 @@ interface InsuranceFormModalProps {
 }
 
 // Validation schema
-const insuranceSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100, 'Name must be less than 100 characters'),
-  insuranceCategory: z.string().min(1, 'Insurance category is required'),
-  address: z.string().min(1, 'Address is required').max(255, 'Address must be less than 255 characters'),
-  phone: z.string().min(1, 'Phone is required').max(20, 'Phone must be less than 20 characters'),
-  rate: z
-    .string()
-    .min(1, 'Rate is required')
-    .refine(
-      (val) => !isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 1,
-      'Rate must be a decimal between 0 and 1',
-    ),
-  flatFee: z
-    .string()
-    .min(1, 'Flat fee is required')
-    .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, 'Flat fee must be a positive number'),
-  startDate: z.string().min(1, 'Start date is required'),
-  conceptUuid: z.string().optional(),
-});
+const insuranceSchema = z
+  .object({
+    name: z.string().min(1, 'Name is required').max(100, 'Name must be less than 100 characters'),
+    insuranceCategory: z.string().min(1, 'Insurance category is required'),
+    address: z.string().min(1, 'Address is required').max(255, 'Address must be less than 255 characters'),
+    phone: z.string().min(1, 'Phone is required').max(20, 'Phone must be less than 20 characters'),
+    rate: z
+      .string()
+      .refine(
+        (val) => val === '' || (!isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 1),
+        'Rate must be a decimal between 0 and 1',
+      ),
+    flatFee: z
+      .string()
+      .refine((val) => val === '' || (!isNaN(Number(val)) && Number(val) >= 0), 'Flat fee must be a positive number'),
+    startDate: z.string().min(1, 'Start date is required'),
+    conceptUuid: z.string().optional(),
+  })
+  .refine((data) => (data.rate !== '' && data.rate !== '0') || (data.flatFee !== '' && data.flatFee !== '0'), {
+    message: 'Either rate or flat fee must be provided',
+    path: ['rate'],
+  })
+  .refine(
+    (data) => {
+      const hasRate = data.rate !== '' && data.rate !== '0';
+      const hasFlatFee = data.flatFee !== '' && data.flatFee !== '0';
+      return !(hasRate && hasFlatFee);
+    },
+    {
+      message: 'Cannot provide both rate and flat fee. Please choose one.',
+      path: ['flatFee'],
+    },
+  );
 
 type InsuranceFormData = z.infer<typeof insuranceSchema>;
 
@@ -93,6 +107,9 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
     handleSubmit,
     formState: { errors, isValid },
     watch,
+    setValue,
+    clearErrors,
+    trigger,
   } = useForm<InsuranceFormData>({
     mode: 'onChange',
     resolver: zodResolver(insuranceSchema),
@@ -109,6 +126,8 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
   });
 
   const selectedConceptUuid = watch('conceptUuid');
+  const rateValue = watch('rate');
+  const flatFeeValue = watch('flatFee');
   const selectedConcept = useMemo(() => {
     if (!selectedConceptUuid || !concepts.length) {
       return null;
@@ -134,8 +153,8 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
         }),
         rates: [
           {
-            rate: parseFloat(data.rate),
-            flatFee: parseFloat(data.flatFee),
+            rate: data.rate && data.rate !== '0' ? parseFloat(data.rate) : 0,
+            flatFee: data.flatFee && data.flatFee !== '0' ? parseFloat(data.flatFee) : 0,
             startDate: isoStartDate,
             endDate: null,
           },
@@ -366,8 +385,12 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
           <div className={styles.formGroup}>
             <Accordion align="start">
               <AccordionItem title={t('insuranceRate', 'Insurance Rate')}>
+                <div className={styles.infoText}>
+                  <p>{t('rateOrFlatFeeInfo', 'Please fill in either Rate or Flat Fee, but not both.')}</p>
+                </div>
+
                 {/* Rate */}
-                <div className={styles.formGroup}>
+                <div className={`${styles.formGroup} ${styles.rateField}`}>
                   <Controller
                     name="rate"
                     control={control}
@@ -382,14 +405,26 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
                         step="0.01"
                         invalid={!!errors.rate}
                         invalidText={errors.rate?.message}
+                        disabled={flatFeeValue !== '' && flatFeeValue !== '0'}
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          if (e.target.value && e.target.value !== '0') {
+                            setValue('flatFee', '');
+                            clearErrors('flatFee');
+                          }
+                          // Re-validate both fields to clear cross-field errors
+                          setTimeout(() => {
+                            trigger(['rate', 'flatFee']);
+                          }, 0);
+                        }}
                       />
                     )}
                   />
                 </div>
 
                 {/* Flat Fee */}
-                <div className={styles.formGroup}>
+                <div className={`${styles.formGroup} ${styles.flatFeeField}`}>
                   <Controller
                     name="flatFee"
                     control={control}
@@ -403,7 +438,19 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
                         step="0.01"
                         invalid={!!errors.flatFee}
                         invalidText={errors.flatFee?.message}
+                        disabled={rateValue !== '' && rateValue !== '0'}
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          if (e.target.value && e.target.value !== '0') {
+                            setValue('rate', '');
+                            clearErrors('rate');
+                          }
+                          // Re-validate both fields to clear cross-field errors
+                          setTimeout(() => {
+                            trigger(['rate', 'flatFee']);
+                          }, 0);
+                        }}
                       />
                     )}
                   />

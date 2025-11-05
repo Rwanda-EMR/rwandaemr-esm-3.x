@@ -150,3 +150,30 @@
   color: colors.$gray-70;
   @include type.type-style('caption-01');
 }
+
+// Info text styling
+.infoText {
+  margin-bottom: layout.$spacing-04;
+  padding: layout.$spacing-03;
+  background-color: colors.$blue-10;
+  border-left: 3px solid colors.$blue-60;
+  
+  p {
+    @include type.type-style('body-short-01');
+    color: colors.$gray-70;
+    margin: 0;
+  }
+}
+
+// Adjusted margins for rate and flat fee fields
+.rateField,
+.flatFeeField {
+  margin-bottom: layout.$spacing-03;
+  
+  // Ensure disabled inputs maintain their border
+  :global(.cds--text-input:disabled) {
+    border-bottom: 1px solid colors.$gray-30;
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
