@@ -6,7 +6,7 @@
   "privateInsurance": "Private Insurance",
   "communityInsurance": "Community Insurance",
   "internationalInsurance": "International Insurance",
-  "selectInsuranceCategory": "Select insurance category",
   "insuranceUpdatedSuccessfully": "Insurance \"{{name}}\" has been updated successfully",
-  "insuranceCreatedSuccessfully": "Insurance \"{{name}}\" has been created successfully"
+  "insuranceCreatedSuccessfully": "Insurance \"{{name}}\" has been created successfully",
+  "selectOrTypeInsuranceCategory": "Select or type insurance category"
 }

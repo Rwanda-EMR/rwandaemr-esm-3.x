@@ -134,7 +134,7 @@
   "name": "Name",
   "enterInsuranceName": "Enter insurance name",
   "insuranceCategory": "Insurance Category",
-  "selectOrTypeInsuranceCategory": "Select or type insurance category",
+  "selectInsuranceCategory": "Select insurance category",
   "address": "Address",
   "enterAddress": "Enter address",
   "phone": "Phone",
