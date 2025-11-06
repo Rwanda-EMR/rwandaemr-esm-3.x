@@ -4,6 +4,7 @@ import {
   DataTable,
   DataTableSkeleton,
   Layer,
+  Pagination,
   Search,
   Table,
   TableBody,
@@ -16,7 +17,7 @@ import {
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
-import { showToast, usePagination, showModal } from '@openmrs/esm-framework';
+import { showToast, showModal } from '@openmrs/esm-framework';
 import { getDepartments } from '../api/billing';
 import styles from './Department.scss';
 
@@ -43,11 +44,12 @@ const loadDepartments = async (setDepartments, setError, showToast, t, setIsLoad
 
 const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) => {
   const { t } = useTranslation();
-  const defaultPageSize = 10;
   const [departments, setDepartments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const headers = [
     { key: 'departmentId', header: '#' },
@@ -78,7 +80,20 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
     description: dept.description,
   }));
 
-  const { results: paginatedRows, goTo, currentPage } = usePagination(rows, defaultPageSize);
+  // Pagination
+  const totalItems = rows.length;
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const paginatedRows = rows.slice(startIndex, endIndex);
+
+  const handlePageChange = ({ page, pageSize: newPageSize }) => {
+    if (newPageSize !== pageSize) {
+      setPageSize(newPageSize);
+      setCurrentPage(1);
+    } else {
+      setCurrentPage(page);
+    }
+  };
 
   const handleAddDepartment = () => {
     const dispose = showModal('department-form-modal', {
@@ -198,24 +213,17 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
         </DataTable>
 
         {rows.length > 0 && (
-          <div className={styles.paginationContainer}>
-            <div>
-              {t('showing', 'Showing')} {Math.min((currentPage - 1) * defaultPageSize + 1, rows.length)} -{' '}
-              {Math.min(currentPage * defaultPageSize, rows.length)} {t('of', 'of')} {rows.length} {t('items', 'items')}
-            </div>
-            <div className={styles.pagination}>
-              <Button kind="ghost" size="sm" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
-                {t('previous', 'Previous')}
-              </Button>
-              <Button
-                kind="ghost"
-                size="sm"
-                disabled={currentPage === Math.ceil(rows.length / defaultPageSize)}
-                onClick={() => goTo(currentPage + 1)}
-              >
-                {t('next', 'Next')}
-              </Button>
-            </div>
+          <div className={styles.paginationWrapper}>
+            <Pagination
+              itemsPerPageText={t('itemsPerPage', 'Items per page:')}
+              page={currentPage}
+              pageNumberText={t('pageNumber', 'Page Number')}
+              pageSize={pageSize}
+              pageSizes={[10, 20, 30, 40, 50]}
+              totalItems={totalItems}
+              onChange={handlePageChange}
+              size="md"
+            />
           </div>
         )}
       </div>

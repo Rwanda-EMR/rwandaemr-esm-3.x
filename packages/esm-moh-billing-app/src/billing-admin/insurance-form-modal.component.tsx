@@ -31,26 +31,50 @@ interface InsuranceFormModalProps {
   existingInsurances?: Insurance[];
 }
 
+// Predefined insurance categories
+const INSURANCE_CATEGORIES = [
+  { id: 'MUTUELLE', text: 'MUTUELLE', value: 'MUTUELLE' },
+  { id: 'RSSB', text: 'RSSB', value: 'RSSB' },
+  { id: 'MMI_UR', text: 'MMI_UR', value: 'MMI_UR' },
+  { id: 'PRIVATE', text: 'PRIVATE', value: 'PRIVATE' },
+  { id: 'NONE', text: 'NONE', value: 'NONE' },
+  { id: 'BASE', text: 'BASE', value: 'BASE' },
+];
+
 // Validation schema
-const insuranceSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100, 'Name must be less than 100 characters'),
-  insuranceCategory: z.string().min(1, 'Insurance category is required'),
-  address: z.string().min(1, 'Address is required').max(255, 'Address must be less than 255 characters'),
-  phone: z.string().min(1, 'Phone is required').max(20, 'Phone must be less than 20 characters'),
-  rate: z
-    .string()
-    .min(1, 'Rate is required')
-    .refine(
-      (val) => !isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 1,
-      'Rate must be a decimal between 0 and 1',
-    ),
-  flatFee: z
-    .string()
-    .min(1, 'Flat fee is required')
-    .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, 'Flat fee must be a positive number'),
-  startDate: z.string().min(1, 'Start date is required'),
-  conceptUuid: z.string().optional(),
-});
+const insuranceSchema = z
+  .object({
+    name: z.string().min(1, 'Name is required').max(100, 'Name must be less than 100 characters'),
+    insuranceCategory: z.string().min(1, 'Insurance category is required'),
+    address: z.string().min(1, 'Address is required').max(255, 'Address must be less than 255 characters'),
+    phone: z.string().min(1, 'Phone is required').max(20, 'Phone must be less than 20 characters'),
+    rate: z
+      .string()
+      .refine(
+        (val) => val === '' || (!isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 1),
+        'Rate must be a decimal between 0 and 1',
+      ),
+    flatFee: z
+      .string()
+      .refine((val) => val === '' || (!isNaN(Number(val)) && Number(val) >= 0), 'Flat fee must be a positive number'),
+    startDate: z.string().min(1, 'Start date is required'),
+    conceptUuid: z.string().optional(),
+  })
+  .refine((data) => (data.rate !== '' && data.rate !== '0') || (data.flatFee !== '' && data.flatFee !== '0'), {
+    message: 'Either rate or flat fee must be provided',
+    path: ['rate'],
+  })
+  .refine(
+    (data) => {
+      const hasRate = data.rate !== '' && data.rate !== '0';
+      const hasFlatFee = data.flatFee !== '' && data.flatFee !== '0';
+      return !(hasRate && hasFlatFee);
+    },
+    {
+      message: 'Cannot provide both rate and flat fee. Please choose one.',
+      path: ['flatFee'],
+    },
+  );
 
 type InsuranceFormData = z.infer<typeof insuranceSchema>;
 
@@ -93,6 +117,9 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
     handleSubmit,
     formState: { errors, isValid },
     watch,
+    setValue,
+    clearErrors,
+    trigger,
   } = useForm<InsuranceFormData>({
     mode: 'onChange',
     resolver: zodResolver(insuranceSchema),
@@ -109,6 +136,8 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
   });
 
   const selectedConceptUuid = watch('conceptUuid');
+  const rateValue = watch('rate');
+  const flatFeeValue = watch('flatFee');
   const selectedConcept = useMemo(() => {
     if (!selectedConceptUuid || !concepts.length) {
       return null;
@@ -127,6 +156,7 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
 
       const insuranceData = {
         name: data.name.trim(),
+        category: data.insuranceCategory,
         address: data.address.trim(),
         phone: data.phone.trim(),
         ...(selectedConcept && {
@@ -134,8 +164,8 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
         }),
         rates: [
           {
-            rate: parseFloat(data.rate),
-            flatFee: parseFloat(data.flatFee),
+            rate: data.rate && data.rate !== '0' ? parseFloat(data.rate) : 0.0,
+            flatFee: data.flatFee && data.flatFee !== '0' ? parseFloat(data.flatFee) : 0.0,
             startDate: isoStartDate,
             endDate: null,
           },
@@ -210,23 +240,6 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
     }));
   }, [concepts]);
 
-  // Generate category options from existing insurance data
-  const categoryOptions = useMemo(() => {
-    // Extract unique categories from existing insurances
-    const uniqueCategories = [
-      ...new Set(
-        existingInsurances.map((ins) => ins.category).filter((category) => category && category.trim() !== ''),
-      ),
-    ];
-
-    // Convert to ComboBox format
-    return uniqueCategories.map((category) => ({
-      id: category,
-      text: category,
-      value: category,
-    }));
-  }, [existingInsurances]);
-
   return (
     <React.Fragment>
       <ModalHeader closeModal={onClose} className={styles.modalHeader}>
@@ -262,21 +275,15 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
                 <ComboBox
                   id="insurance-category"
                   titleText={t('insuranceCategory', 'Insurance Category')}
-                  placeholder={t('selectOrTypeInsuranceCategory', 'Select or type insurance category')}
-                  items={categoryOptions}
+                  placeholder={t('selectInsuranceCategory', 'Select insurance category')}
+                  items={INSURANCE_CATEGORIES}
                   itemToString={(item: any) => (item ? item.text : '')}
-                  onInputChange={(inputValue) => {
-                    // Allow custom input for new categories
-                    field.onChange(inputValue);
+                  onChange={({ selectedItem }) => {
+                    field.onChange(selectedItem?.value || '');
                   }}
-                  onChange={({ selectedItem, inputValue }) => {
-                    // Use selected item value or custom input
-                    field.onChange(selectedItem?.value || inputValue || '');
-                  }}
-                  selectedItem={categoryOptions.find((option) => option.value === field.value) || null}
+                  selectedItem={INSURANCE_CATEGORIES.find((option) => option.value === field.value) || null}
                   invalid={!!errors.insuranceCategory}
                   invalidText={errors.insuranceCategory?.message}
-                  allowCustomValue
                 />
               )}
             />
@@ -366,8 +373,12 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
           <div className={styles.formGroup}>
             <Accordion align="start">
               <AccordionItem title={t('insuranceRate', 'Insurance Rate')}>
+                <div className={styles.infoText}>
+                  <p>{t('rateOrFlatFeeInfo', 'Please fill in either Rate or Flat Fee, but not both.')}</p>
+                </div>
+
                 {/* Rate */}
-                <div className={styles.formGroup}>
+                <div className={`${styles.formGroup} ${styles.rateField}`}>
                   <Controller
                     name="rate"
                     control={control}
@@ -382,14 +393,26 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
                         step="0.01"
                         invalid={!!errors.rate}
                         invalidText={errors.rate?.message}
+                        disabled={flatFeeValue !== '' && flatFeeValue !== '0'}
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          if (e.target.value && e.target.value !== '0') {
+                            setValue('flatFee', '');
+                            clearErrors('flatFee');
+                          }
+                          // Re-validate both fields to clear cross-field errors
+                          setTimeout(() => {
+                            trigger(['rate', 'flatFee']);
+                          }, 0);
+                        }}
                       />
                     )}
                   />
                 </div>
 
                 {/* Flat Fee */}
-                <div className={styles.formGroup}>
+                <div className={`${styles.formGroup} ${styles.flatFeeField}`}>
                   <Controller
                     name="flatFee"
                     control={control}
@@ -403,7 +426,19 @@ const InsuranceFormModal: React.FC<InsuranceFormModalProps> = ({
                         step="0.01"
                         invalid={!!errors.flatFee}
                         invalidText={errors.flatFee?.message}
+                        disabled={rateValue !== '' && rateValue !== '0'}
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          if (e.target.value && e.target.value !== '0') {
+                            setValue('rate', '');
+                            clearErrors('rate');
+                          }
+                          // Re-validate both fields to clear cross-field errors
+                          setTimeout(() => {
+                            trigger(['rate', 'flatFee']);
+                          }, 0);
+                        }}
                       />
                     )}
                   />
