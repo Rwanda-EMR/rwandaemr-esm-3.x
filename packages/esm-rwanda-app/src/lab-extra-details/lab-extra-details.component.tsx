@@ -71,7 +71,7 @@ export const LabExtraDetailsComponent: React.FC<LabExtraDetailsComponentProps> =
 
   return (
     <div>
-      <ModalHeader closeModal={closeModal} title={t('addLabIdAndAssignee', 'Add lab id and assignee')} />
+      <ModalHeader closeModal={closeModal} title={t('addLabCodeAndAssignee', 'Add lab code and assignee')} />
       <ModalBody>
         <Layer>
           <p className={styles.section}>{`${t('testType', 'Test type')}: ${order.concept?.display}`}</p>
@@ -79,12 +79,12 @@ export const LabExtraDetailsComponent: React.FC<LabExtraDetailsComponentProps> =
         <br />
         <Layer>
           <TextInput
-            labelText={t('labId', 'Lab ID')}
-            id="labId"
+            labelText={t('labCode', 'Lab code')}
+            id="labCode"
             value={labId}
             onChange={(e) => setLabId(e.target.value)}
             invalid={!labId.trim() && isSubmitting}
-            invalidText={t('labIdRequired', 'Lab ID is required')}
+            invalidText={t('labCodeRequired', 'Lab code is required')}
           />
           <TextInput
             labelText={t('labPerson', 'Lab person')}
