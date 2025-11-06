@@ -1,0 +1,327 @@
+import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { navigate, showToast } from '@openmrs/esm-framework';
+import {
+  DataTable,
+  Table,
+  TableHead,
+  TableRow,
+  TableHeader,
+  TableBody,
+  TableCell,
+  Layer,
+  Tile,
+  Button,
+  Form,
+  Stack,
+  Select,
+  SelectItem,
+  DatePicker,
+  DatePickerInput,
+  NumberInput,
+} from '@carbon/react';
+import { Edit } from '@carbon/react/icons';
+import styles from './admission.scss';
+
+interface AdmissionBill {
+  id: string;
+  patientName: string;
+  amount: number;
+  collectedBy: string;
+  reason: string;
+  date: string;
+  billId: string;
+}
+
+const AdmissionComponent: React.FC = () => {
+  const { t } = useTranslation();
+
+  // Filter states
+  const [amountFilter, setAmountFilter] = useState('');
+  const [reasonFilter, setReasonFilter] = useState('');
+  const [collectedByFilter, setCollectedByFilter] = useState('');
+  const [dateFromFilter, setDateFromFilter] = useState('');
+  const [dateToFilter, setDateToFilter] = useState('');
+
+  // Data states
+  const [admissionBills, setAdmissionBills] = useState<AdmissionBill[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  // Mock data for demonstration - replace with actual API call
+  const mockAdmissionBills: AdmissionBill[] = useMemo(
+    () => [
+      {
+        id: '1',
+        patientName: 'John Doe',
+        amount: 50000,
+        collectedBy: 'Dr. Smith',
+        reason: 'Consultation',
+        date: '2024-11-01',
+        billId: 'BILL-001',
+      },
+      {
+        id: '2',
+        patientName: 'Jane Smith',
+        amount: 75000,
+        collectedBy: 'Dr. Johnson',
+        reason: 'Surgery',
+        date: '2024-11-02',
+        billId: 'BILL-002',
+      },
+      {
+        id: '3',
+        patientName: 'Bob Wilson',
+        amount: 30000,
+        collectedBy: 'Nurse Mary',
+        reason: 'Lab Tests',
+        date: '2024-11-03',
+        billId: 'BILL-003',
+      },
+    ],
+    [],
+  );
+
+  // Get unique values for filter dropdowns
+  const uniqueReasons = useMemo(() => {
+    return [...new Set(mockAdmissionBills.map((bill) => bill.reason))];
+  }, [mockAdmissionBills]);
+
+  const uniqueCollectors = useMemo(() => {
+    return [...new Set(mockAdmissionBills.map((bill) => bill.collectedBy))];
+  }, [mockAdmissionBills]);
+
+  // Filter the bills based on current filter values
+  const filteredBills = useMemo(() => {
+    return mockAdmissionBills.filter((bill) => {
+      const matchesAmount = !amountFilter || bill.amount >= parseInt(amountFilter);
+      const matchesReason = !reasonFilter || bill.reason === reasonFilter;
+      const matchesCollector = !collectedByFilter || bill.collectedBy === collectedByFilter;
+      const matchesDateFrom = !dateFromFilter || new Date(bill.date) >= new Date(dateFromFilter);
+      const matchesDateTo = !dateToFilter || new Date(bill.date) <= new Date(dateToFilter);
+
+      return matchesAmount && matchesReason && matchesCollector && matchesDateFrom && matchesDateTo;
+    });
+  }, [mockAdmissionBills, amountFilter, reasonFilter, collectedByFilter, dateFromFilter, dateToFilter]);
+
+  const handleSearch = async () => {
+    setErrorMessage('');
+    setIsLoading(true);
+    setHasSearched(true);
+
+    try {
+      // Simulate API call delay
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // In real implementation, you would call your API here
+      // const result = await getAdmissionBills(filters);
+
+      setAdmissionBills(filteredBills);
+    } catch (error: any) {
+      setErrorMessage(t('errorFetchingData', 'An error occurred while fetching data.'));
+      showToast({
+        title: t('error', 'Error'),
+        description: error.message,
+        kind: 'error',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleEditBill = (billId: string) => {
+    navigate({
+      to: `${window.getOpenmrsSpaBase()}home/billing/edit/${billId}`,
+    });
+  };
+
+  const headers = [
+    { header: t('patientName', 'Patient Name'), key: 'patientName' },
+    { header: t('amount', 'Amount (RWF)'), key: 'amount' },
+    { header: t('collectedBy', 'Collected By'), key: 'collectedBy' },
+    { header: t('reason', 'Reason'), key: 'reason' },
+    { header: t('date', 'Date'), key: 'date' },
+    { header: t('action', 'Action'), key: 'action' },
+  ];
+
+  const rows = filteredBills.map((bill) => ({
+    id: bill.id,
+    patientName: bill.patientName,
+    amount: bill.amount.toLocaleString(),
+    collectedBy: bill.collectedBy,
+    reason: bill.reason,
+    date: new Date(bill.date).toLocaleDateString(),
+    action: (
+      <Button
+        kind="ghost"
+        size="sm"
+        renderIcon={Edit}
+        iconDescription={t('editBill', 'Edit Bill')}
+        onClick={() => handleEditBill(bill.billId)}
+      >
+        {t('edit', 'Edit')}
+      </Button>
+    ),
+  }));
+
+  const clearFilters = () => {
+    setAmountFilter('');
+    setReasonFilter('');
+    setCollectedByFilter('');
+    setDateFromFilter('');
+    setDateToFilter('');
+  };
+
+  const renderFiltersSection = () => {
+    return (
+      <div className={styles.filtersContainer}>
+        <h5 className={styles.filtersHeading}>{t('filters', 'Filters')}</h5>
+        <div className={styles.filtersGrid}>
+          <div className={`${styles.filterItem} ${styles['filterItem--amount']}`}>
+            <NumberInput
+              id="amount-filter"
+              label={t('minimumAmount', 'Minimum Amount (RWF)')}
+              value={amountFilter}
+              onChange={(e: any) => setAmountFilter(e.target.value)}
+              placeholder={t('enterMinAmount', 'Enter minimum amount')}
+            />
+          </div>
+
+          <div className={`${styles.filterItem} ${styles['filterItem--select']}`}>
+            <Select
+              id="reason-filter"
+              labelText={t('reason', 'Reason')}
+              value={reasonFilter}
+              onChange={(e: any) => setReasonFilter(e.target.value)}
+            >
+              <SelectItem value="" text={t('allReasons', 'All Reasons')} />
+              {uniqueReasons.map((reason) => (
+                <SelectItem key={reason} value={reason} text={reason} />
+              ))}
+            </Select>
+          </div>
+
+          <div className={`${styles.filterItem} ${styles['filterItem--select']}`}>
+            <Select
+              id="collector-filter"
+              labelText={t('collectedBy', 'Collected By')}
+              value={collectedByFilter}
+              onChange={(e: any) => setCollectedByFilter(e.target.value)}
+            >
+              <SelectItem value="" text={t('allCollectors', 'All Collectors')} />
+              {uniqueCollectors.map((collector) => (
+                <SelectItem key={collector} value={collector} text={collector} />
+              ))}
+            </Select>
+          </div>
+
+          <div className={`${styles.filterItem} ${styles['filterItem--date']}`}>
+            <DatePicker
+              datePickerType="single"
+              onChange={(dates: Date[]) => setDateFromFilter(dates[0]?.toISOString().split('T')[0] || '')}
+            >
+              <DatePickerInput
+                id="date-from-filter"
+                placeholder="mm/dd/yyyy"
+                labelText={t('dateFrom', 'Date From')}
+                size="md"
+              />
+            </DatePicker>
+          </div>
+
+          <div className={`${styles.filterItem} ${styles['filterItem--date']}`}>
+            <DatePicker
+              datePickerType="single"
+              onChange={(dates: Date[]) => setDateToFilter(dates[0]?.toISOString().split('T')[0] || '')}
+            >
+              <DatePickerInput
+                id="date-to-filter"
+                placeholder="mm/dd/yyyy"
+                labelText={t('dateTo', 'Date To')}
+                size="md"
+              />
+            </DatePicker>
+          </div>
+        </div>
+
+        <div className={styles.filterActions}>
+          <Button onClick={handleSearch} disabled={isLoading} kind="primary">
+            {isLoading ? t('searching', 'Searching...') : t('search', 'Search')}
+          </Button>
+          <Button onClick={clearFilters} kind="secondary">
+            {t('clearFilters', 'Clear Filters')}
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderResultsTable = () => {
+    if (isLoading) {
+      return null;
+    }
+
+    if (!filteredBills || filteredBills.length === 0) {
+      return (
+        <div className={styles.filterEmptyState}>
+          <Layer>
+            <Tile className={styles.filterEmptyStateTile}>
+              <p className={styles.filterEmptyStateContent}>
+                {t('noMatchingItemsToDisplay', 'No matching admission bills to display')}
+              </p>
+              <p className={styles.filterEmptyStateHelper}>
+                {t('checkFilters', 'Check the filters above or try different search criteria')}
+              </p>
+            </Tile>
+          </Layer>
+        </div>
+      );
+    }
+
+    return (
+      <div className={styles.tableContainer}>
+        <DataTable rows={rows} headers={headers}>
+          {({ rows, headers, getTableProps, getHeaderProps, getRowProps }) => (
+            <Table {...getTableProps()} useZebraStyles>
+              <TableHead>
+                <TableRow>
+                  {headers.map((header) => (
+                    <TableHeader key={header.key} {...getHeaderProps({ header })}>
+                      {header.header}
+                    </TableHeader>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {rows.map((row) => (
+                  <TableRow key={row.id} {...getRowProps({ row })}>
+                    {row.cells.map((cell) => (
+                      <TableCell key={cell.id}>{cell.value}</TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </DataTable>
+      </div>
+    );
+  };
+
+  return (
+    <div className={styles.container}>
+      <Form className={styles.searchContainer}>
+        <Stack gap={5}>
+          <h4 className={styles.heading}>{t('admissionBills', 'Admission Bills')}</h4>
+          {renderFiltersSection()}
+        </Stack>
+      </Form>
+
+      {errorMessage && <div className={styles.error}>{errorMessage}</div>}
+      {renderResultsTable()}
+    </div>
+  );
+};
+
+export default AdmissionComponent;
