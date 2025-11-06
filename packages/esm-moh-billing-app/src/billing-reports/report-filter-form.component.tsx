@@ -188,7 +188,7 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
         return (
           <ComboBox
             id="company"
-            titleText={t('company', 'Company')}
+            titleText={t('insuranceName', 'Insurance Name')}
             size="md"
             placeholder={t('select', 'Select')}
             items={companyOptions || []}

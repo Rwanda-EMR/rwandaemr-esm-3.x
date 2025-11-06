@@ -8,5 +8,6 @@
   "internationalInsurance": "International Insurance",
   "insuranceUpdatedSuccessfully": "Insurance \"{{name}}\" has been updated successfully",
   "insuranceCreatedSuccessfully": "Insurance \"{{name}}\" has been created successfully",
-  "selectOrTypeInsuranceCategory": "Select or type insurance category"
+  "selectOrTypeInsuranceCategory": "Select or type insurance category",
+  "company": "Company"
 }

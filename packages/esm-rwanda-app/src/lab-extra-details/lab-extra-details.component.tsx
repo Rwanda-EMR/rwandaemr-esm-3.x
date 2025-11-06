@@ -6,7 +6,7 @@ import styles from './lab-extra-details.scss';
 import { useLabEncounters, updateLabOrder } from './lab-extra-details.resource';
 import { showSnackbar } from '@openmrs/esm-styleguide';
 import { Config, restBaseUrl, useAbortController, useConfig, useSession } from '@openmrs/esm-framework';
-import useSWR, { mutate } from 'swr';
+import { mutate } from 'swr';
 
 interface LabExtraDetailsComponentProps {
   closeModal: () => void;
