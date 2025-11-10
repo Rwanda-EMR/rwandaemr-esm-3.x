@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { navigate, showToast } from '@openmrs/esm-framework';
 import {
@@ -22,15 +22,18 @@ import {
 } from '@carbon/react';
 import { Edit } from '@carbon/react/icons';
 import styles from './admission.scss';
+import { usePatientAdmissions, fetchPatientByUuid, type Transaction } from './admission.resource';
 
 interface AdmissionBill {
   id: string;
   patientName: string;
+  patientUuid: string;
   amount: number;
   collectedBy: string;
   reason: string;
   date: string;
   billId: string;
+  transactionId: number;
 }
 
 const AdmissionComponent: React.FC = () => {
@@ -43,58 +46,78 @@ const AdmissionComponent: React.FC = () => {
   const [dateFromFilter, setDateFromFilter] = useState('');
   const [dateToFilter, setDateToFilter] = useState('');
 
-  // Data states
-  const [admissionBills, setAdmissionBills] = useState<AdmissionBill[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [patientNames, setPatientNames] = useState<{ [uuid: string]: string }>({});
 
-  // Mock data for demonstration - replace with actual API call
-  const mockAdmissionBills: AdmissionBill[] = useMemo(
-    () => [
-      {
-        id: '1',
-        patientName: 'John Doe',
-        amount: 50000,
-        collectedBy: 'Dr. Smith',
-        reason: 'Consultation',
-        date: '2024-11-01',
-        billId: 'BILL-001',
-      },
-      {
-        id: '2',
-        patientName: 'Jane Smith',
-        amount: 75000,
-        collectedBy: 'Dr. Johnson',
-        reason: 'Surgery',
-        date: '2024-11-02',
-        billId: 'BILL-002',
-      },
-      {
-        id: '3',
-        patientName: 'Bob Wilson',
-        amount: 30000,
-        collectedBy: 'Nurse Mary',
-        reason: 'Lab Tests',
-        date: '2024-11-03',
-        billId: 'BILL-003',
-      },
-    ],
-    [],
-  );
+  const { admissions, isLoading: admissionsLoading, error: admissionsError } = usePatientAdmissions();
 
-  // Get unique values for filter dropdowns
+  const transformedAdmissionBills: AdmissionBill[] = useMemo(() => {
+    if (!admissions || admissions.length === 0) {
+      return [];
+    }
+
+    return admissions.map((transaction: Transaction) => ({
+      id: transaction.transactionId.toString(),
+      patientName:
+        patientNames[transaction.patientAccount.patient.uuid] ||
+        transaction.patientAccount.patient.display ||
+        'Unknown Patient',
+      patientUuid: transaction.patientAccount.patient.uuid,
+      amount: Math.abs(transaction.amount),
+      collectedBy: 'System',
+      reason: transaction.reason,
+      date: transaction.transactionDate.split('T')[0],
+      billId: `TXN-${transaction.transactionId}`,
+      transactionId: transaction.transactionId,
+    }));
+  }, [admissions, patientNames]);
+
+  useEffect(() => {
+    const fetchPatientNames = async () => {
+      if (!admissions || admissions.length === 0) {
+        return;
+      }
+
+      const uniquePatientUuids = [...new Set(admissions.map((t) => t.patientAccount.patient.uuid))];
+      const namePromises = uniquePatientUuids.map(async (uuid) => {
+        if (patientNames[uuid]) {
+          return null;
+        }
+
+        const patient = await fetchPatientByUuid(uuid);
+        return {
+          uuid,
+          name: patient?.person?.display || patient?.display || 'Unknown Patient',
+        };
+      });
+
+      const results = await Promise.all(namePromises);
+      const newNames = results.reduce((acc, result) => {
+        if (result) {
+          acc[result.uuid] = result.name;
+        }
+        return acc;
+      }, {} as { [uuid: string]: string });
+
+      if (Object.keys(newNames).length > 0) {
+        setPatientNames((prev) => ({ ...prev, ...newNames }));
+      }
+    };
+
+    fetchPatientNames();
+  }, [admissions, patientNames]);
+
   const uniqueReasons = useMemo(() => {
-    return [...new Set(mockAdmissionBills.map((bill) => bill.reason))];
-  }, [mockAdmissionBills]);
+    return [...new Set(transformedAdmissionBills.map((bill) => bill.reason))];
+  }, [transformedAdmissionBills]);
 
   const uniqueCollectors = useMemo(() => {
-    return [...new Set(mockAdmissionBills.map((bill) => bill.collectedBy))];
-  }, [mockAdmissionBills]);
+    return [...new Set(transformedAdmissionBills.map((bill) => bill.collectedBy))];
+  }, [transformedAdmissionBills]);
 
-  // Filter the bills based on current filter values
   const filteredBills = useMemo(() => {
-    return mockAdmissionBills.filter((bill) => {
+    return transformedAdmissionBills.filter((bill) => {
       const matchesAmount = !amountFilter || bill.amount >= parseInt(amountFilter);
       const matchesReason = !reasonFilter || bill.reason === reasonFilter;
       const matchesCollector = !collectedByFilter || bill.collectedBy === collectedByFilter;
@@ -103,36 +126,25 @@ const AdmissionComponent: React.FC = () => {
 
       return matchesAmount && matchesReason && matchesCollector && matchesDateFrom && matchesDateTo;
     });
-  }, [mockAdmissionBills, amountFilter, reasonFilter, collectedByFilter, dateFromFilter, dateToFilter]);
+  }, [transformedAdmissionBills, amountFilter, reasonFilter, collectedByFilter, dateFromFilter, dateToFilter]);
 
-  const handleSearch = async () => {
+  const handleSearch = () => {
     setErrorMessage('');
-    setIsLoading(true);
     setHasSearched(true);
 
-    try {
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // In real implementation, you would call your API here
-      // const result = await getAdmissionBills(filters);
-
-      setAdmissionBills(filteredBills);
-    } catch (error: any) {
+    if (admissionsError) {
       setErrorMessage(t('errorFetchingData', 'An error occurred while fetching data.'));
       showToast({
         title: t('error', 'Error'),
-        description: error.message,
+        description: admissionsError.message,
         kind: 'error',
       });
-    } finally {
-      setIsLoading(false);
     }
   };
 
-  const handleEditBill = (billId: string) => {
+  const handleEditBill = (transactionId: number) => {
     navigate({
-      to: `${window.getOpenmrsSpaBase()}home/billing/edit/${billId}`,
+      to: `${window.getOpenmrsSpaBase()}home/billing/transaction/${transactionId}`,
     });
   };
 
@@ -158,7 +170,7 @@ const AdmissionComponent: React.FC = () => {
         size="sm"
         renderIcon={Edit}
         iconDescription={t('editBill', 'Edit Bill')}
-        onClick={() => handleEditBill(bill.billId)}
+        onClick={() => handleEditBill(bill.transactionId)}
       >
         {t('edit', 'Edit')}
       </Button>
@@ -246,8 +258,8 @@ const AdmissionComponent: React.FC = () => {
         </div>
 
         <div className={styles.filterActions}>
-          <Button onClick={handleSearch} disabled={isLoading} kind="primary">
-            {isLoading ? t('searching', 'Searching...') : t('search', 'Search')}
+          <Button onClick={handleSearch} disabled={admissionsLoading} kind="primary">
+            {admissionsLoading ? t('searching', 'Searching...') : t('search', 'Search')}
           </Button>
           <Button onClick={clearFilters} kind="secondary">
             {t('clearFilters', 'Clear Filters')}
@@ -258,7 +270,7 @@ const AdmissionComponent: React.FC = () => {
   };
 
   const renderResultsTable = () => {
-    if (isLoading) {
+    if (admissionsLoading) {
       return null;
     }
 
