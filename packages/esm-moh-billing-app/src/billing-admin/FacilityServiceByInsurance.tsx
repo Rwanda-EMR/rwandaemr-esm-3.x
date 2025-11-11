@@ -125,10 +125,10 @@ const FacilityServiceByInsurance: React.FC = () => {
     .map((service) => ({
       id: service.serviceId.toString(),
       insurance: service.insurance?.name || t('notAvailable', 'N/A'),
-      rate: service.insurance?.rate ? `${(service.insurance.rate * 100).toFixed(0)}%` : t('notAvailable', 'N/A'),
+      rate: service.insurance?.rate ? `${service.insurance.rate}%` : t('notAvailable', 'N/A'),
       flatFee: service.insurance?.flatFee ? `${service.insurance.flatFee} RWF` : t('notAvailable', 'N/A'),
       maximumToPay: service.maximaToPay ? `${service.maximaToPay} RWF` : t('notAvailable', 'N/A'),
-      serviceCategory: t('notAvailable', 'N/A'), // Service category relationship not available in current API
+      serviceCategory: service.facilityServicePrice?.category || t('notAvailable', 'N/A'),
       originalData: service,
     }));
 
