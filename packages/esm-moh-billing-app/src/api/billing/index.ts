@@ -49,6 +49,7 @@ export {
   updateFacilityServiceAvailability,
   getFacilityServicePriceById,
   getBillableServicesByFacilityServicePrice,
+  getBillableServicesByUrl,
   createBillableService,
   updateBillableService,
   voidBillableService,

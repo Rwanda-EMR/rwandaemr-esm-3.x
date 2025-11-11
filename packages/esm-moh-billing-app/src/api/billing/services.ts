@@ -393,19 +393,46 @@ export const getFacilityServicePriceById = async (
  */
 export const getBillableServicesByFacilityServicePrice = async (
   facilityServicePriceId: string | number,
+  startIndex: number = 0,
+  limit: number = 10,
+  searchQuery: string = '',
 ): Promise<BillableServiceResponse> => {
   return (
     errorHandler.wrapAsync(
       async () => {
-        const response = await openmrsFetch<BillableServiceResponse>(
-          `${BASE_API_URL}/billableService?facilityServicePriceId=${facilityServicePriceId}`,
-        );
+        let url = `${BASE_API_URL}/billableService?facilityServicePriceId=${facilityServicePriceId}&startIndex=${startIndex}&limit=${limit}`;
+        if (searchQuery) {
+          url += `&q=${encodeURIComponent(searchQuery)}`;
+        }
+        const response = await openmrsFetch<BillableServiceResponse>(url);
         return response.data;
       },
       {
         component: 'billing-api',
         action: 'getBillableServicesByFacilityServicePrice',
-        metadata: { facilityServicePriceId },
+        metadata: { facilityServicePriceId, startIndex, limit, searchQuery },
+      },
+      commonErrorMessages.fetchError,
+    ) || { results: [] }
+  );
+};
+
+/**
+ * Fetches billable services by facility service price using a custom URL
+ * @param url - The custom URL to fetch from
+ * @returns Promise containing the billable services response
+ */
+export const getBillableServicesByUrl = async (url: string): Promise<BillableServiceResponse> => {
+  return (
+    errorHandler.wrapAsync(
+      async () => {
+        const response = await openmrsFetch<BillableServiceResponse>(url);
+        return response.data;
+      },
+      {
+        component: 'billing-api',
+        action: 'getBillableServicesByUrl',
+        metadata: { url },
       },
       commonErrorMessages.fetchError,
     ) || { results: [] }

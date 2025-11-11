@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,6 +15,10 @@ import {
   Tag,
   OverflowMenu,
   OverflowMenuItem,
+  Pagination,
+  Layer,
+  Search,
+  TableToolbarContent,
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
 import { showToast, showModal } from '@openmrs/esm-framework';
@@ -30,49 +34,151 @@ import styles from './FacilityServicePrice.scss';
 const FacilityServiceByInsurance: React.FC = () => {
   const { t } = useTranslation();
   const { facilityServiceId } = useParams<{ facilityServiceId: string }>();
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [facilityService, setFacilityService] = useState<FacilityServicePrice | null>(null);
   const [billableServices, setBillableServices] = useState<Array<BillableService>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const loadFacilityServiceDetails = useCallback(async () => {
-    if (!facilityServiceId) {
-      return;
-    }
+  // Server-side pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [prevPageUrl, setPrevPageUrl] = useState<string | null>(null);
 
-    setIsLoading(true);
-    setError(null);
+  const loadFacilityServiceDetails = useCallback(
+    async (size: number = 10, search: string = '') => {
+      if (!facilityServiceId) {
+        return;
+      }
 
-    try {
-      // Fetch facility service price details
-      const serviceData = await getFacilityServicePriceById(facilityServiceId);
-      setFacilityService(serviceData);
+      setIsLoading(true);
+      setError(null);
 
-      // Fetch billable services (insurance rates) for this facility service
-      const billableServicesData = await getBillableServicesByFacilityServicePrice(facilityServiceId);
-      setBillableServices(billableServicesData.results || []);
-    } catch (error) {
-      setError(error?.message || t('errorLoadingData', 'Error loading data'));
-      showToast({
-        title: t('error', 'Error'),
-        kind: 'error',
-        description: error?.message || t('errorLoadingData', 'Error loading data'),
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [facilityServiceId, t]);
+      try {
+        // Fetch facility service price details (only once)
+        if (!facilityService) {
+          const serviceData = await getFacilityServicePriceById(facilityServiceId);
+          setFacilityService(serviceData);
+        }
+
+        // Fetch billable services (insurance rates) for this facility service with pagination
+        const startIndex = 0;
+        const billableServicesData = await getBillableServicesByFacilityServicePrice(
+          facilityServiceId,
+          startIndex,
+          size,
+          search,
+        );
+
+        setBillableServices(billableServicesData.results || []);
+
+        const links = billableServicesData.links || [];
+        const nextLink = links.find((link) => link.rel === 'next');
+        const prevLink = links.find((link) => link.rel === 'prev');
+
+        setNextPageUrl(nextLink?.uri || null);
+        setPrevPageUrl(prevLink?.uri || null);
+
+        if (billableServicesData.totalCount !== undefined) {
+          setTotalItems(billableServicesData.totalCount);
+        } else {
+          const hasMore = !!nextLink;
+          const estimatedTotal = hasMore
+            ? startIndex + billableServicesData.results.length + 1
+            : startIndex + billableServicesData.results.length;
+          setTotalItems(estimatedTotal);
+        }
+      } catch (error) {
+        setError(error?.message || t('errorLoadingData', 'Error loading data'));
+        showToast({
+          title: t('error', 'Error'),
+          kind: 'error',
+          description: error?.message || t('errorLoadingData', 'Error loading data'),
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [facilityServiceId, facilityService, t],
+  );
+
+  const loadBillableServicesByUrl = useCallback(
+    async (url: string, targetPage: number) => {
+      if (!facilityServiceId) {
+        return;
+      }
+
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        // Extract parameters from the URL
+        const urlObj = new URL(url);
+        const startIndex = parseInt(urlObj.searchParams.get('startIndex') || '0', 10);
+        const limit = parseInt(urlObj.searchParams.get('limit') || pageSize.toString(), 10);
+        const searchQuery = urlObj.searchParams.get('q') || '';
+
+        // Fetch using the reconstructed parameters instead of the URL directly
+        const billableServicesData = await getBillableServicesByFacilityServicePrice(
+          facilityServiceId,
+          startIndex,
+          limit,
+          searchQuery,
+        );
+
+        setBillableServices(billableServicesData.results || []);
+        setCurrentPage(targetPage);
+
+        const links = billableServicesData.links || [];
+        const nextLink = links.find((link) => link.rel === 'next');
+        const prevLink = links.find((link) => link.rel === 'prev');
+
+        setNextPageUrl(nextLink?.uri || null);
+        setPrevPageUrl(prevLink?.uri || null);
+
+        if (billableServicesData.totalCount !== undefined) {
+          setTotalItems(billableServicesData.totalCount);
+        } else {
+          const hasMore = !!nextLink;
+          const estimatedTotal = hasMore
+            ? startIndex + billableServicesData.results.length + 1
+            : startIndex + billableServicesData.results.length;
+          setTotalItems(estimatedTotal);
+        }
+      } catch (error) {
+        setError(error?.message || t('errorLoadingData', 'Error loading data'));
+        showToast({
+          title: t('error', 'Error'),
+          kind: 'error',
+          description: error?.message || t('errorLoadingData', 'Error loading data'),
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [facilityServiceId, pageSize, t],
+  );
 
   useEffect(() => {
-    loadFacilityServiceDetails();
-  }, [loadFacilityServiceDetails]);
+    const handler = setTimeout(
+      () => {
+        loadFacilityServiceDetails(pageSize, searchTerm);
+      },
+      searchTerm ? 800 : 0,
+    );
+
+    return () => clearTimeout(handler);
+  }, [pageSize, searchTerm, loadFacilityServiceDetails]);
 
   const handleAddInsuranceService = () => {
     const dispose = showModal('insurance-service-form-modal', {
       onClose: () => dispose(),
       onSuccess: () => {
-        loadFacilityServiceDetails();
+        loadFacilityServiceDetails(pageSize, searchTerm);
         dispose();
       },
       facilityServicePriceId: parseInt(facilityServiceId),
@@ -84,7 +190,7 @@ const FacilityServiceByInsurance: React.FC = () => {
     const dispose = showModal('insurance-service-form-modal', {
       onClose: () => dispose(),
       onSuccess: () => {
-        loadFacilityServiceDetails();
+        loadFacilityServiceDetails(pageSize, searchTerm);
         dispose();
       },
       facilityServicePriceId: parseInt(facilityServiceId),
@@ -101,13 +207,30 @@ const FacilityServiceByInsurance: React.FC = () => {
         kind: 'success',
         description: t('insuranceServiceVoidedSuccessfully', 'Insurance service has been voided successfully'),
       });
-      loadFacilityServiceDetails();
+      loadFacilityServiceDetails(pageSize, searchTerm);
     } catch (error) {
       showToast({
         title: t('errorVoidingService', 'Error voiding service'),
         kind: 'error',
         description: error?.message || t('unknownError', 'An unknown error occurred'),
       });
+    }
+  };
+
+  const handlePageChange = ({ page, pageSize: newPageSize }) => {
+    if (newPageSize !== pageSize) {
+      setPageSize(newPageSize);
+      setCurrentPage(1);
+      return;
+    }
+
+    // Handle page navigation using links when available
+    if (page > currentPage && nextPageUrl) {
+      loadBillableServicesByUrl(nextPageUrl, page);
+    } else if (page < currentPage && prevPageUrl) {
+      loadBillableServicesByUrl(prevPageUrl, page);
+    } else {
+      setCurrentPage(page);
     }
   };
 
@@ -206,6 +329,22 @@ const FacilityServiceByInsurance: React.FC = () => {
         <DataTable rows={rows} headers={headers} useZebraStyles size="sm">
           {({ rows, headers, getHeaderProps, getTableProps }) => (
             <TableContainer>
+              <div className={styles.toolbarContent}>
+                <TableToolbarContent>
+                  <Layer>
+                    <Search
+                      ref={searchInputRef}
+                      size="lg"
+                      isExpanded
+                      labelText=""
+                      closeButtonLabelText={t('clearSearch', 'Clear search input')}
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      placeholder={t('searchInsuranceRates', 'Search insurance rates')}
+                    />
+                  </Layer>
+                </TableToolbarContent>
+              </div>
               <Table {...getTableProps()} className={styles.table}>
                 <TableHead>
                   <TableRow>
@@ -259,7 +398,9 @@ const FacilityServiceByInsurance: React.FC = () => {
                             {t('noInsuranceRates', 'No insurance rates to display')}
                           </p>
                           <p className={styles.emptyStateText}>
-                            {t('addInsuranceRateMessage', 'Click the "Add Insurance Service" button to get started')}
+                            {searchTerm
+                              ? t('noMatchingInsuranceRates', 'No insurance rates match your search')
+                              : t('addInsuranceRateMessage', 'Click the "Add Insurance Service" button to get started')}
                           </p>
                         </div>
                       </TableCell>
@@ -270,6 +411,20 @@ const FacilityServiceByInsurance: React.FC = () => {
             </TableContainer>
           )}
         </DataTable>
+
+        {/* Pagination */}
+        <div className={styles.paginationWrapper}>
+          <Pagination
+            itemsPerPageText={t('itemsPerPage', 'Items per page:')}
+            page={currentPage}
+            pageNumberText={t('pageNumber', 'Page Number')}
+            pageSize={pageSize}
+            pageSizes={[10, 20, 30, 50]}
+            totalItems={totalItems}
+            onChange={handlePageChange}
+            size="md"
+          />
+        </div>
       </div>
     </div>
   );
