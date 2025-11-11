@@ -137,7 +137,7 @@ const Billing: React.FC = () => {
             <TabList aria-label="Billing views">
               <Tab>Global Bills</Tab>
               <Tab>Consommations</Tab>
-              <Tab>Admission</Tab>
+              <Tab>Transactions</Tab>
             </TabList>
             <TabPanels>
               <TabPanel>
