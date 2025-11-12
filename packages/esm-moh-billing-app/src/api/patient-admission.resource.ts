@@ -123,7 +123,7 @@ export function useDiseaseType() {
  * @param patientUuid The patient UUID
  * @returns Patient admission data with loading and error states
  */
-export const usePatientAdmissions = (patientUuid: string): AdmissionsResponse => {
+export const usePatientTransactions = (patientUuid: string): AdmissionsResponse => {
   // Using the globalBill endpoint since the admission endpoint returns empty
   const apiUrl = `${BASE_API_URL}/globalBill?patient=${patientUuid}&v=full`;
 

@@ -21,10 +21,10 @@ import {
   NumberInput,
 } from '@carbon/react';
 import { Edit } from '@carbon/react/icons';
-import styles from './admission.scss';
-import { usePatientAdmissions, fetchPatientByUuid, type Transaction } from './admission.resource';
+import styles from './transactions.scss';
+import { usePatientTransactions, fetchPatientByUuid, type Transaction } from './transactions.resource';
 
-interface AdmissionBill {
+interface Transactions {
   id: string;
   patientName: string;
   patientUuid: string;
@@ -36,7 +36,7 @@ interface AdmissionBill {
   transactionId: number;
 }
 
-const AdmissionComponent: React.FC = () => {
+const TransactionsComponent: React.FC = () => {
   const { t } = useTranslation();
 
   // Filter states
@@ -50,14 +50,14 @@ const AdmissionComponent: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [patientNames, setPatientNames] = useState<{ [uuid: string]: string }>({});
 
-  const { admissions, isLoading: admissionsLoading, error: admissionsError } = usePatientAdmissions();
+  const { transactions, isLoading: admissionsLoading, error: admissionsError } = usePatientTransactions();
 
-  const transformedAdmissionBills: AdmissionBill[] = useMemo(() => {
-    if (!admissions || admissions.length === 0) {
+  const transformedTransactionBills: Transactions[] = useMemo(() => {
+    if (!transactions || transactions.length === 0) {
       return [];
     }
 
-    return admissions.map((transaction: Transaction) => ({
+    return transactions.map((transaction: Transaction) => ({
       id: transaction.transactionId.toString(),
       patientName:
         patientNames[transaction.patientAccount.patient.uuid] ||
@@ -71,15 +71,15 @@ const AdmissionComponent: React.FC = () => {
       billId: `TXN-${transaction.transactionId}`,
       transactionId: transaction.transactionId,
     }));
-  }, [admissions, patientNames]);
+  }, [transactions, patientNames]);
 
   useEffect(() => {
     const fetchPatientNames = async () => {
-      if (!admissions || admissions.length === 0) {
+      if (!transactions || transactions.length === 0) {
         return;
       }
 
-      const uniquePatientUuids = [...new Set(admissions.map((t) => t.patientAccount.patient.uuid))];
+      const uniquePatientUuids = [...new Set(transactions.map((t) => t.patientAccount.patient.uuid))];
       const namePromises = uniquePatientUuids.map(async (uuid) => {
         if (patientNames[uuid]) {
           return null;
@@ -106,18 +106,18 @@ const AdmissionComponent: React.FC = () => {
     };
 
     fetchPatientNames();
-  }, [admissions, patientNames]);
+  }, [transactions, patientNames]);
 
   const uniqueReasons = useMemo(() => {
-    return [...new Set(transformedAdmissionBills.map((bill) => bill.reason))];
-  }, [transformedAdmissionBills]);
+    return [...new Set(transformedTransactionBills.map((bill) => bill.reason))];
+  }, [transformedTransactionBills]);
 
   const uniqueCollectors = useMemo(() => {
-    return [...new Set(transformedAdmissionBills.map((bill) => bill.collectedBy))];
-  }, [transformedAdmissionBills]);
+    return [...new Set(transformedTransactionBills.map((bill) => bill.collectedBy))];
+  }, [transformedTransactionBills]);
 
   const filteredBills = useMemo(() => {
-    return transformedAdmissionBills.filter((bill) => {
+    return transformedTransactionBills.filter((bill) => {
       const matchesAmount = !amountFilter || bill.amount >= parseInt(amountFilter);
       const matchesReason = !reasonFilter || bill.reason === reasonFilter;
       const matchesCollector = !collectedByFilter || bill.collectedBy === collectedByFilter;
@@ -126,7 +126,7 @@ const AdmissionComponent: React.FC = () => {
 
       return matchesAmount && matchesReason && matchesCollector && matchesDateFrom && matchesDateTo;
     });
-  }, [transformedAdmissionBills, amountFilter, reasonFilter, collectedByFilter, dateFromFilter, dateToFilter]);
+  }, [transformedTransactionBills, amountFilter, reasonFilter, collectedByFilter, dateFromFilter, dateToFilter]);
 
   const handleSearch = () => {
     setErrorMessage('');
@@ -336,4 +336,4 @@ const AdmissionComponent: React.FC = () => {
   );
 };
 
-export default AdmissionComponent;
+export default TransactionsComponent;

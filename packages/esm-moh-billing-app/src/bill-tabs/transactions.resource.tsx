@@ -35,14 +35,14 @@ export interface TransactionResponse {
   results: Transaction[];
 }
 
-export function usePatientAdmissions() {
+export function usePatientTransactions() {
   const { data, isLoading, error } = useSWR<{ data: TransactionResponse }, Error>(
     `${restBaseUrl}/mohbilling/transaction`,
     openmrsFetch,
   );
 
   return {
-    admissions: data?.data?.results || [],
+    transactions: data?.data?.results || [],
     isLoading,
     error,
   };
