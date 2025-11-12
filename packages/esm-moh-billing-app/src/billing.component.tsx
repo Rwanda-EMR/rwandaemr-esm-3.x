@@ -6,7 +6,7 @@ import { useSession } from '@openmrs/esm-framework';
 import { CodeSnippetSkeleton, Tabs, Tab, TabList, TabPanel, TabPanels, TextInput } from '@carbon/react';
 import { getGlobalBillSummary } from './api/billing';
 import { formatNumberCurrency } from './metrics/metrics.resources';
-import AdmissionComponent from './bill-tabs/admission.component';
+import TransactionsComponent from './bill-tabs/transactions.component';
 
 type SearchOption = 'bill-confirmation' | 'search-insurance' | 'global-bill' | 'consommation';
 
@@ -172,7 +172,7 @@ const Billing: React.FC = () => {
                 <Suspense fallback={null}>{active === 1 && <LazyConsommationSearch />}</Suspense>
               </TabPanel>
               <TabPanel>
-                <AdmissionComponent />
+                <TransactionsComponent />
               </TabPanel>
             </TabPanels>
           </Tabs>

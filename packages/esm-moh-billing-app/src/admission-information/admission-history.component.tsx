@@ -22,7 +22,7 @@ import { Add } from '@carbon/react/icons';
 import { launchWorkspace, useConfig, useDebounce, useLayoutType, usePagination } from '@openmrs/esm-framework';
 import { CardHeader, EmptyState, usePaginationInfo } from '@openmrs/esm-patient-common-lib';
 import styles from './admission-history.scss';
-import { usePatientAdmissions } from '../api/patient-admission.resource';
+import { usePatientTransactions } from '../api/patient-admission.resource';
 
 interface AdmissionHistoryProps {
   patientUuid: string;
@@ -39,7 +39,7 @@ const AdmissionHistory: React.FC<AdmissionHistoryProps> = ({ patientUuid }) => {
   const isDesktopLayout = layout === 'small-desktop' || layout === 'large-desktop';
   const tableSize = isTablet ? 'lg' : isPhone ? 'lg' : 'sm';
 
-  const { admissions, isLoading, error, isValidating, mutate } = usePatientAdmissions(patientUuid);
+  const { admissions, isLoading, error, isValidating, mutate } = usePatientTransactions(patientUuid);
 
   const [currentPageSize, setCurrentPageSize] = useState(pageSize);
   const { paginated, goTo, results, currentPage } = usePagination(admissions || [], currentPageSize);
