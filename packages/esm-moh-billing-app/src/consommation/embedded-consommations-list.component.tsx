@@ -15,23 +15,14 @@ import { isDesktop, showToast, useLayoutType, useSession, usePagination } from '
 import {
   getConsommationsByGlobalBillId,
   getConsommationItems,
-  getConsommationById,
   getConsommationRates,
-  isConsommationPaid,
   getConsommationPaymentStatus,
   getDepartments,
   closeGlobalBill,
-  revertGlobalBill,
   getGlobalBillById,
   fetchFacilityInfo,
 } from '../api/billing';
-import {
-  isItemPaid,
-  isItemPartiallyPaid,
-  computeConsommationPaymentStatus,
-  getPaymentStatusClass,
-  getPaymentStatusTagType,
-} from '../utils/billing-calculations';
+import { isItemPaid, getPaymentStatusClass, getPaymentStatusTagType } from '../utils/billing-calculations';
 import { type ConsommationListResponse, type ConsommationListItem, type ConsommationItem } from '../types';
 import styles from './embedded-consommations-list.scss';
 import PaymentForm from '../payment-form/payment-form.component';
@@ -864,17 +855,32 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
         const receivedCashAmount =
           lastReceivedCashAmount && lastReceivedCashAmount !== '' ? parseFloat(lastReceivedCashAmount) : 0;
 
+        let remainingAmount = receivedCashAmount;
+
         const itemsForReceipt = paidSelectedItems.map((selectedItem) => {
           const item = selectedItem.item;
           const itemTotal = (item.quantity || 1) * (item.unitPrice || 0);
-          const actualPaidAmount = receivedCashAmount;
+          const previouslyPaid = item.paidAmount || 0;
+          const amountDue = itemTotal - previouslyPaid;
+          const isItemAlreadyPaid = item.paid || item.remainingAmount === 0;
+
+          let actualPaidAmount;
+          // If this is a reprint of already paid items (receivedCashAmount is 0 but items are marked as paid)
+          if (receivedCashAmount === 0 && isItemAlreadyPaid) {
+            // Show the full item total as paid (since it's already been paid)
+            actualPaidAmount = itemTotal;
+          } else {
+            // Calculate how much was actually paid for this specific item from the current payment
+            actualPaidAmount = Math.min(remainingAmount, amountDue);
+            remainingAmount -= actualPaidAmount;
+          }
 
           return {
             ...item,
             consommationId: selectedItem.consommationId,
             paidAmount: actualPaidAmount,
-            paid: actualPaidAmount >= itemTotal,
-            partiallyPaid: actualPaidAmount > 0 && actualPaidAmount < itemTotal,
+            paid: isItemAlreadyPaid || previouslyPaid + actualPaidAmount >= itemTotal,
+            partiallyPaid: !isItemAlreadyPaid && actualPaidAmount > 0 && previouslyPaid + actualPaidAmount < itemTotal,
           };
         });
 
