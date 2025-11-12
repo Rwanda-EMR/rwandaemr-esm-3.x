@@ -1,0 +1,23 @@
+@use '@carbon/colors';
+@use '@carbon/layout';
+@use '@carbon/type';
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: layout.$spacing-05;
+  margin-top: layout.$spacing-05;
+
+  @media (min-width: 672px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+:global(.cds--modal-footer .cds--btn-set) {
+  width: 100%;
+
+  button {
+    max-width: none;
+    flex: 1;
+  }
+}

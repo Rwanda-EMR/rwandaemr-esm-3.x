@@ -2,10 +2,6 @@
 @use '@carbon/layout';
 @use '@carbon/type';
 
-.headerBreadcrumbs {
-  margin-bottom: 1rem;
-}
-
 .widgetCard {
   background-color: colors.$white-0;
   border: 1px solid colors.$gray-20;
@@ -84,39 +80,9 @@
   }
 }
 
-.paginationContainer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: layout.$spacing-05;
-  border-top: 1px solid colors.$gray-20;
-}
-
-.pagination {
-  display: flex;
-  gap: layout.$spacing-03;
-}
-
 .paginationWrapper {
   padding: layout.$spacing-05;
-  overflow: hidden; // Clip any tooltips that try to show
-}
-
-.actionsCell {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-
-  :global(.cds--btn) {
-    min-height: 2rem;
-    height: 2rem;
-    width: 2rem;
-    padding-top: 7px;
-    
-    svg {
-      margin: 0;
-    }
-  }
+  overflow: hidden;
 }
 
 .emptyState {
@@ -170,7 +136,6 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-// Hide tooltips on pagination buttons
 :global(.cds--pagination__button .cds--assistive-text),
 :global(.cds--pagination__button .cds--btn__icon-tooltip) {
   display: none !important;
@@ -179,4 +144,49 @@
 :global(.cds--pagination__button:hover .cds--popover),
 :global(.cds--pagination__button .cds--popover) {
   display: none !important;
+}
+
+.headerSection {
+  padding: layout.$spacing-05;
+  border-bottom: 1px solid colors.$gray-20;
+  background-color: colors.$gray-10;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: layout.$spacing-05;
+  margin-top: layout.$spacing-05;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: layout.$spacing-02;
+}
+
+.detailLabel {
+  @include type.type-style('label-01');
+  color: colors.$gray-70;
+  font-weight: 600;
+}
+
+.detailValue {
+  @include type.type-style('body-compact-02');
+  color: colors.$gray-100;
+  font-weight: 500;
+}
+
+.tableSection {
+  padding: layout.$spacing-05 0;
+
+  .titleContainer {
+    border-bottom: none;
+    padding: 0 layout.$spacing-05 layout.$spacing-05 layout.$spacing-05;
+
+    h5 {
+      @include type.type-style('heading-compact-01');
+      color: colors.$gray-100;
+    }
+  }
 }

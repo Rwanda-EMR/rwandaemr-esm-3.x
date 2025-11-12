@@ -187,6 +187,10 @@
     {
       "name": "void-insurance-confirmation-modal",
       "component": "voidInsuranceConfirmationModal"
+    },
+    {
+      "name": "insurance-service-form-modal",
+      "component": "insuranceServiceFormModal"
     }
   ]
 }
