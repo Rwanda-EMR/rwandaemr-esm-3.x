@@ -946,7 +946,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
               billItem: { patientServiceBillId: item.patientServiceBillId },
               paidQty: item.quantity || 1,
             });
-            allPaidItems.push({ ...item, paidAmount: actualReceivedAmount });
+            allPaidItems.push({ ...item, paidAmount: itemCost });
             remain -= itemCost;
           } else {
             // attempt partial by quantity if possible
@@ -960,8 +960,9 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
                   billItem: { patientServiceBillId: item.patientServiceBillId },
                   paidQty: wholePaidQty,
                 });
-                allPaidItems.push({ ...item, paidAmount: actualReceivedAmount });
-                remain -= wholePaidQty * unit;
+                const itemPaidAmount = wholePaidQty * unit;
+                allPaidItems.push({ ...item, paidAmount: itemPaidAmount });
+                remain -= itemPaidAmount;
               }
             } else {
               // pay one unit
@@ -969,8 +970,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
                 billItem: { patientServiceBillId: item.patientServiceBillId },
                 paidQty: 1,
               });
-              // For single unit payment, show exactly what user entered in Received Cash field
-              allPaidItems.push({ ...item, paidAmount: actualReceivedAmount });
+              // For single unit payment, show the actual unit price
+              allPaidItems.push({ ...item, paidAmount: unit });
               remain = 0;
             }
           }
