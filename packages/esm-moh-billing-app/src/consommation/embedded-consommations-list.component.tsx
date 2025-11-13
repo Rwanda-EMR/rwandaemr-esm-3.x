@@ -794,12 +794,6 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
           return;
         }
 
-        const totalPaidAmount = paidSelectedItems.reduce((total, selectedItem) => {
-          const item = selectedItem.item;
-          const itemTotal = (item.quantity || 1) * (item.unitPrice || 0);
-          return total + itemTotal;
-        }, 0);
-
         let insuranceRate = 0;
         let patientRate = 100;
         let insuranceName = '';
@@ -815,6 +809,14 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
             insuranceName = (consommation as any).patientBill?.insuranceName || '';
           }
         }
+
+        // Calculate total paid amount by patient only (excluding insurance portion)
+        const totalPaidAmount = paidSelectedItems.reduce((total, selectedItem) => {
+          const item = selectedItem.item;
+          const itemTotal = (item.quantity || 1) * (item.unitPrice || 0);
+          const patientPortion = (itemTotal * patientRate) / 100;
+          return total + patientPortion;
+        }, 0);
 
         const actualReceivedCash =
           lastReceivedCashAmount && lastReceivedCashAmount !== '' ? lastReceivedCashAmount : '0.00';
@@ -867,12 +869,14 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
           let actualPaidAmount;
           // If this is a reprint of already paid items (receivedCashAmount is 0 but items are marked as paid)
           if (receivedCashAmount === 0 && isItemAlreadyPaid) {
-            // Show the full item total as paid (since it's already been paid)
-            actualPaidAmount = itemTotal;
+            // Show only the patient's portion (what customer actually paid)
+            actualPaidAmount = (itemTotal * patientRate) / 100;
           } else {
             // Calculate how much was actually paid for this specific item from the current payment
-            actualPaidAmount = Math.min(remainingAmount, amountDue);
-            remainingAmount -= actualPaidAmount;
+            const amountPaidThisTransaction = Math.min(remainingAmount, amountDue);
+            // Convert to patient's portion only
+            actualPaidAmount = (amountPaidThisTransaction * patientRate) / 100;
+            remainingAmount -= amountPaidThisTransaction;
           }
 
           return {
