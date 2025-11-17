@@ -117,16 +117,18 @@ const Billing: React.FC = () => {
           ) : (
             <div className={styles.metricsCards}>
               <div className={styles.metricCard}>
-                <h3 className={styles.metricTitle}>{t('cumulativeBills', 'Cumulative Bills')}</h3>
+                <h3 className={styles.metricTitle}>Today's Total Bills</h3>
                 <span className={styles.count}>{formatNumberCurrency(metrics.cumulativeBills)}</span>
               </div>
+
               <div className={styles.metricCard}>
-                <h3 className={styles.metricTitle}>{t('pendingBills', 'Pending Bills')}</h3>
-                <span className={styles.count}>{formatNumberCurrency(metrics.pendingBills)}</span>
-              </div>
-              <div className={styles.metricCard}>
-                <h3 className={styles.metricTitle}>{t('paidBills', 'Paid Bills')}</h3>
+                <h3 className={styles.metricTitle}>Today's Paid Bills</h3>
                 <span className={styles.count}>{formatNumberCurrency(metrics.paidBills)}</span>
+              </div>
+
+              <div className={styles.metricCard}>
+                <h3 className={styles.metricTitle}>Today's Pending Bills</h3>
+                <span className={styles.count}>{formatNumberCurrency(metrics.pendingBills)}</span>
               </div>
             </div>
           )}
