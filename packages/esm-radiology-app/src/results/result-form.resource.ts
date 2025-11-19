@@ -358,3 +358,53 @@ export async function saveProcedureReport(reportPayload) {
     });
   }
 }
+
+export async function uploadAttachment(
+  patientUuid: string,
+  file: File,
+  procedureOrderUuid: string,
+  conceptUuid: string,
+) {
+  const abortController = new AbortController();
+  const formData = new FormData();
+
+  formData.append('patient', patientUuid);
+  formData.append('file', file);
+  formData.append(
+    'json',
+    JSON.stringify({
+      person: patientUuid,
+      concept: conceptUuid,
+      obsDatetime: new Date().toISOString(),
+      comment: `Radiology attachment for order ${procedureOrderUuid}`,
+    }),
+  );
+
+  return openmrsFetch('/ws/rest/v1/obs', {
+    method: 'POST',
+    signal: abortController.signal,
+    body: formData,
+  });
+}
+
+export interface AttachmentResponse {
+  uuid: string;
+  display: string;
+  comment: string;
+  value: {
+    links: {
+      uri: string;
+      rel: string;
+    }[];
+  };
+}
+
+export async function getAttachmentsByOrder(procedureOrderUuid: string) {
+  const abortController = new AbortController();
+  return openmrsFetch<{ results: AttachmentResponse[] }>(
+    `/ws/rest/v1/obs?comment=Radiology attachment for order ${procedureOrderUuid}&v=full`,
+    {
+      signal: abortController.signal,
+    },
+  );
+}
