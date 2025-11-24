@@ -15,17 +15,26 @@ import {
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
 import { closeOverlay } from '../components/overlay/hook';
-import { ExtensionSlot, showNotification, showToast, usePatient, useConfig } from '@openmrs/esm-framework';
+import {
+  ExtensionSlot,
+  showNotification,
+  showToast,
+  usePatient,
+  useConfig,
+  createAttachment,
+  restBaseUrl,
+  type UploadedFile,
+} from '@openmrs/esm-framework';
 import { Result } from '../radiology-tabs/work-list/work-list.resource';
 import { useForm } from 'react-hook-form';
 import {
   saveProcedureReport,
   useGetOrderConceptByUuid,
-  uploadAttachment,
-  getAttachmentsByOrder,
-  AttachmentResponse,
+  getAttachmentsByEncounter,
+  type Attachment,
 } from './result-form.resource';
 import { type RadiologyConfig } from '../config-schema';
+import { readFileAsString } from './utils';
 
 interface ResultFormProps {
   patientUuid: string;
@@ -34,6 +43,10 @@ interface ResultFormProps {
 
 interface AttachmentFile {
   file: File;
+  fileName: string;
+  base64Content?: string;
+  fileType: string;
+  fileDescription?: string;
   uuid?: string;
   status: 'uploading' | 'uploaded' | 'failed';
   errorMessage?: string;
@@ -42,10 +55,11 @@ interface AttachmentFile {
 const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) => {
   const [report, setProcedureReport] = useState('');
   const [attachments, setAttachments] = useState<AttachmentFile[]>([]);
-  const [savedAttachments, setSavedAttachments] = useState<AttachmentResponse[]>([]);
+  const [savedAttachments, setSavedAttachments] = useState<Attachment[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isLoadingSavedAttachments, setIsLoadingSavedAttachments] = useState(true);
-  const [selectedAttachment, setSelectedAttachment] = useState<AttachmentResponse | null>(null);
+  const [selectedAttachment, setSelectedAttachment] = useState<Attachment | null>(null);
+  const [encounterUuid, setEncounterUuid] = useState<string | null>(null);
   const { t } = useTranslation();
   const config = useConfig<RadiologyConfig>();
   const {
@@ -58,11 +72,16 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
   const { patient, isLoading } = usePatient(patientUuid);
   const { concept, isLoading: isLoadingConcepts } = useGetOrderConceptByUuid(order.concept.uuid);
 
-  // Fetch existing attachments
+  // Fetch existing attachments when we have an encounter UUID
   useEffect(() => {
     const fetchExistingAttachments = async () => {
+      if (!encounterUuid) {
+        setIsLoadingSavedAttachments(false);
+        return;
+      }
+
       try {
-        const response = await getAttachmentsByOrder(order.uuid);
+        const response = await getAttachmentsByEncounter(encounterUuid);
         if (response.data?.results) {
           setSavedAttachments(response.data.results);
         }
@@ -74,7 +93,7 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
     };
 
     fetchExistingAttachments();
-  }, [order.uuid]);
+  }, [encounterUuid]);
 
   const bannerState = useMemo(() => {
     if (patient) {
@@ -93,31 +112,32 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
   const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (!files) {
-      return;
-    }
-
-    const fileArray = Array.from(files);
+  const handleFilesAdded = async (addedFiles: File[]) => {
     const validFiles: AttachmentFile[] = [];
 
-    fileArray.forEach((file) => {
+    for (const file of addedFiles) {
       if (!ALLOWED_FILE_TYPES.includes(file.type)) {
         setUploadError(t('invalidFileType', 'Invalid file type. Only .jpg, .jpeg, and .png files are allowed.'));
-        return;
+        continue;
       }
 
       if (file.size > MAX_FILE_SIZE) {
         setUploadError(t('fileTooLarge', 'File size exceeds 5MB limit.'));
-        return;
+        continue;
       }
+
+      // Read file as base64 string
+      const base64Content = await readFileAsString(file);
 
       validFiles.push({
         file,
+        fileName: file.name,
+        base64Content,
+        fileType: file.type.startsWith('image/') ? 'image' : 'other',
+        fileDescription: '',
         status: 'uploading',
       });
-    });
+    }
 
     if (validFiles.length > 0) {
       setUploadError(null);
@@ -142,16 +162,29 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
     };
 
     try {
-      // Save the procedure report first
-      await saveProcedureReport(reportPayload);
+      // Save the procedure report first and get the response
+      const procedureResponse = await saveProcedureReport(reportPayload);
 
-      // Upload attachments if any - using the configured concept UUID for complex obs (image)
-      const attachmentConceptUuid = config.radiologyAttachmentConceptUuid;
+      // Extract encounter UUID from the procedure response if available
+      const savedEncounterUuid = procedureResponse?.procedure?.encounters?.[0]?.uuid || null;
 
-      if (attachments.length > 0) {
+      if (savedEncounterUuid) {
+        setEncounterUuid(savedEncounterUuid);
+      }
+
+      // Upload attachments if any using the standard attachment API
+      if (attachments.length > 0 && savedEncounterUuid) {
         const uploadPromises = attachments.map(async (attachment, index) => {
           try {
-            const response = await uploadAttachment(patientUuid, attachment.file, order.uuid, attachmentConceptUuid);
+            const uploadedFile: UploadedFile = {
+              file: attachment.file,
+              fileName: attachment.fileName,
+              base64Content: attachment.base64Content,
+              fileType: attachment.fileType,
+              fileDescription: attachment.fileDescription || `Radiology image for ${concept?.display || 'procedure'}`,
+            };
+
+            const response = await createAttachment(patientUuid, uploadedFile);
 
             setAttachments((prev) => {
               const updated = [...prev];
@@ -186,6 +219,10 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
 
       closeOverlay();
       mutate((key) => typeof key === 'string' && key.startsWith('/ws/rest/v1/order'), undefined, {
+        revalidate: true,
+      });
+      // Also invalidate attachments cache
+      mutate((key) => typeof key === 'string' && key.startsWith(`${restBaseUrl}/attachment`), undefined, {
         revalidate: true,
       });
     } catch (err) {
@@ -231,7 +268,7 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
                   <h3 className={styles.savedAttachmentTitle}>{t('existingAttachments', 'Existing Attachments')}</h3>
                   <div className={styles.savedAttachmentList}>
                     {savedAttachments.map((attachment) => {
-                      const imageUrl = attachment.value?.links?.find((link) => link.rel === 'self')?.uri;
+                      const imageUrl = `${window.openmrsBase}${restBaseUrl}/attachment/${attachment.uuid}/bytes`;
                       return (
                         <div
                           key={attachment.uuid}
@@ -245,9 +282,9 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
                             }
                           }}
                         >
-                          {imageUrl && <img src={imageUrl} alt={attachment.display || 'Attachment'} loading="lazy" />}
-                          <div className={styles.attachmentName} title={attachment.display}>
-                            {attachment.display || t('attachment', 'Attachment')}
+                          {imageUrl && <img src={imageUrl} alt={attachment.comment || 'Attachment'} loading="lazy" />}
+                          <div className={styles.attachmentName} title={attachment.comment}>
+                            {attachment.comment || t('attachment', 'Attachment')}
                           </div>
                         </div>
                       );
@@ -279,31 +316,7 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
                   labelText={t('dragAndDropFiles', 'Drag and drop files here or click to upload')}
                   multiple={true}
                   onAddFiles={(event, { addedFiles }) => {
-                    const validFiles: AttachmentFile[] = [];
-
-                    addedFiles.forEach((file) => {
-                      if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-                        setUploadError(
-                          t('invalidFileType', 'Invalid file type. Only .jpg, .jpeg, and .png files are allowed.'),
-                        );
-                        return;
-                      }
-
-                      if (file.size > MAX_FILE_SIZE) {
-                        setUploadError(t('fileTooLarge', 'File size exceeds 5MB limit.'));
-                        return;
-                      }
-
-                      validFiles.push({
-                        file,
-                        status: 'uploading',
-                      });
-                    });
-
-                    if (validFiles.length > 0) {
-                      setUploadError(null);
-                      setAttachments((prev) => [...prev, ...validFiles]);
-                    }
+                    handleFilesAdded(addedFiles);
                   }}
                 />
 
@@ -342,14 +355,14 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
         <Modal
           open={!!selectedAttachment}
           onRequestClose={() => setSelectedAttachment(null)}
-          modalHeading={selectedAttachment.display || t('viewAttachment', 'View Attachment')}
+          modalHeading={selectedAttachment.comment || t('viewAttachment', 'View Attachment')}
           passiveModal
           size="lg"
         >
           <div style={{ textAlign: 'center', padding: '1rem' }}>
             <img
-              src={selectedAttachment.value?.links?.find((link) => link.rel === 'self')?.uri}
-              alt={selectedAttachment.display || 'Attachment'}
+              src={`${window.openmrsBase}${restBaseUrl}/attachment/${selectedAttachment.uuid}/bytes`}
+              alt={selectedAttachment.comment || 'Attachment'}
               style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }}
             />
           </div>

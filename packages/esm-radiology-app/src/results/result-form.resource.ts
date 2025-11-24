@@ -353,58 +353,29 @@ export async function saveProcedureReport(reportPayload) {
   });
 
   if (updateResults.status === 201 || updateResults.status === 200) {
-    return await updateOrder(reportPayload.procedureOrder, {
+    const orderUpdateResponse = await updateOrder(reportPayload.procedureOrder, {
       fulfillerStatus: 'COMPLETED',
     });
+
+    // Return both the procedure results and order update response
+    return {
+      procedure: updateResults.data,
+      orderUpdate: orderUpdateResponse,
+    };
   }
 }
 
-export async function uploadAttachment(
-  patientUuid: string,
-  file: File,
-  procedureOrderUuid: string,
-  conceptUuid: string,
-) {
-  const abortController = new AbortController();
-  const formData = new FormData();
-
-  formData.append('patient', patientUuid);
-  formData.append('file', file);
-  formData.append(
-    'json',
-    JSON.stringify({
-      person: patientUuid,
-      concept: conceptUuid,
-      obsDatetime: new Date().toISOString(),
-      comment: `Radiology attachment for order ${procedureOrderUuid}`,
-    }),
-  );
-
-  return openmrsFetch('/ws/rest/v1/obs', {
-    method: 'POST',
-    signal: abortController.signal,
-    body: formData,
-  });
-}
-
-export interface AttachmentResponse {
+export interface Attachment {
   uuid: string;
-  display: string;
+  bytesContentFamily: string;
+  bytesMimeType: string;
   comment: string;
-  value: {
-    links: {
-      uri: string;
-      rel: string;
-    }[];
-  };
+  dateTime: string;
 }
 
-export async function getAttachmentsByOrder(procedureOrderUuid: string) {
+export async function getAttachmentsByEncounter(encounterUuid: string) {
   const abortController = new AbortController();
-  return openmrsFetch<{ results: AttachmentResponse[] }>(
-    `/ws/rest/v1/obs?comment=Radiology attachment for order ${procedureOrderUuid}&v=full`,
-    {
-      signal: abortController.signal,
-    },
-  );
+  return openmrsFetch<{ results: Attachment[] }>(`/ws/rest/v1/attachment?encounter=${encounterUuid}`, {
+    signal: abortController.signal,
+  });
 }
