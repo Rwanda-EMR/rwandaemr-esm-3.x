@@ -76,7 +76,7 @@ const ListOrderDetails: React.FC<ListOrdersDetailsProps> = (props) => {
                           );
                         }}
                       >
-                        {t('procedurereportform', 'Procedure Report Form 12345')}
+                        {t('procedurereportform', 'Procedure Report Form')}
                       </Button>
                     );
                   }

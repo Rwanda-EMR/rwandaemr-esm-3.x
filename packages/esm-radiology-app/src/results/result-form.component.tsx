@@ -23,16 +23,12 @@ import {
   useConfig,
   createAttachment,
   restBaseUrl,
+  useSession,
   type UploadedFile,
 } from '@openmrs/esm-framework';
 import { Result } from '../radiology-tabs/work-list/work-list.resource';
 import { useForm } from 'react-hook-form';
-import {
-  saveProcedureReport,
-  useGetOrderConceptByUuid,
-  getAttachmentsByEncounter,
-  type Attachment,
-} from './result-form.resource';
+import { saveProcedureReport, useGetOrderConceptByUuid } from './result-form.resource';
 import { type RadiologyConfig } from '../config-schema';
 import { readFileAsString } from './utils';
 
@@ -55,13 +51,10 @@ interface AttachmentFile {
 const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) => {
   const [report, setProcedureReport] = useState('');
   const [attachments, setAttachments] = useState<AttachmentFile[]>([]);
-  const [savedAttachments, setSavedAttachments] = useState<Attachment[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [isLoadingSavedAttachments, setIsLoadingSavedAttachments] = useState(true);
-  const [selectedAttachment, setSelectedAttachment] = useState<Attachment | null>(null);
-  const [encounterUuid, setEncounterUuid] = useState<string | null>(null);
   const { t } = useTranslation();
   const config = useConfig<RadiologyConfig>();
+  const session = useSession();
   const {
     formState: { isSubmitting, errors },
     handleSubmit,
@@ -71,29 +64,6 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
 
   const { patient, isLoading } = usePatient(patientUuid);
   const { concept, isLoading: isLoadingConcepts } = useGetOrderConceptByUuid(order.concept.uuid);
-
-  // Fetch existing attachments when we have an encounter UUID
-  useEffect(() => {
-    const fetchExistingAttachments = async () => {
-      if (!encounterUuid) {
-        setIsLoadingSavedAttachments(false);
-        return;
-      }
-
-      try {
-        const response = await getAttachmentsByEncounter(encounterUuid);
-        if (response.data?.results) {
-          setSavedAttachments(response.data.results);
-        }
-      } catch (error) {
-        console.error('Error fetching attachments:', error);
-      } finally {
-        setIsLoadingSavedAttachments(false);
-      }
-    };
-
-    fetchExistingAttachments();
-  }, [encounterUuid]);
 
   const bannerState = useMemo(() => {
     if (patient) {
@@ -158,7 +128,20 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
       concept: order.concept.uuid,
       status: 'COMPLETED',
       procedureReport: report,
-      encounters: [],
+      encounters: [
+        {
+          encounterDatetime: new Date().toISOString(),
+          patient: patientUuid,
+          encounterType: config.procedureResultEncounterType,
+          location: session?.sessionLocation?.uuid,
+          encounterProviders: [
+            {
+              provider: session?.currentProvider?.uuid,
+              encounterRole: 'a0b03050-c99b-11e0-9572-0800200c9a66', // Unknown role UUID
+            },
+          ],
+        },
+      ],
     };
 
     try {
@@ -168,46 +151,51 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
       // Extract encounter UUID from the procedure response if available
       const savedEncounterUuid = procedureResponse?.procedure?.encounters?.[0]?.uuid || null;
 
-      if (savedEncounterUuid) {
-        setEncounterUuid(savedEncounterUuid);
-      }
-
       // Upload attachments if any using the standard attachment API
-      if (attachments.length > 0 && savedEncounterUuid) {
-        const uploadPromises = attachments.map(async (attachment, index) => {
-          try {
-            const uploadedFile: UploadedFile = {
-              file: attachment.file,
-              fileName: attachment.fileName,
-              base64Content: attachment.base64Content,
-              fileType: attachment.fileType,
-              fileDescription: attachment.fileDescription || `Radiology image for ${concept?.display || 'procedure'}`,
-            };
-
-            const response = await createAttachment(patientUuid, uploadedFile);
-
-            setAttachments((prev) => {
-              const updated = [...prev];
-              updated[index] = { ...updated[index], status: 'uploaded', uuid: response.data.uuid };
-              return updated;
-            });
-
-            return response;
-          } catch (error) {
-            setAttachments((prev) => {
-              const updated = [...prev];
-              updated[index] = {
-                ...updated[index],
-                status: 'failed',
-                errorMessage: error.message || 'Upload failed',
+      if (attachments.length > 0) {
+        if (!savedEncounterUuid) {
+          showNotification({
+            title: t('warningUploadingAttachments', 'Warning'),
+            kind: 'warning',
+            critical: false,
+            description: t('attachmentsNotUploaded', 'Attachments could not be linked to encounter'),
+          });
+        } else {
+          const uploadPromises = attachments.map(async (attachment, index) => {
+            try {
+              const uploadedFile: UploadedFile = {
+                file: attachment.file,
+                fileName: attachment.fileName,
+                base64Content: attachment.base64Content,
+                fileType: attachment.fileType,
+                fileDescription: attachment.fileDescription || `Radiology image for ${concept?.display || 'procedure'}`,
               };
-              return updated;
-            });
-            throw error;
-          }
-        });
 
-        await Promise.all(uploadPromises);
+              const response = await createAttachment(patientUuid, uploadedFile);
+
+              setAttachments((prev) => {
+                const updated = [...prev];
+                updated[index] = { ...updated[index], status: 'uploaded', uuid: response.data.uuid };
+                return updated;
+              });
+
+              return response;
+            } catch (error) {
+              setAttachments((prev) => {
+                const updated = [...prev];
+                updated[index] = {
+                  ...updated[index],
+                  status: 'failed',
+                  errorMessage: error.message || 'Upload failed',
+                };
+                return updated;
+              });
+              throw error;
+            }
+          });
+
+          await Promise.all(uploadPromises);
+        }
       }
 
       showToast({
@@ -261,37 +249,6 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
                 autofocus
                 onChange={(e) => setProcedureReport(e.target.value)}
               />
-
-              {/* Existing saved attachments */}
-              {!isLoadingSavedAttachments && savedAttachments.length > 0 && (
-                <div className={styles.savedAttachmentSection}>
-                  <h3 className={styles.savedAttachmentTitle}>{t('existingAttachments', 'Existing Attachments')}</h3>
-                  <div className={styles.savedAttachmentList}>
-                    {savedAttachments.map((attachment) => {
-                      const imageUrl = `${window.openmrsBase}${restBaseUrl}/attachment/${attachment.uuid}/bytes`;
-                      return (
-                        <div
-                          key={attachment.uuid}
-                          className={styles.attachmentThumbnail}
-                          onClick={() => setSelectedAttachment(attachment)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              setSelectedAttachment(attachment);
-                            }
-                          }}
-                        >
-                          {imageUrl && <img src={imageUrl} alt={attachment.comment || 'Attachment'} loading="lazy" />}
-                          <div className={styles.attachmentName} title={attachment.comment}>
-                            {attachment.comment || t('attachment', 'Attachment')}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
 
               <div className={styles.attachmentSection}>
                 <FormLabel className={styles.attachmentLabel}>
@@ -349,25 +306,6 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
           </Button>
         </ModalFooter>
       </div>
-
-      {/* Image viewer modal */}
-      {selectedAttachment && (
-        <Modal
-          open={!!selectedAttachment}
-          onRequestClose={() => setSelectedAttachment(null)}
-          modalHeading={selectedAttachment.comment || t('viewAttachment', 'View Attachment')}
-          passiveModal
-          size="lg"
-        >
-          <div style={{ textAlign: 'center', padding: '1rem' }}>
-            <img
-              src={`${window.openmrsBase}${restBaseUrl}/attachment/${selectedAttachment.uuid}/bytes`}
-              alt={selectedAttachment.comment || 'Attachment'}
-              style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }}
-            />
-          </div>
-        </Modal>
-      )}
     </>
   );
 };
