@@ -80,11 +80,11 @@
   "loadingTestDetails": "Loading test details",
   "invalidFileType": "Invalid file type. Only .jpg, .jpeg, and .png files are allowed.",
   "fileTooLarge": "File size exceeds 5MB limit.",
+  "warningUploadingAttachments": "Warning",
+  "attachmentsNotUploaded": "Attachments could not be linked to encounter",
   "saveReport": "Report updated sucessful",
   "generateSuccessfully": "You have successfully save the report",
   "errorSavingReport": "Error occurred while saving the report",
-  "existingAttachments": "Existing Attachments",
-  "attachment": "Attachment",
   "addAttachments": "Add Attachments",
   "optional": "Optional",
   "attachmentDescription": "Upload images (.jpg, .jpeg, .png) up to 5MB each",
@@ -93,6 +93,5 @@
   "deleteAttachment": "Delete attachment",
   "uploadFailed": "Upload failed",
   "saving": "Saving...",
-  "viewAttachment": "View Attachment",
   "view": "View "
 }
