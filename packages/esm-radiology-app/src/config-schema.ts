@@ -11,11 +11,6 @@ export const configSchema = {
     _description: 'Radiology Concept Class UUID',
     _default: '8caa332c-efe4-4025-8b18-3398328e1323',
   },
-  radiologyAttachmentConceptUuid: {
-    _type: Type.String,
-    _description: 'UUID for the complex obs concept used for radiology image attachments',
-    _default: '5090AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-  },
   procedureResultEncounterType: {
     _type: Type.UUID,
     _description: 'UUID for the encounter type used when saving procedure results',
@@ -52,7 +47,6 @@ interface OrderReason {
 export type RadiologyConfig = {
   radiologyConceptSetUuid: string;
   radiologyConceptClassUuid: string;
-  radiologyAttachmentConceptUuid: string;
   procedureResultEncounterType: string;
   orders: {
     labOrderTypeUuid: string;

@@ -372,13 +372,3 @@ export interface Attachment {
   comment: string;
   dateTime: string;
 }
-
-export async function getAttachmentsByEncounter(encounterUuid: string, patientUuid: string) {
-  const abortController = new AbortController();
-  return openmrsFetch<{ results: Attachment[] }>(
-    `/ws/rest/v1/attachment?patient=${patientUuid}&encounter=${encounterUuid}`,
-    {
-      signal: abortController.signal,
-    },
-  );
-}
