@@ -21,3 +21,77 @@
 .errorDiv {
   color: red;
 }
+
+.attachmentSection {
+  margin-top: layout.$spacing-06;
+  margin-bottom: layout.$spacing-05;
+}
+
+.attachmentLabel {
+  margin-bottom: layout.$spacing-03;
+  font-weight: 600;
+}
+
+.attachmentDescription {
+  @include type.type-style('body-compact-01');
+  color: var(--cds-text-secondary);
+  margin-bottom: layout.$spacing-05;
+}
+
+.uploadError {
+  margin-bottom: layout.$spacing-05;
+}
+
+.attachmentList {
+  margin-top: layout.$spacing-05;
+  display: flex;
+  flex-direction: column;
+  gap: layout.$spacing-03;
+}
+
+.savedAttachmentSection {
+  margin-top: layout.$spacing-06;
+  padding: layout.$spacing-05;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+}
+
+.savedAttachmentTitle {
+  @include type.type-style('productive-heading-02');
+  margin-bottom: layout.$spacing-04;
+}
+
+.savedAttachmentList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: layout.$spacing-04;
+}
+
+.attachmentThumbnail {
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+  padding: layout.$spacing-03;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: var(--cds-border-strong);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: layout.$spacing-02;
+  }
+
+  .attachmentName {
+    @include type.type-style('label-01');
+    color: var(--cds-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

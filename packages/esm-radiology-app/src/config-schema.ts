@@ -11,6 +11,11 @@ export const configSchema = {
     _description: 'Radiology Concept Class UUID',
     _default: '8caa332c-efe4-4025-8b18-3398328e1323',
   },
+  procedureResultEncounterType: {
+    _type: Type.UUID,
+    _description: 'UUID for the encounter type used when saving procedure results',
+    _default: '99a7a6ba-59f4-484e-880d-01cbeaead62f',
+  },
   orders: {
     radiologyOrderTypeUuid: {
       _type: Type.UUID,
@@ -42,6 +47,7 @@ interface OrderReason {
 export type RadiologyConfig = {
   radiologyConceptSetUuid: string;
   radiologyConceptClassUuid: string;
+  procedureResultEncounterType: string;
   orders: {
     labOrderTypeUuid: string;
     labOrderableConcepts: Array<string>;

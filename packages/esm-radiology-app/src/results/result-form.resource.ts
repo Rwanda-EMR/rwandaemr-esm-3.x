@@ -353,8 +353,22 @@ export async function saveProcedureReport(reportPayload) {
   });
 
   if (updateResults.status === 201 || updateResults.status === 200) {
-    return await updateOrder(reportPayload.procedureOrder, {
+    const orderUpdateResponse = await updateOrder(reportPayload.procedureOrder, {
       fulfillerStatus: 'COMPLETED',
     });
+
+    // Return both the procedure results and order update response
+    return {
+      procedure: updateResults.data,
+      orderUpdate: orderUpdateResponse,
+    };
   }
+}
+
+export interface Attachment {
+  uuid: string;
+  bytesContentFamily: string;
+  bytesMimeType: string;
+  comment: string;
+  dateTime: string;
 }
