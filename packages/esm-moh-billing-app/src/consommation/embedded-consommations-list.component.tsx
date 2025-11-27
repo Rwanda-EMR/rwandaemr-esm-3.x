@@ -1232,7 +1232,7 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
 
         {/* Insurance details */}
         <div className={styles.insuranceDetailsSection}>
-          <GlobalBillInsuranceInfo globalBillId={globalBillId} />
+          <GlobalBillInsuranceInfo globalBillId={globalBillId} admission={admissionData} />
         </div>
 
         {consommationsWithItems && consommationsWithItems.length > 0 ? (

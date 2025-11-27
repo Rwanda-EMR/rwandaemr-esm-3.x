@@ -8,5 +8,6 @@
   "insuranceUpdatedSuccessfully": "Insurance \"{{name}}\" has been updated successfully",
   "insuranceCreatedSuccessfully": "Insurance \"{{name}}\" has been created successfully",
   "selectOrTypeInsuranceCategory": "Select or type insurance category",
-  "company": "Company"
+  "company": "Company",
+  "mainDiagnosis": "Main Diagnosis"
 }
