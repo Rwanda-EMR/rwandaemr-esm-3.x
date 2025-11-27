@@ -103,6 +103,25 @@
     {
       "name": "radiology-reject-reason-modal",
       "component": "radiologyRejectReasonModalComponent"
+    },
+    {
+      "name": "radiology-summary-dashboard",
+      "component": "radiologyPatientChartDashboardLink",
+      "slot": "patient-chart-dashboard-slot",
+      "online": true,
+      "offline": true,
+      "order": 6,
+      "meta": {
+        "slot": "patient-chart-radiology-dashboard-slot",
+        "path": "Radiology"
+      }
+    },
+    {
+      "name": "radiology-details-widget",
+      "component": "radiologyPatientSummary",
+      "slot": "patient-chart-radiology-dashboard-slot",
+      "online": true,
+      "offline": true
     }
   ],
   "workspaces": [

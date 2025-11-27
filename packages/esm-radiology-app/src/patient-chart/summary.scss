@@ -1,0 +1,86 @@
+@use '@carbon/layout';
+@use '@carbon/type';
+@use '@openmrs/esm-styleguide/src/vars' as *;
+
+.tableHeader {
+	@include type.type-style("label-01");
+	color: $text-02;
+	text-align: left;
+	padding: layout.$spacing-02 0;
+}
+
+.tableCells {
+	@include type.type-style("body-01");
+	color: $text-02;
+	padding: layout.$spacing-02 0;
+	vertical-align: middle;
+	word-break: break-word;
+}
+
+.container {
+	display: flex;
+	flex-direction: column;
+	gap: layout.$spacing-03;
+	padding: layout.$spacing-03;
+	background: #ffffff;
+	border-left: 0.125rem solid rgba($ui-03, 0.6);
+}
+
+.hiddenRow {
+	display: none;
+}
+
+.orderDetails {
+	display: flex;
+	flex-direction: column;
+	gap: layout.$spacing-02;
+
+	h1, h2, h3 {
+		@include type.type-style("heading-04");
+		margin: 0;
+	}
+
+	p {
+		@include type.type-style("body-02");
+		margin: 0;
+		color: $text-03;
+	}
+}
+
+.detailRow {
+	display: grid;
+	grid-template-columns: 0.35fr 0.65fr;
+	gap: layout.$spacing-03;
+	align-items: center;
+	padding: layout.$spacing-02 0;
+}
+
+.detailLabel {
+	@include type.type-style("body-02");
+	font-weight: 600;
+	color: $text-02;
+}
+
+.detailValue {
+	@include type.type-style("body-02");
+	color: $text-02;
+	word-break: break-word;
+}
+
+@media (max-width: 480px) {
+	.detailRow {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 720px) {
+	.tableHeader,
+	.tableCells {
+		@include type.type-style("body-02");
+	}
+
+	.container {
+		padding: layout.$spacing-02;
+	}
+}
+
