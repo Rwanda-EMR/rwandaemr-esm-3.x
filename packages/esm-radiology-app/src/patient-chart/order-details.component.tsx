@@ -1,0 +1,41 @@
+import React from 'react';
+import styles from './summary.scss';
+import { Order } from '@openmrs/esm-patient-common-lib';
+import { useTranslation } from 'react-i18next';
+
+interface OrderDetailsComponentProps {
+  order: any;
+}
+
+const OrderDetailsComponent: React.FC<OrderDetailsComponentProps> = ({ order }) => {
+  const { t } = useTranslation();
+  const procedure = order?.procedures?.[0] ?? {};
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.orderDetails}>
+        <div className={styles.detailRow}>
+          <div className={styles.detailLabel}>{t('procedureName', 'Procedure name')}</div>
+          <div className={styles.detailValue}>{order?.concept?.display || '-'}</div>
+        </div>
+
+        <div className={styles.detailRow}>
+          <div className={styles.detailLabel}>{t('procedureStatus', 'Procedure status')}</div>
+          <div className={styles.detailValue}>{procedure?.status || '-'}</div>
+        </div>
+
+        <div className={styles.detailRow}>
+          <div className={styles.detailLabel}>{t('procedureReport', 'Procedure report')}</div>
+          <div className={styles.detailValue}>{procedure?.procedureReport || '-'}</div>
+        </div>
+
+        <div className={styles.detailRow}>
+          <div className={styles.detailLabel}>{t('procedureReason', 'Procedure reason')}</div>
+          <div className={styles.detailValue}>{procedure?.procedureReason || '-'}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default OrderDetailsComponent;

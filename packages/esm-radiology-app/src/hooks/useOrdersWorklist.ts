@@ -3,14 +3,16 @@ import useSWR from 'swr';
 import { Result } from '../radiology-tabs/work-list/work-list.resource';
 import { RadiologyConfig } from '../config-schema';
 
-export function useOrdersWorklist(activatedOnOrAfterDate: string, fulfillerStatus: string) {
+export function useOrdersWorklist(activatedOnOrAfterDate: string, fulfillerStatus: string, patientUuid?: string) {
   const {
     orders: { radiologyOrderTypeUuid },
     radiologyConceptClassUuid,
   } = useConfig<RadiologyConfig>();
   const responseFormat =
     'custom:(uuid,orderNumber,patient:ref,concept:(uuid,display,conceptClass),action,careSetting,orderer:ref,urgency,instructions,bodySite,laterality,commentToFulfiller,procedures,display,fulfillerStatus,dateStopped,scheduledDate,dateActivated,fulfillerComment)';
-  const orderTypeParam = `orderTypes=${radiologyOrderTypeUuid}&activatedOnOrAfterDate=${activatedOnOrAfterDate}&isStopped=false&fulfillerStatus=${fulfillerStatus}&v=${responseFormat}`;
+  const orderTypeParam = patientUuid
+    ? `orderTypes=${radiologyOrderTypeUuid}&patient=${patientUuid}&activatedOnOrAfterDate=${activatedOnOrAfterDate}&isStopped=false&fulfillerStatus=${fulfillerStatus}&v=${responseFormat}`
+    : `orderTypes=${radiologyOrderTypeUuid}&activatedOnOrAfterDate=${activatedOnOrAfterDate}&isStopped=false&fulfillerStatus=${fulfillerStatus}&v=${responseFormat}`;
 
   const apiUrl = `/ws/rest/v1/order?${orderTypeParam}`;
 

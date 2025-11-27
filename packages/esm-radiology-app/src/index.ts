@@ -8,6 +8,8 @@ import radiologyInstructionsModal from './radiology-tabs/test-ordered/radiology-
 import ReviewOrderDialog from './radiology-tabs/review-ordered/review-radiology-report-dialog/review-radiology-report-dialog.component';
 import RadiologyOrderBasketPanelExtension from './form/radiology-orders/radiology-order-basket-panel/radiology-order-basket-panel.extension';
 import radiologyRejectReasonModal from './radiology-tabs/test-ordered/reject-order-dialog/radiology-reject-reason.component';
+import { dashboardMeta } from './dashboard.meta';
+import { createDashboardLink } from '@openmrs/esm-patient-common-lib';
 const moduleName = '@rwandaemr/esm-radiology-app';
 
 const options = {
@@ -45,5 +47,14 @@ export const radiologyRejectReasonModalComponent = getSyncLifecycle(radiologyRej
 
 export const addRadiologyOrderWorkspace = getAsyncLifecycle(
   () => import('./form/radiology-orders/add-radiology-order/add-radiology-order.workspace'),
+  options,
+);
+
+export const radiologyPatientSummary = getAsyncLifecycle(() => import('./patient-chart/summary-component'), options);
+
+export const radiologyPatientChartDashboardLink = getSyncLifecycle(
+  createDashboardLink({
+    ...dashboardMeta,
+  }),
   options,
 );
