@@ -5,12 +5,14 @@ import { showSnackbar } from '@openmrs/esm-framework';
 import Card from '../bill-list/card.component';
 import styles from '../bill-list/global-bill-list.scss';
 import { getInsuranceById, getGlobalBillById } from '../api/billing';
+import { Admission } from '../api/types';
 
 interface GlobalBillInsuranceInfoProps {
   globalBillId: string | null;
+  admission?: Admission;
 }
 
-const GlobalBillInsuranceInfo: React.FC<GlobalBillInsuranceInfoProps> = ({ globalBillId }) => {
+const GlobalBillInsuranceInfo: React.FC<GlobalBillInsuranceInfoProps> = ({ globalBillId, admission }) => {
   const { t } = useTranslation();
   const [insuranceData, setInsuranceData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -118,10 +120,16 @@ const GlobalBillInsuranceInfo: React.FC<GlobalBillInsuranceInfoProps> = ({ globa
           label: t('validity', 'Validity'),
           value: formatValidityDates(insuranceData.coverageStartDate, insuranceData.expirationDate),
         },
+        {
+          label: t('dischargeDate', 'Discharge Date'),
+          value:
+            admission?.dischargingDate !== null && admission?.dischargingDate !== undefined
+              ? new Date(admission.dischargingDate).toLocaleDateString()
+              : 'N/A',
+        },
       ],
     };
-  }, [insuranceData, t]);
-
+  }, [insuranceData, admission, t]);
   if (loading) {
     return (
       <div className={styles.sectionContainer}>
