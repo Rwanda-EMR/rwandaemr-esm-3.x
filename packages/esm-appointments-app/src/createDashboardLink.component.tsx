@@ -33,7 +33,7 @@ function DashboardExtension({ dashboardLinkConfig }: { dashboardLinkConfig: Dash
   );
 }
 
-export const createDashboardLink = (dashboardLinkConfig: DashboardLinkConfig) => () =>
+export const createHomePageDashboardLink = (dashboardLinkConfig: DashboardLinkConfig) => () =>
   (
     <BrowserRouter>
       <DashboardExtension dashboardLinkConfig={dashboardLinkConfig} />

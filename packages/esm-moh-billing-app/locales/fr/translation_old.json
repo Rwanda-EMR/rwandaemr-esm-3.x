@@ -9,5 +9,6 @@
   "insuranceCreatedSuccessfully": "Insurance \"{{name}}\" has been created successfully",
   "selectOrTypeInsuranceCategory": "Select or type insurance category",
   "company": "Company",
-  "mainDiagnosis": "Main Diagnosis"
+  "mainDiagnosis": "Main Diagnosis",
+  "action": "Action"
 }

@@ -6,7 +6,7 @@ import {
   registerBreadcrumbs,
 } from '@openmrs/esm-framework';
 import { configSchema } from './config-schema';
-import { createDashboardLink } from './createDashboardLink.component';
+import { createHomePageDashboardLink } from './createDashboardLink.component';
 import { dashboardMeta, appointmentCalendarDashboardMeta, patientChartDashboardMeta } from './dashboard.meta';
 import {
   cancelledAppointmentsPanelConfigSchema,
@@ -16,6 +16,7 @@ import {
   expectedAppointmentsPanelConfigSchema,
   missedAppointmentsPanelConfigSchema,
 } from './scheduled-appointments-config-schema';
+import { createDashboardLink } from '@openmrs/esm-patient-common-lib';
 
 const moduleName = '@rwandaemr/esm-appointments-app';
 
@@ -54,10 +55,10 @@ export function startupApp() {
 
 export const root = getAsyncLifecycle(() => import('./root.component'), options);
 
-export const appointmentsDashboardLink = getSyncLifecycle(createDashboardLink(dashboardMeta), options);
+export const appointmentsDashboardLink = getSyncLifecycle(createHomePageDashboardLink(dashboardMeta), options);
 
 export const appointmentsCalendarDashboardLink = getSyncLifecycle(
-  createDashboardLink(appointmentCalendarDashboardMeta),
+  createHomePageDashboardLink(appointmentCalendarDashboardMeta),
   options,
 );
 
@@ -78,10 +79,10 @@ export const earlyAppointments = getAsyncLifecycle(
 export const searchPatient = getAsyncLifecycle(() => import('./patient-search/patient-search.component'), options);
 
 // t('Appointments', 'Appointments')
-export const patientAppointmentsSummaryDashboardLink = getAsyncLifecycle(async () => {
-  const commonLib = await import('@openmrs/esm-patient-common-lib');
-  return { default: commonLib.createDashboardLink({ ...patientChartDashboardMeta, moduleName }) };
-}, options);
+export const patientAppointmentsSummaryDashboardLink = getSyncLifecycle(
+  createDashboardLink({ ...patientChartDashboardMeta }),
+  options,
+);
 
 export const patientAppointmentsDetailedSummary = getAsyncLifecycle(
   () => import('./patient-appointments/patient-appointments-detailed-summary.extension'),

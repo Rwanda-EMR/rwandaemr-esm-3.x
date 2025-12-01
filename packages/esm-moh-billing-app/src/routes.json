@@ -161,6 +161,12 @@
       "title": "Insurance",
       "component": "insuranceFormWorkspace",
       "type": "form"
+    },
+    {
+      "name": "transaction-form-workspace",
+      "title": "Transaction",
+      "component": "transactionsWorkspace",
+      "type": "form"
     }
   ],
   "modals": [
