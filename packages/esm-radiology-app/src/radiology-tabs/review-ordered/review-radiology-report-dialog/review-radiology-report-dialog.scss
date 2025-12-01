@@ -5,10 +5,35 @@
 
 .infoSection {
   margin-bottom: 2rem;
-
 }
 
 .modalBody {}
+
+.attachmentSection {
+  margin-top: layout.$spacing-05;
+  padding: layout.$spacing-05;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+}
+
+.attachmentLabel {
+  @include type.type-style('heading-compact-01');
+  margin-bottom: layout.$spacing-03;
+}
+
+.attachmentDescription {
+  @include type.type-style('body-compact-01');
+  color: #525252;
+  margin-bottom: layout.$spacing-05;
+}
+
+.attachmentList {
+  margin-top: layout.$spacing-05;
+}
+
+.uploadError {
+  margin-bottom: layout.$spacing-05;
+}
 
 :global(.cds--tooltip-trigger__wrapper) {
   // visibility: hidden;
