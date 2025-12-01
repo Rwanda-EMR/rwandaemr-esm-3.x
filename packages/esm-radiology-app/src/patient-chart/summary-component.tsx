@@ -109,7 +109,6 @@ const SummaryComponent: React.FC<SummaryComponentProps> = ({ patient }) => {
                           <TableExpandedRow colSpan={headers.length + 1}>
                             <div className={styles.container} key={i}>
                               <OrderDetailsComponent order={currentOrder} />
-                              <p>i am here</p>
                             </div>
                           </TableExpandedRow>
                         ) : (

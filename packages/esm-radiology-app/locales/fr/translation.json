@@ -30,6 +30,8 @@
   "procedureStatus": "Procedure status",
   "procedureReport": "Procedure Report",
   "procedureReason": "Procedure reason",
+  "scheduledDate": "Scheduled date",
+  "procedureAttachment": "Procedure attachment",
   "approvedOrders": "Approved Orders",
   "patientName": "Patient Name",
   "totalorders": "Total Orders",

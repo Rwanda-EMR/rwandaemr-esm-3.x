@@ -33,6 +33,16 @@ const OrderDetailsComponent: React.FC<OrderDetailsComponentProps> = ({ order }) 
           <div className={styles.detailLabel}>{t('procedureReason', 'Procedure reason')}</div>
           <div className={styles.detailValue}>{procedure?.procedureReason || '-'}</div>
         </div>
+        <div className={styles.detailRow}>
+          <div className={styles.detailLabel}>{t('scheduledDate', 'Scheduled date')}</div>
+          <div className={styles.detailValue}>
+            {procedure?.scheduledDate ? new Date(procedure.scheduledDate).toLocaleDateString() : '-'}
+          </div>
+        </div>
+        <div className={styles.detailRow}>
+          <div className={styles.detailLabel}>{t('procedureAttachment', 'Procedure attachment')}</div>
+          <div className={styles.detailValue}>{procedure?.procedureAttachment || '-'}</div>
+        </div>
       </div>
     </div>
   );
