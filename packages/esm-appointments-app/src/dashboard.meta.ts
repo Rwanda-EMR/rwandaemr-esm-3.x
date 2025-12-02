@@ -1,4 +1,5 @@
 import { Calendar } from '@carbon/react/icons';
+import { DashboardLinkConfig } from '@openmrs/esm-patient-common-lib';
 
 export const dashboardMeta = {
   name: 'appointments',
@@ -13,10 +14,9 @@ export const appointmentCalendarDashboardMeta = {
   renderIcon: Calendar,
 };
 
-export const patientChartDashboardMeta = {
+export const patientChartDashboardMeta: DashboardLinkConfig & { slot: string } = {
   slot: 'patient-chart-appointments-dashboard-slot',
-  columns: 1,
   title: 'Appointments',
   path: 'Appointments',
-  //icon: 'omrs-icon-event-schedule',
+  icon: 'omrs-icon-event-schedule',
 };

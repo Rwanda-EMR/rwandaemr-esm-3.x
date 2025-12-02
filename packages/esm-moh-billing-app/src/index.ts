@@ -121,3 +121,5 @@ export const insuranceServiceFormModal = getAsyncLifecycle(
   () => import('./billing-admin/insurance-service-form-modal.component'),
   options,
 );
+
+export const transactionsWorkspace = getAsyncLifecycle(() => import('./bill-tabs/transactions.workspace'), options);

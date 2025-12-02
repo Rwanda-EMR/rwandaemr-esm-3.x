@@ -31,13 +31,28 @@ export interface Transaction {
   }>;
 }
 
+export type MappedTransaction = {
+  id: string;
+  patientName?: string;
+  patientUuid?: string;
+  amount?: number;
+  collectedBy?: string;
+  reason?: string;
+  date?: string; // yyyy-mm-dd
+  billId?: string;
+  transactionId?: number;
+  patientAccount?: any;
+  collector?: any;
+  transactionDate?: string;
+};
+
 export interface TransactionResponse {
   results: Transaction[];
 }
 
 export function usePatientTransactions() {
-  const { data, isLoading, error } = useSWR<{ data: TransactionResponse }, Error>(
-    `${restBaseUrl}/mohbilling/transaction`,
+  const { data, isLoading, error, mutate } = useSWR<{ data: TransactionResponse }, Error>(
+    `${restBaseUrl}/mohbilling/transaction?v=custom:(transactionId,patientAccount:(patient:(uuid,person:(display,gender,age))),amount,reason,transactionDate,reason,collector:(person:(display,uuid)))`,
     openmrsFetch,
   );
 
@@ -45,6 +60,7 @@ export function usePatientTransactions() {
     transactions: data?.data?.results || [],
     isLoading,
     error,
+    mutateTransactionsList: mutate,
   };
 }
 
@@ -56,4 +72,14 @@ export async function fetchPatientByUuid(patientUuid: string) {
     console.error('Error fetching patient:', error);
     return null;
   }
+}
+
+export function saveTransaction(transaction: Partial<MappedTransaction>, id?: number) {
+  return openmrsFetch(`${restBaseUrl}/mohbilling/transaction/${id}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(transaction),
+  });
 }
