@@ -372,3 +372,17 @@ export interface Attachment {
   comment: string;
   dateTime: string;
 }
+
+export async function updateObsWithOrder(attachmentUuid: string, orderUuid: string) {
+  const abortController = new AbortController();
+  return openmrsFetch(`/ws/rest/v1/obs/${attachmentUuid}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    signal: abortController.signal,
+    body: {
+      order: orderUuid,
+    },
+  });
+}

@@ -28,7 +28,7 @@ import {
 } from '@openmrs/esm-framework';
 import { Result } from '../radiology-tabs/work-list/work-list.resource';
 import { useForm } from 'react-hook-form';
-import { saveProcedureReport, useGetOrderConceptByUuid } from './result-form.resource';
+import { saveProcedureReport, useGetOrderConceptByUuid, updateObsWithOrder } from './result-form.resource';
 import { type RadiologyConfig } from '../config-schema';
 import { readFileAsString } from './utils';
 
@@ -172,10 +172,23 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
               };
 
               const response = await createAttachment(patientUuid, uploadedFile);
+              const attachmentUuid = response.data.uuid;
+
+              try {
+                await updateObsWithOrder(attachmentUuid, order.uuid);
+              } catch (obsError) {
+                console.error('Failed to link attachment to order:', obsError);
+                showNotification({
+                  title: t('warningLinkingAttachment', 'Warning'),
+                  kind: 'warning',
+                  critical: false,
+                  description: t('attachmentNotLinkedToOrder', 'Attachment uploaded but could not be linked to order'),
+                });
+              }
 
               setAttachments((prev) => {
                 const updated = [...prev];
-                updated[index] = { ...updated[index], status: 'uploaded', uuid: response.data.uuid };
+                updated[index] = { ...updated[index], status: 'uploaded', uuid: attachmentUuid };
                 return updated;
               });
 
