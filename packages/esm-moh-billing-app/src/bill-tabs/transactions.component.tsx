@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, act } from 'react';
 import { useTranslation } from 'react-i18next';
-import { navigate, showToast } from '@openmrs/esm-framework';
+import { launchWorkspace, navigate, showToast } from '@openmrs/esm-framework';
 import {
   DataTable,
   Table,
@@ -39,7 +39,6 @@ interface Transactions {
 const TransactionsComponent: React.FC = () => {
   const { t } = useTranslation();
 
-  // Filter states
   const [amountFilter, setAmountFilter] = useState('');
   const [reasonFilter, setReasonFilter] = useState('');
   const [collectedByFilter, setCollectedByFilter] = useState('');
@@ -50,7 +49,12 @@ const TransactionsComponent: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [patientNames, setPatientNames] = useState<{ [uuid: string]: string }>({});
 
-  const { transactions, isLoading: admissionsLoading, error: admissionsError } = usePatientTransactions();
+  const {
+    transactions,
+    isLoading: admissionsLoading,
+    error: admissionsError,
+    mutateTransactionsList,
+  } = usePatientTransactions();
 
   const transformedTransactionBills: Transactions[] = useMemo(() => {
     if (!transactions || transactions.length === 0) {
@@ -58,7 +62,7 @@ const TransactionsComponent: React.FC = () => {
     }
 
     return transactions.map((transaction: Transaction) => ({
-      id: transaction.transactionId.toString(),
+      id: String(transaction.transactionId),
       patientName:
         patientNames[transaction.patientAccount.patient.uuid] ||
         transaction.patientAccount.patient.display ||
@@ -69,7 +73,8 @@ const TransactionsComponent: React.FC = () => {
       reason: transaction.reason,
       date: transaction.transactionDate.split('T')[0],
       billId: `TXN-${transaction.transactionId}`,
-      transactionId: transaction.transactionId,
+      transactionId:
+        typeof transaction.transactionId === 'number' ? transaction.transactionId : Number(transaction.transactionId),
     }));
   }, [transactions, patientNames]);
 
@@ -142,11 +147,16 @@ const TransactionsComponent: React.FC = () => {
     }
   };
 
-  const handleEditBill = (transactionId: number) => {
-    navigate({
-      to: `${window.getOpenmrsSpaBase()}home/billing/transaction/${transactionId}`,
-    });
-  };
+  const handleEditBill = useCallback(
+    (transaction: any) => {
+      launchWorkspace('transaction-form-workspace', {
+        workspaceTitle: t('editTransaction', 'Edit Transaction'),
+        transaction: transaction,
+        onSuccess: mutateTransactionsList,
+      });
+    },
+    [mutateTransactionsList, t],
+  );
 
   const headers = [
     { header: t('patientName', 'Patient Name'), key: 'patientName' },
@@ -154,7 +164,7 @@ const TransactionsComponent: React.FC = () => {
     { header: t('collectedBy', 'Collected By'), key: 'collectedBy' },
     { header: t('reason', 'Reason'), key: 'reason' },
     { header: t('date', 'Date'), key: 'date' },
-    { header: t('action', 'Action'), key: 'action' },
+    { header: t('actions', 'Actions'), key: 'actions' },
   ];
 
   const rows = filteredBills.map((bill) => ({
@@ -164,13 +174,13 @@ const TransactionsComponent: React.FC = () => {
     collectedBy: bill.collectedBy,
     reason: bill.reason,
     date: new Date(bill.date).toLocaleDateString(),
-    action: (
+    actions: (
       <Button
         kind="ghost"
         size="sm"
         renderIcon={Edit}
         iconDescription={t('editBill', 'Edit Bill')}
-        onClick={() => handleEditBill(bill.transactionId)}
+        onClick={() => handleEditBill(bill)}
       >
         {t('edit', 'Edit')}
       </Button>
@@ -313,6 +323,7 @@ const TransactionsComponent: React.FC = () => {
                     ))}
                   </TableRow>
                 ))}
+                ;
               </TableBody>
             </Table>
           )}
