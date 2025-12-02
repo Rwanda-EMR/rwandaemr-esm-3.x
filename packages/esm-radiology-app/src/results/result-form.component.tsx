@@ -172,7 +172,23 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
               };
 
               const response = await createAttachment(patientUuid, uploadedFile);
-              const attachmentUuid = response.data.uuid;
+              const attachmentUuid = response?.data?.uuid;
+
+              if (!attachmentUuid) {
+                console.error('Attachment uploaded but no UUID returned');
+                showNotification({
+                  title: t('warningUploadingAttachments', 'Warning'),
+                  kind: 'warning',
+                  critical: false,
+                  description: t('attachmentNotLinkedToOrder', 'Attachment uploaded but could not be linked to order'),
+                });
+                setAttachments((prev) => {
+                  const updated = [...prev];
+                  updated[index] = { ...updated[index], status: 'uploaded', uuid: undefined };
+                  return updated;
+                });
+                return response;
+              }
 
               try {
                 await updateObsWithOrder(attachmentUuid, order.uuid);
