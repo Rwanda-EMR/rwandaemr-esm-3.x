@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './summary.scss';
-import { Order } from '@openmrs/esm-patient-common-lib';
 import { useTranslation } from 'react-i18next';
+import { useAttachmentConceptsForPatient } from './attachments.resource';
 
 interface OrderDetailsComponentProps {
   order: any;
@@ -10,6 +10,7 @@ interface OrderDetailsComponentProps {
 const OrderDetailsComponent: React.FC<OrderDetailsComponentProps> = ({ order }) => {
   const { t } = useTranslation();
   const procedure = order?.procedures?.[0] ?? {};
+  const { attachments } = useAttachmentConceptsForPatient(order?.patient?.uuid, order?.uuid);
 
   return (
     <div className={styles.container}>
