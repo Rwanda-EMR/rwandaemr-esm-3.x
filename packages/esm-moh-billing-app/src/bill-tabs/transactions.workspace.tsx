@@ -2,18 +2,20 @@ import React, { useEffect } from 'react';
 import { TextInput, Button, Dropdown } from '@carbon/react';
 import styles from './transactions-workspace.scss';
 import { z } from 'zod';
-import { MappedTransaction, saveTransaction } from './transactions.resource';
-import { showSnackbar } from '@openmrs/esm-framework';
+import { MappedTransaction, saveTransaction, usePatientTransactions } from './transactions.resource';
+import { closeWorkspace, showSnackbar } from '@openmrs/esm-framework';
 import { useTranslation } from 'react-i18next';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { mutate } from 'swr';
 
 interface TransactionsWorkspaceProps {
   transaction: MappedTransaction | null | undefined;
   onSuccess?: () => void;
+  closeWorkspace: () => void;
 }
 
-const TransactionsWorkspace: React.FC<TransactionsWorkspaceProps> = ({ transaction, onSuccess }) => {
+const TransactionsWorkspace: React.FC<TransactionsWorkspaceProps> = ({ transaction, onSuccess, closeWorkspace }) => {
   const { t } = useTranslation();
   const transactionSchema = z.object({
     patientAccount: z
@@ -65,6 +67,7 @@ const TransactionsWorkspace: React.FC<TransactionsWorkspaceProps> = ({ transacti
     transactionDate: z.string().optional(),
     date: z.string().optional(),
   });
+  const { mutateTransactionsList } = usePatientTransactions();
 
   const parsed = transaction ? transactionSchema.safeParse(transaction) : ({ success: false } as const);
 
@@ -128,11 +131,13 @@ const TransactionsWorkspace: React.FC<TransactionsWorkspaceProps> = ({ transacti
     };
 
     try {
-      await saveTransaction(payload);
+      await saveTransaction(payload, transaction?.transactionId);
       showSnackbar({ kind: 'success', title: t('transactionSaved', 'Transaction Saved') });
       if (onSuccess) {
         onSuccess();
       }
+      closeWorkspace();
+      mutateTransactionsList();
     } catch (error) {
       showSnackbar({ kind: 'error', title: t('saveFailed', 'Save Failed') });
     }
@@ -212,6 +217,7 @@ const TransactionsWorkspace: React.FC<TransactionsWorkspaceProps> = ({ transacti
             if (onSuccess) {
               onSuccess();
             }
+            closeWorkspace();
           }}
           type="button"
         >

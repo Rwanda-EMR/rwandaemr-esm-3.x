@@ -74,8 +74,8 @@ export async function fetchPatientByUuid(patientUuid: string) {
   }
 }
 
-export function saveTransaction(transaction: Partial<MappedTransaction>) {
-  return openmrsFetch(`${restBaseUrl}/mohbilling/transaction/${transaction.transactionId}`, {
+export function saveTransaction(transaction: Partial<MappedTransaction>, id?: number) {
+  return openmrsFetch(`${restBaseUrl}/mohbilling/transaction/${id}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
