@@ -50,6 +50,8 @@
     "@openmrs/esm-patient-common-lib": "next",
     "@openmrs/esm-styleguide": "next",
     "@playwright/test": "^1.53.2",
+    "@rspack/cli": "^1.5.8",
+    "@rspack/core": "^1.5.8",
     "@swc/cli": "^0.1.57",
     "@swc/core": "^1.2.165",
     "@swc/jest": "^0.2.21",

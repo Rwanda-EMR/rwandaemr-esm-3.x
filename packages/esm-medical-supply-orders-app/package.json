@@ -2,7 +2,7 @@
   "name": "@rwandaemr/esm-medical-supply-orders-app",
   "version": "4.0.5",
   "description": "Medical Supply Orders app for KenyaEMR",
-  "browser": "dist/kenyaemr-esm-medical-supply-orders-app.js",
+  "browser": "dist/rwandaemr-esm-medical-supply-orders-app.js",
   "main": "src/index.ts",
   "source": true,
   "license": "MPL-2.0",
