@@ -18,7 +18,7 @@ const PatientVerification: React.FC<PatientVerificationProps> = ({ props }) => {
   const { t } = useTranslation();
   const [verificationCriteria, setVerificationCriteria] = useState({
     searchTerm: '',
-    identifierType: 'nid',
+    identifierType: 'PRIMARY_CARE_ID',
     countryCode: 'RW',
   });
   const [isLoadingSearch, setIsLoadingSearch] = useState(false);
@@ -29,8 +29,6 @@ const PatientVerification: React.FC<PatientVerificationProps> = ({ props }) => {
       const clientRegistryResponse = await searchClientRegistry(
         verificationCriteria.identifierType,
         verificationCriteria.searchTerm,
-        props.values.token,
-        verificationCriteria.countryCode,
       );
       setIsLoadingSearch(false);
 
