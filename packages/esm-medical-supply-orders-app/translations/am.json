@@ -1,0 +1,17 @@
+{
+  "additionalInstructions": "ተጨማሪ መመሪያዎች",
+  "discard": "ጣሉ",
+  "error": "ስህተት",
+  "medicalSupplyType": "የሕክምና አቅርቦት ዓይነት",
+  "orderActionDiscontinue": "አቁም",
+  "orderActionIncomplete": "ያልተሟላ",
+  "orderActionNew": "አዲስ",
+  "orderActionRenew": "አድስ",
+  "orderActionRevise": "አስተካክል",
+  "pleaseRequiredFields": "እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ",
+  "priority": "ቅድሚያ",
+  "quantity": "ብዛት",
+  "quantityUnits": "ብዛት ክፍሎች",
+  "removeFromBasket": "ከቅርጫት አስወግድ",
+  "saveOrder": "ትዕዛዝ አስቀምጥ"
+}
