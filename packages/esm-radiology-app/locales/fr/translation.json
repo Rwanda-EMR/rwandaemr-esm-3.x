@@ -32,6 +32,7 @@
   "procedureReason": "Procedure reason",
   "scheduledDate": "Scheduled date",
   "procedureAttachment": "Procedure attachment",
+  "viewAttachment": "View Attachment",
   "approvedOrders": "Approved Orders",
   "patientName": "Patient Name",
   "totalorders": "Total Orders",
