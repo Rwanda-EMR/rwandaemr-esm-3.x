@@ -40,10 +40,16 @@ const OrderDetailsComponent: React.FC<OrderDetailsComponentProps> = ({ order }) 
             {procedure?.scheduledDate ? new Date(procedure.scheduledDate).toLocaleDateString() : '-'}
           </div>
         </div>
-        <div className={styles.detailRow}>
-          <div className={styles.detailLabel}>{t('procedureAttachment', 'Procedure attachment')}</div>
-          <div className={styles.detailValue}>{procedure?.procedureAttachment || '-'}</div>
-        </div>
+        {attachments?.[0]?.value?.links?.uri && (
+          <div className={styles.detailRow}>
+            <div className={styles.detailLabel}>{t('procedureAttachment', 'Procedure attachment')}</div>
+            <div className={styles.detailValue}>
+              <a href={attachments?.[0]?.value?.links?.uri} download>
+                {t('viewAttachment', 'View attachment')}
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
