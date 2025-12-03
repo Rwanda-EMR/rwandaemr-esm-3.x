@@ -157,7 +157,6 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
       { key: 'due', header: t('dueAmount', 'Due Amount') },
       { key: 'paid', header: t('paid', 'Paid') },
       { key: 'status', header: t('status', 'Status') },
-      { key: 'actions', header: t('actions', 'Actions') },
     ],
     [t],
   );
@@ -564,7 +563,8 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
                               iconDescription={t('printGlobalBill', 'Print Global Bill')}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handlePrintGlobalBill(row.id, (row as any).rawData);
+                                const original = tableRows.find((r) => r.id === row.id)?.rawData;
+                                handlePrintGlobalBill(row.id, original);
                               }}
                               title={t('printGlobalBill', 'Print Global Bill')}
                             />
