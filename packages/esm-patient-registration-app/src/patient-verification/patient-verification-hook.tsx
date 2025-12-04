@@ -8,24 +8,21 @@ import {
   type FormValues,
 } from '../patient-registration/patient-registration.types';
 
-export function searchClientRegistry(
-  identifierType: string,
-  searchTerm: string,
-  token: string,
-  countryCode: string = 'KE',
-) {
-  const url = '/ws/module/rwandaprimarycare/findPatient/byDocument';
+export function searchClientRegistry(identifierType: string, searchTerm: string) {
+  const url = `/ws/rwandaprimarycare/findPatient/byDocument?documentNumber=${searchTerm}&documentType=${identifierType}`;
 
   return openmrsFetch(url, {
-    method: 'POST',
+    method: 'GET',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: {
-      documentNumber: searchTerm,
-      documentType: identifierType,
-    },
-  }).then((r) => r.json());
+  })
+    .then((r) => {
+      return r.json();
+    })
+    .catch((error) => {
+      throw new Error(`Client registry search failed: ${error}`);
+    });
 }
 
 export function savePatientToClientRegistry(formValues: FormValues) {
@@ -49,7 +46,6 @@ export async function handleSavePatientToClientRegistry(
         const searchResponse = await searchClientRegistry(
           'national-id',
           formValues.identifiers['nationalId'].identifierValue,
-          formValues.token,
         );
 
         // if client does not exists post client to registry
@@ -93,26 +89,6 @@ urlencoded.append('client_id', 'palladium.partner.client');
 urlencoded.append('client_secret', '28f95b2a');
 urlencoded.append('grant_type', 'client_credentials');
 urlencoded.append('scope', 'DHP.Gateway DHP.Partners');
-
-const swrFetcher = async (url) => {
-  const res = await fetch(url, {
-    method: 'POST',
-    body: urlencoded,
-    redirect: 'follow',
-  });
-
-  // If the status code is not in the range 200-299,
-  // we still try to parse and throw it.
-  if (!res.ok) {
-    const error = new Error('An error occurred while fetching the data.') as any;
-    // Attach extra info to the error object.
-    error.info = await res.json();
-    error.status = res.status;
-    throw error;
-  }
-
-  return res.json();
-};
 
 async function postToRegistry(
   formValues: FormValues,
