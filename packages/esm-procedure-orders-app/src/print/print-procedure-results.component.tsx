@@ -17,9 +17,7 @@ const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({ onClose, complete
   const [printError, setPrintError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const ref = useRef<HTMLDivElement>(null);
-  const handlePrint = useReactToPrint({
-    content: () => ref.current,
-  });
+  const handlePrint = useReactToPrint({ content: () => ref.current } as any);
 
   return (
     <>

@@ -28,7 +28,21 @@ const ActionButton: React.FC<ActionButtonProps> = ({ action, order, patientUuid 
   };
   switch (action.actionName) {
     case 'add-procedure-to-worklist-dialog':
-      return <OrderActionExtension order={order as unknown as Order} />;
+      return (
+        <Button
+          kind="primary"
+          onClick={() => {
+            const dispose = showModal(action.actionName, {
+              closeModal: () => dispose(),
+              order: order,
+            });
+          }}
+          size="md"
+          className={styles.actionButtons}
+        >
+          {t('pickProcedure', 'Pick Procedure')}
+        </Button>
+      );
 
     case 'postProcedureResultForm':
       return (

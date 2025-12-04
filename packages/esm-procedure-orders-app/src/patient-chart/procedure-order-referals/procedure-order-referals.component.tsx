@@ -179,7 +179,7 @@ const LaboratoryOrderReferalResults: React.FC<LaboratoryOrderReferalResultsProps
         onBeforeGetContentResolve.current = null;
         setIsPrinting(false);
       },
-    });
+    } as any);
 
     return (
       <div>

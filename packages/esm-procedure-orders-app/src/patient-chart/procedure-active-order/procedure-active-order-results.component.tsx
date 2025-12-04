@@ -170,7 +170,7 @@ const LaboratoryActiveTestOrderResults: React.FC<LaboratoryActiveTestOrderResult
         onBeforeGetContentResolve.current = null;
         setIsPrinting(false);
       },
-    });
+    } as any);
 
     return (
       <div>
