@@ -100,8 +100,15 @@ jobs:
       - name: Version
         run: yarn workspaces foreach --worktree --topological --exclude @rwandaemr/esm-3.x-apps version "$(node -e "console.log(require('semver').inc(require('./package.json').version, 'patch'))")-pre.${{ github.run_number }}"
 
+      - name: Upgrade npm to latest
+        run: npm install -g npm@latest
+
       - name: Publish all workspaces
-        run: yarn run ci:prepublish
+        run: |
+          echo "Using Node: $(node -v)"
+          echo "Using npm:  $(npm -v)"
+          echo "Running ci:prepublish"
+          yarn run ci:prepublish
 
   release:
     runs-on: ubuntu-latest
