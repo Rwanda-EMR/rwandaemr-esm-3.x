@@ -93,9 +93,7 @@ jobs:
         run: yarn workspaces foreach --worktree --topological --exclude @rwandaemr/esm-3.x-apps version "$(node -e "console.log(require('semver').inc(require('./package.json').version, 'patch'))")-pre.${{ github.run_number }}"
 
       - name: Publish all workspaces
-        run: yarn config set npmAuthToken "${NODE_AUTH_TOKEN}" && yarn run ci:prepublish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+        run: yarn run ci:prepublish
 
   release:
     runs-on: ubuntu-latest
@@ -114,9 +112,7 @@ jobs:
           node-version: 20
           registry-url: 'https://registry.npmjs.org'
       - run: yarn install --immutable
-      - run: yarn config set npmAuthToken "${NODE_AUTH_TOKEN}" &&  yarn npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+      - run: yarn npm publish
 
   deploy:
     runs-on: ubuntu-latest
