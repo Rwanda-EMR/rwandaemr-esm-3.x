@@ -1,17 +1,19 @@
 name: RwandaEMR o3 CI
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types:
+      - created
 
 env:
   E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
   E2E_USER_ADMIN_USERNAME: ${{ secrets.E2E_USER_ADMIN_USERNAME }}
   E2E_USER_ADMIN_PASSWORD: ${{ secrets.E2E_USER_ADMIN_PASSWORD }}
   E2E_LOGIN_DEFAULT_LOCATION_UUID: ${{ secrets.E2E_LOGIN_DEFAULT_LOCATION_UUID }}
-
-permissions:
-  id-token: write  # Required for OIDC
-  contents: read
 
 jobs:
   build:
@@ -29,10 +31,6 @@ jobs:
         with:
           path: '**/node_modules'
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-
-      # Ensure npm 11.5.1 or later is installed
-      - name: Update npm
-        run: npm install -g npm@latest
 
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -71,10 +69,6 @@ jobs:
           node-version: 20
           registry-url: 'https://registry.npmjs.org'
 
-      # Ensure npm 11.5.1 or later is installed
-      - name: Update npm
-        run: npm install -g npm@latest
-
       - name: Install dependencies
         run: yarn install --immutable
 
@@ -94,15 +88,10 @@ jobs:
       - name: Version
         run: yarn workspaces foreach --worktree --topological --exclude @rwandaemr/esm-3.x-apps version "$(node -e "console.log(require('semver').inc(require('./package.json').version, 'patch'))")-pre.${{ github.run_number }}"
 
-      - name: Upgrade npm to latest
-        run: npm install -g npm@latest
-
       - name: Publish all workspaces
-        run: |
-          echo "Using Node: $(node -v)"
-          echo "Using npm:  $(npm -v)"
-          echo "Running ci:prepublish"
-          yarn run ci:prepublish
+        run: yarn config set npmAuthToken "${NODE_AUTH_TOKEN}" && yarn run ci:prepublish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.RWANDAEMR_ESM_NPM_GRANULAR_ACCESS_TOKEN }}
 
   release:
     runs-on: ubuntu-latest
@@ -120,12 +109,10 @@ jobs:
         with:
           node-version: 20
           registry-url: 'https://registry.npmjs.org'
-      # Ensure npm 11.5.1 or later is installed
-      - name: Update npm
-        run: npm install -g npm@latest
-
       - run: yarn install --immutable
-      - run: yarn npm publish
+      - run: yarn config set npmAuthToken "${NODE_AUTH_TOKEN}" &&  yarn npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.RWANDAEMR_ESM_NPM_GRANULAR_ACCESS_TOKEN }}
 
   deploy:
     runs-on: ubuntu-latest

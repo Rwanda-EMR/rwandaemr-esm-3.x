@@ -2,7 +2,11 @@ name: E2E Tests
 
 on:
   push:
+    branches:
+      - nobranch
   pull_request:
+    branches:
+      - nobranch
 
 jobs:
   main:
