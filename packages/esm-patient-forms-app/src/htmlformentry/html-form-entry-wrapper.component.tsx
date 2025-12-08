@@ -40,13 +40,7 @@ const HtmlFormEntryWrapper: React.FC<HtmlFormEntryWrapperProps> = ({ closeWorksp
   return (
     <div>
       {isIframeLoading && <InlineLoading />}
-      <iframe
-        title="html-form-entry-iframe"
-        ref={iframeRef}
-        src={src}
-        className={styles.wrapper}
-        onLoad={onLoad}
-      ></iframe>
+      <iframe title="HTML Form Entry" ref={iframeRef} src={src} className={styles.wrapper} onLoad={onLoad}></iframe>
     </div>
   );
 };

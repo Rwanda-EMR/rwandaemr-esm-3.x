@@ -2,19 +2,19 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import debounce from 'lodash-es/debounce';
 import fuzzy from 'fuzzy';
+import { DataTableSkeleton, InlineLoading } from '@carbon/react';
 import { formatDatetime, useLayoutType, ResponsiveWrapper } from '@openmrs/esm-framework';
 import type { CompletedFormInfo, Form } from '../types';
 import FormsTable from './forms-table.component';
 import styles from './forms-list.scss';
-import { DataTableSkeleton, InlineLoading, Tile } from '@carbon/react';
 
 export type FormsListProps = {
-  completedForms?: Array<CompletedFormInfo>;
+  forms?: Array<CompletedFormInfo>;
   error?: any;
   sectionName?: string;
   handleFormOpen: (form: Form, encounterUuid: string) => void;
-  // Infinite scrolling props
-  onSearch?: (searchTerm: string) => void;
+  // Optional props to support infinite scrolling and parent controls
+  onSearch?: (query: string) => void;
   isValidating?: boolean;
   loadMore?: () => void;
   hasMore?: boolean;
@@ -29,33 +29,24 @@ export type FormsListProps = {
  */
 
 const FormsList: React.FC<FormsListProps> = ({
-  completedForms,
+  forms,
   error,
-  sectionName = 'forms',
+  sectionName,
   handleFormOpen,
   onSearch,
   isValidating,
   loadMore,
   hasMore,
   isLoading,
-  totalLoaded = 0,
-  enableInfiniteScrolling = false,
+  totalLoaded,
+  enableInfiniteScrolling,
 }) => {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
   const isTablet = useLayoutType() === 'tablet';
-  const [locale, setLocale] = useState(window.i18next.language ?? navigator.language);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (window.i18next?.on) {
-      const languageChanged = (lng: string) => setLocale(lng);
-      window.i18next.on('languageChanged', languageChanged);
-      return () => window.i18next.off('languageChanged', languageChanged);
-    }
-  }, []);
+  const [isSearching, setIsSearching] = useState(false);
 
   // Handle search with debounce
   const handleSearch = useMemo(
@@ -160,7 +151,7 @@ const FormsList: React.FC<FormsListProps> = ({
             containerRect.height < viewportHeight * 0.8 ||
             (loadMoreRef.current && loadMoreRef.current.getBoundingClientRect().top < viewportHeight) ||
             // Special condition for RFE forms - load more aggressively
-            (isRFESection && completedForms && completedForms.length < 20 && totalLoaded > completedForms.length);
+            (isRFESection && forms && forms.length < 20 && totalLoaded > forms.length);
 
           if (shouldLoadMore) {
             loadMore();
@@ -170,23 +161,23 @@ const FormsList: React.FC<FormsListProps> = ({
 
       return () => clearTimeout(timeoutId);
     }
-  }, [completedForms, enableInfiniteScrolling, hasMore, isValidating, loadMore, sectionName, totalLoaded]);
+  }, [forms, enableInfiniteScrolling, hasMore, isValidating, loadMore, sectionName, totalLoaded]);
 
   const filteredForms = useMemo(() => {
     // If using infinite scrolling with server-side search, don't filter client-side
     if (enableInfiniteScrolling && onSearch) {
-      return completedForms;
+      return forms;
     }
 
     if (!searchTerm) {
-      return completedForms;
+      return forms;
     }
 
     return fuzzy
-      .filter(searchTerm, completedForms, { extract: (formInfo) => formInfo.form.display ?? formInfo.form.name })
+      .filter(searchTerm, forms, { extract: (formInfo) => formInfo.form.display ?? formInfo.form.name })
       .sort((r1, r2) => r1.score - r2.score)
       .map((result) => result.original);
-  }, [completedForms, searchTerm, enableInfiniteScrolling, onSearch]);
+  }, [forms, searchTerm, enableInfiniteScrolling, onSearch]);
 
   const tableHeaders = useMemo(() => {
     return [
@@ -216,78 +207,71 @@ const FormsList: React.FC<FormsListProps> = ({
     [filteredForms],
   );
 
-  if (!completedForms && !error && (isLoading || isValidating)) {
+  if (!forms && !error && (isLoading || isValidating)) {
     return <DataTableSkeleton role="progressbar" />;
   }
 
-  const tableComponent = enableInfiniteScrolling ? (
-    <div className={styles.infiniteScrollContainer}>
-      <FormsTable
-        tableHeaders={tableHeaders}
-        tableRows={tableRows}
-        isTablet={isTablet}
-        handleSearch={onSearch ? onSearch : handleSearch}
-        handleFormOpen={handleFormOpen}
-        totalLoaded={totalLoaded}
-        isSearching={isSearching}
-      />
-
-      {/* Load more trigger */}
-      {hasMore && (
-        <div
-          ref={setLoadMoreRef}
-          className={styles.loadMoreTrigger}
-          data-testid="load-more-trigger"
-          style={{
-            minHeight: '200px',
-            padding: '20px',
-            visibility: 'visible',
-            margin: '20px 0',
-            border: '1px dashed #e0e0e0',
-            borderRadius: '4px',
-          }}
-        >
-          {isValidating ? (
-            <InlineLoading description={t('loadingMoreForms', 'Loading more forms...')} />
-          ) : (
-            <div style={{ minHeight: '50px', padding: '20px', textAlign: 'center' }}>
-              {t('scrollToLoadMore', 'Scroll to load more forms...')}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* End of results indicator */}
-      {!hasMore && completedForms && completedForms.length > 0 && (
-        <div className={styles.endOfResults}>
-          {t('allFormsLoaded', 'All forms loaded ({{count}} total)', { count: totalLoaded })}
-        </div>
-      )}
-    </div>
-  ) : (
-    <FormsTable
-      tableHeaders={tableHeaders}
-      tableRows={tableRows}
-      isTablet={isTablet}
-      handleSearch={handleSearch}
-      handleFormOpen={handleFormOpen}
-      totalLoaded={totalLoaded}
-      isSearching={isSearching}
-    />
-  );
-
-  if (sectionName === 'forms') {
-    return <ResponsiveWrapper>{tableComponent}</ResponsiveWrapper>;
-  } else {
-    return (
-      <ResponsiveWrapper>
+  return (
+    <ResponsiveWrapper>
+      {sectionName && (
         <div className={isTablet ? styles.tabletHeading : styles.desktopHeading}>
           <h4>{t(sectionName)}</h4>
         </div>
-        {tableComponent}
-      </ResponsiveWrapper>
-    );
-  }
+      )}
+      {enableInfiniteScrolling ? (
+        <div className={styles.infiniteScrollContainer}>
+          <FormsTable
+            tableHeaders={tableHeaders}
+            tableRows={tableRows}
+            isTablet={isTablet}
+            handleSearch={onSearch ? onSearch : handleSearch}
+            handleFormOpen={handleFormOpen}
+            isSearching={isSearching}
+          />
+
+          {/* Load more trigger */}
+          {hasMore && (
+            <div
+              ref={setLoadMoreRef}
+              className={styles.loadMoreTrigger}
+              data-testid="load-more-trigger"
+              style={{
+                minHeight: '200px',
+                padding: '20px',
+                visibility: 'visible',
+                margin: '20px 0',
+                border: '1px dashed #e0e0e0',
+                borderRadius: '4px',
+              }}
+            >
+              {isValidating ? (
+                <InlineLoading description={t('loadingMoreForms', 'Loading more forms...')} />
+              ) : (
+                <div style={{ minHeight: '50px', padding: '20px', textAlign: 'center' }}>
+                  {t('scrollToLoadMore', 'Scroll to load more forms...')}
+                </div>
+              )}
+            </div>
+          )}
+
+          {!hasMore && forms && forms.length > 0 && (
+            <div className={styles.endOfResults}>
+              {t('allFormsLoaded', 'All forms loaded ({{count}} total)', { count: totalLoaded })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <FormsTable
+          tableHeaders={tableHeaders}
+          tableRows={tableRows}
+          isTablet={isTablet}
+          handleSearch={handleSearch}
+          handleFormOpen={handleFormOpen}
+          isSearching={isSearching}
+        />
+      )}
+    </ResponsiveWrapper>
+  );
 };
 
 export default FormsList;
