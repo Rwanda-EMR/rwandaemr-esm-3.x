@@ -15,6 +15,10 @@ env:
   E2E_USER_ADMIN_PASSWORD: ${{ secrets.E2E_USER_ADMIN_PASSWORD }}
   E2E_LOGIN_DEFAULT_LOCATION_UUID: ${{ secrets.E2E_LOGIN_DEFAULT_LOCATION_UUID }}
 
+permissions:
+  id-token: write  # Required for OIDC
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
