@@ -48,7 +48,7 @@ function useProceduresConceptsSWR(labOrderableConcepts?: Array<string>) {
     return labOrderableConcepts
       ? (data as Array<ConceptResult>)?.flatMap((d) => d.data.setMembers)
       : (data as ConceptResults)?.data.setMembers ?? ([] as Concept[]);
-  }, [data, isLoading, error]);
+  }, [data, isLoading, error, labOrderableConcepts]);
 
   return {
     data: results,
@@ -83,7 +83,7 @@ export function useProceduresTypes(searchTerm = ''): UseProceduresType {
     return searchTerm && !isLoading && !error
       ? fuzzy.filter(searchTerm, testConcepts, { extract: (c) => c.label }).map((result) => result.original)
       : testConcepts;
-  }, [testConcepts, searchTerm]);
+  }, [testConcepts, searchTerm, error, isLoading]);
 
   return {
     testTypes: filteredTestTypes,
