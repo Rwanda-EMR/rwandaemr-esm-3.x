@@ -1,3 +1,4 @@
+import { Visit } from '@openmrs/esm-framework';
 import { type RadiologyOrderBasketItem } from '../../../types';
 import { type RadiologyType } from './useRadiologyTypes';
 
@@ -9,11 +10,12 @@ export const priorityOptions = [
 ];
 // TODO add priority option `{ value: "ON_SCHEDULED_DATE", label: "On scheduled date" }` once the form supports a date.
 
-export function createEmptyLabOrder(testType: RadiologyType, orderer: string): RadiologyOrderBasketItem {
+export function createEmptyLabOrder(testType: RadiologyType, orderer: string, visit: Visit): RadiologyOrderBasketItem {
   return {
     action: 'NEW',
     display: testType.label,
     testType,
     orderer,
+    visit,
   };
 }

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import classNames from 'classnames';
 import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import {
@@ -6,9 +6,8 @@ import {
   useLayoutType,
   useSession,
   useConfig,
-  DefaultWorkspaceProps,
   ExtensionSlot,
-  launchWorkspace,
+  launchWorkspace2,
 } from '@openmrs/esm-framework';
 import { careSettingUuid, prepRadiologyOrderPostData, useConceptById } from '../api';
 import {
@@ -38,24 +37,19 @@ import { BLEEDING_SITE } from '../../../utils/functions';
 
 export interface RadiologyOrderFormProps {
   initialOrder: RadiologyOrderBasketItem;
-  closeWorkspace: DefaultWorkspaceProps['closeWorkspace'];
-  closeWorkspaceWithSavedChanges: DefaultWorkspaceProps['closeWorkspaceWithSavedChanges'];
-  promptBeforeClosing: DefaultWorkspaceProps['promptBeforeClosing'];
+  patient: fhir.Patient;
+  closeWorkspace: () => void;
 }
 
-// Designs:
-//   https://app.zeplin.io/project/60d5947dd636aebbd63dce4c/screen/640b06c440ee3f7af8747620
-//   https://app.zeplin.io/project/60d5947dd636aebbd63dce4c/screen/640b06d286e0aa7b0316db4a
-export function RadiologyOrderForm({
-  initialOrder,
-  closeWorkspace,
-  closeWorkspaceWithSavedChanges,
-  promptBeforeClosing,
-}: RadiologyOrderFormProps) {
+const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: RadiologyOrderFormProps) => {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
   const session = useSession();
-  const { orders, setOrders } = useOrderBasket<RadiologyOrderBasketItem>('radiology', prepRadiologyOrderPostData);
+  const { orders, setOrders } = useOrderBasket<RadiologyOrderBasketItem>(
+    patient,
+    'radiology',
+    prepRadiologyOrderPostData,
+  );
   const { testTypes, isLoading: isLoadingTestTypes, error: errorLoadingTestTypes } = useRadiologyTypes();
   const [showErrorNotification, setShowErrorNotification] = useState(false);
 
@@ -116,35 +110,23 @@ export function RadiologyOrderForm({
       const orderIndex = existingOrder ? orders.indexOf(existingOrder) : orders.length;
       newOrders[orderIndex] = data;
       setOrders(newOrders);
-      closeWorkspaceWithSavedChanges({
-        onWorkspaceClose: () => launchWorkspace('order-basket'),
-      });
+      closeWorkspace();
+      launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
     },
-    [
-      session.currentProvider.uuid,
-      orders,
-      setOrders,
-      closeWorkspaceWithSavedChanges,
-      defaultValues.testType.conceptUuid,
-    ],
+    [session.currentProvider.uuid, orders, setOrders, defaultValues.testType.conceptUuid, closeWorkspace, patient],
   );
 
   const cancelOrder = useCallback(() => {
     setOrders((orders || []).filter((order) => order.testType.conceptUuid !== defaultValues.testType.conceptUuid));
-    closeWorkspace({
-      onWorkspaceClose: () => launchWorkspace('order-basket'),
-    });
-  }, [closeWorkspace, orders, setOrders, defaultValues]);
+    closeWorkspace();
+    launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
+  }, [closeWorkspace, orders, setOrders, defaultValues, patient]);
 
   const onError = (errors: FieldErrors<RadiologyOrderBasketItem>) => {
     if (errors) {
       setShowErrorNotification(true);
     }
   };
-
-  useEffect(() => {
-    promptBeforeClosing(() => isDirty);
-  }, [isDirty, promptBeforeClosing]);
 
   const [showScheduleDate, setShowScheduleDate] = useState(false);
 
@@ -368,7 +350,9 @@ export function RadiologyOrderForm({
       </Form>
     </>
   );
-}
+};
+
+export default RadiologyOrderForm;
 
 function InputWrapper({ children }) {
   const isTablet = useLayoutType() === 'tablet';
