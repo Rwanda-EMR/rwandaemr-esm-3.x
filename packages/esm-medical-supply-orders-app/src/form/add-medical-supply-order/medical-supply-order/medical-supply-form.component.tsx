@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import classNames from 'classnames';
-import { type DefaultPatientWorkspaceProps, useOrderBasket } from '@openmrs/esm-patient-common-lib';
+import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import {
   translateFrom,
   useLayoutType,
   useSession,
   useConfig,
   ExtensionSlot,
-  launchWorkspace,
+  launchWorkspace2,
 } from '@openmrs/esm-framework';
 import {
   Button,
@@ -36,24 +36,19 @@ import { useQuantityUnits } from '../../../hooks/useMedicalSupplyTypes';
 
 export interface MedicalSupplyOrderFormProps {
   initialOrder: MedicalSupplyOrderBasketItem;
-  closeWorkspace: DefaultPatientWorkspaceProps['closeWorkspace'];
-  closeWorkspaceWithSavedChanges: DefaultPatientWorkspaceProps['closeWorkspaceWithSavedChanges'];
-  promptBeforeClosing: DefaultPatientWorkspaceProps['promptBeforeClosing'];
+  patient: fhir.Patient;
+  closeWorkspace: () => void;
 }
 
 // Designs:
 //   https://app.zeplin.io/project/60d5947dd636aebbd63dce4c/screen/640b06c440ee3f7af8747620
 //   https://app.zeplin.io/project/60d5947dd636aebbd63dce4c/screen/640b06d286e0aa7b0316db4a
-export function MedicalSupplyOrderForm({
-  initialOrder,
-  closeWorkspace,
-  closeWorkspaceWithSavedChanges,
-  promptBeforeClosing,
-}: MedicalSupplyOrderFormProps) {
+export function MedicalSupplyOrderForm({ initialOrder, patient, closeWorkspace }: MedicalSupplyOrderFormProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
   const session = useSession();
   const { orders, setOrders } = useOrderBasket<MedicalSupplyOrderBasketItem>(
+    patient,
     'medicalsupply',
     prepMedicalSupplyOrderPostData,
   );
@@ -112,29 +107,23 @@ export function MedicalSupplyOrderForm({
       const orderIndex = existingOrder ? orders.indexOf(existingOrder) : orders.length;
       newOrders[orderIndex] = data;
       setOrders(newOrders);
-      closeWorkspaceWithSavedChanges({
-        onWorkspaceClose: () => launchWorkspace('order-basket'),
-      });
+      closeWorkspace();
+      launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
     },
-    [orders, setOrders, session?.currentProvider?.uuid, defaultValues, closeWorkspaceWithSavedChanges],
+    [orders, setOrders, session?.currentProvider?.uuid, defaultValues, closeWorkspace, patient],
   );
 
   const cancelOrder = useCallback(() => {
     setOrders(orders.filter((order) => order.testType.conceptUuid !== defaultValues.testType.conceptUuid));
-    closeWorkspace({
-      onWorkspaceClose: () => launchWorkspace('order-basket'),
-    });
-  }, [closeWorkspace, orders, setOrders, defaultValues]);
+    closeWorkspace();
+    launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
+  }, [closeWorkspace, orders, setOrders, defaultValues, patient]);
 
   const onError = (errors: FieldErrors<MedicalSupplyOrderBasketItem>) => {
     if (errors) {
       setShowErrorNotification(true);
     }
   };
-
-  useEffect(() => {
-    promptBeforeClosing(() => isDirty);
-  }, [isDirty, promptBeforeClosing]);
 
   return (
     <>
