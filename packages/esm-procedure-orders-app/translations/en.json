@@ -86,6 +86,7 @@
   "performer": "Performer",
   "pickedAnOrder": "Picked an order",
   "pickPatient": "Pick Order Request",
+  "pickProcedure": "Pick Procedure",
   "pickProcedureOrder": "Pick Procedure Order",
   "pickProcedureRequest": "Pick Procedure Request",
   "pickRequest": "Pick Request",
