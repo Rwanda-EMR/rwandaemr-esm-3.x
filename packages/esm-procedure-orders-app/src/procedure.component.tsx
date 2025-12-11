@@ -12,7 +12,6 @@ const Procedure: React.FC = () => {
 
   return (
     <div className={`omrs-main-content`}>
-      <ProcedureHeader />
       <ProcedureOrdersList />
     </div>
   );

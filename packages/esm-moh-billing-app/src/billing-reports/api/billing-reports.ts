@@ -716,3 +716,142 @@ export async function fetchAllDepositsReport(
 
   return allResults;
 }
+
+// Clinical Detailed Report API functions
+export interface ClinicalDetailedReportRow {
+  id: number;
+  patient_id: number;
+  given_name: string;
+  family_name: string;
+  household_name: string;
+  gender: string;
+  birth_date: number;
+  age: number;
+  age_at_encounter: number;
+  weight: number | null;
+  height: number | null;
+  temperature: number | null;
+  country: string;
+  province: string;
+  district: string;
+  sector: string;
+  cell: string;
+  umudugudu: string | null;
+  case_status: string | null;
+  catchment_area: string | null;
+  encounter_datetime: number[] | null;
+  chief_complaint: string | null;
+  treatment: string | null;
+  provider_name: string | null;
+  visit_type: string | null;
+  primary_diagnosis: string | null;
+  secondary_diagnosis: string | null;
+  presumptive_diagnosis: string | null;
+  admission_service: string | null;
+  insurance: string | null;
+  type_of_discharge: string | null;
+  department: string | null;
+}
+
+export async function fetchClinicalDetailedReport(
+  patientIdentifier: string = '',
+  startDate: string = '',
+  endDate: string = '',
+  insurance: string = '',
+  page_number = 1,
+  page_size = 50,
+) {
+  const params: Record<string, string> = {
+    report_id: 'clinical_detailed_report',
+    page_number: String(page_number),
+    page_size: String(page_size),
+  };
+
+  // Add optional parameters only if they have values
+  if (patientIdentifier) {
+    params.patient_identifier = patientIdentifier;
+  }
+  if (startDate) {
+    params.start_date = formatToYMD(startDate);
+  }
+  if (endDate) {
+    params.end_date = formatToYMD(endDate);
+  }
+  if (insurance) {
+    params.insurance = insurance;
+  }
+
+  const searchParams = new URLSearchParams(params);
+
+  try {
+    const { data } = await openmrsFetch(`${BASE_MAMBA_API}?${searchParams.toString()}`);
+
+    if (!data || typeof data !== 'object') {
+      console.error('Unexpected API response:', data);
+      return {
+        results: [],
+        total: 0,
+      };
+    }
+
+    // Transform the nested record structure to flat objects
+    const transformedResults =
+      data.results?.map((item: any) => {
+        const flatRecord: any = { serialId: item.serialId };
+
+        item.record?.forEach((field: any) => {
+          flatRecord[field.column] = field.value;
+        });
+
+        return flatRecord as ClinicalDetailedReportRow;
+      }) || [];
+
+    return {
+      results: transformedResults,
+      total: data.pagination?.totalRecords || 0,
+    };
+  } catch (error) {
+    console.error('Failed to fetch clinical detailed report:', error);
+    return {
+      results: [],
+      total: 0,
+    };
+  }
+}
+
+export async function fetchAllClinicalDetailedReport(
+  patientIdentifier: string = '',
+  startDate: string = '',
+  endDate: string = '',
+  insurance: string = '',
+  pageSize = 100,
+): Promise<ClinicalDetailedReportRow[]> {
+  let allResults: ClinicalDetailedReportRow[] = [];
+  let currentPage = 1;
+  let total = 0;
+  let done = false;
+
+  while (!done) {
+    const { results, total: newTotal } = await fetchClinicalDetailedReport(
+      patientIdentifier,
+      startDate,
+      endDate,
+      insurance,
+      currentPage,
+      pageSize,
+    );
+
+    if (currentPage === 1) {
+      total = newTotal;
+    }
+
+    allResults = allResults.concat(results);
+    currentPage++;
+
+    if (allResults.length >= total || results.length === 0) {
+      done = true;
+    }
+  }
+
+  return allResults;
+}
