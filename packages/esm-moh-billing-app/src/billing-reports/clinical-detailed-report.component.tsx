@@ -46,7 +46,6 @@ const ClinicalDetailedReport: React.FC = () => {
   const [hasSearched, setHasSearched] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<FilterData | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [insuranceOptions, setInsuranceOptions] = useState<{ label: string; value: number }[]>([]);
   const [pagination, setPagination] = useState({
     currentPage: 1,
     pageSize: 50,
@@ -54,67 +53,22 @@ const ClinicalDetailedReport: React.FC = () => {
     totalPages: 1,
   });
 
-  // Fetch insurance companies on component mount
-  useEffect(() => {
-    const fetchInsuranceCompanies = async () => {
-      try {
-        const insurances = await getInsurances();
-        const options = insurances.map((insurance) => ({
-          label: insurance.name,
-          value: insurance.insuranceId,
-        }));
-        setInsuranceOptions(options);
-      } catch (error) {
-        console.error('Error fetching insurance companies:', error);
-        showSnackbar({
-          title: t('errorFetchingInsurances', 'Failed to load insurance companies.'),
-          kind: 'error',
-        });
-      }
-    };
-
-    fetchInsuranceCompanies();
-  }, [t]);
-
-  const formatDate = (timestamp: number | number[] | null) => {
-    if (!timestamp) {
-      return 'N/A';
-    }
-
-    // Handle array format [year, month, day, hour, minute]
-    if (Array.isArray(timestamp)) {
-      const [year, month, day] = timestamp;
-      return dayjs(new Date(year, month - 1, day)).format('DD/MM/YYYY');
-    }
-
-    // Handle timestamp in milliseconds
-    return dayjs(timestamp).format('DD/MM/YYYY');
-  };
+  const insuranceOptions = useInsuranceOptions(t);
 
   const handleSearch = async (formData: Record<string, any>) => {
-    const filters: FilterData = {
-      patientIdentifier: formData.patientIdentifier?.trim(),
-      startDate: formData.startDate,
-      endDate: formData.endDate,
-      insurance: formData.insurance,
-    };
-
+    const filters = buildFilterData(formData);
     setCurrentFilters(filters);
     setHasSearched(true);
     setErrorMessage(null);
-
     setLoading(true);
-    try {
-      const startDateStr = filters.startDate ? filters.startDate.toISOString().split('T')[0] : '';
-      const endDateStr = filters.endDate ? filters.endDate.toISOString().split('T')[0] : '';
-      const insuranceStr = filters.insurance ? String(filters.insurance) : '';
-      const patientIdStr = filters.patientIdentifier || '';
 
+    try {
+      const filterStrings = convertFiltersToStrings(filters);
       const response = await fetchClinicalDetailedReport(
-        patientIdStr,
-        startDateStr,
-        endDateStr,
-        insuranceStr,
+        filterStrings.patientIdStr,
+        filterStrings.startDateStr,
+        filterStrings.endDateStr,
+        filterStrings.insuranceStr,
         1,
         pagination.pageSize,
       );
@@ -135,16 +89,7 @@ const ClinicalDetailedReport: React.FC = () => {
         });
       }
     } catch (error) {
-      console.error('Error fetching clinical detailed report:', error);
-      const errorMsg =
-        error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load clinical detailed report.');
-      setErrorMessage(errorMsg);
-      setReportData([]);
-      showSnackbar({
-        title: t('errorFetchingReport', 'Failed to load clinical detailed report.'),
-        subtitle: errorMsg,
-        kind: 'error',
-      });
+      handleError(error, t, setErrorMessage, setReportData);
     } finally {
       setLoading(false);
     }
@@ -154,18 +99,15 @@ const ClinicalDetailedReport: React.FC = () => {
     if (!currentFilters) {
       return;
     }
+
     setLoading(true);
     try {
-      const startDateStr = currentFilters.startDate ? currentFilters.startDate.toISOString().split('T')[0] : '';
-      const endDateStr = currentFilters.endDate ? currentFilters.endDate.toISOString().split('T')[0] : '';
-      const insuranceStr = currentFilters.insurance ? String(currentFilters.insurance) : '';
-      const patientIdStr = currentFilters.patientIdentifier || '';
-
+      const filterStrings = convertFiltersToStrings(currentFilters);
       const response = await fetchClinicalDetailedReport(
-        patientIdStr,
-        startDateStr,
-        endDateStr,
-        insuranceStr,
+        filterStrings.patientIdStr,
+        filterStrings.startDateStr,
+        filterStrings.endDateStr,
+        filterStrings.insuranceStr,
         page,
         pageSize,
       );
@@ -196,12 +138,13 @@ const ClinicalDetailedReport: React.FC = () => {
     }
 
     try {
-      const startDateStr = currentFilters.startDate ? currentFilters.startDate.toISOString().split('T')[0] : '';
-      const endDateStr = currentFilters.endDate ? currentFilters.endDate.toISOString().split('T')[0] : '';
-      const insuranceStr = currentFilters.insurance ? String(currentFilters.insurance) : '';
-      const patientIdStr = currentFilters.patientIdentifier || '';
-
-      const allData = await fetchAllClinicalDetailedReport(patientIdStr, startDateStr, endDateStr, insuranceStr);
+      const filterStrings = convertFiltersToStrings(currentFilters);
+      const allData = await fetchAllClinicalDetailedReport(
+        filterStrings.patientIdStr,
+        filterStrings.startDateStr,
+        filterStrings.endDateStr,
+        filterStrings.insuranceStr,
+      );
 
       if (allData.length === 0) {
         showSnackbar({
@@ -212,59 +155,9 @@ const ClinicalDetailedReport: React.FC = () => {
         return;
       }
 
-      const exportData = allData.map((row, index) => ({
-        No: index + 1,
-        'Patient ID': row.patient_id,
-        'Given Name': row.given_name || '',
-        'Family Name': row.family_name || '',
-        'Household Name': row.household_name || '',
-        Gender: row.gender || '',
-        'Birth Date': formatDate(row.birth_date),
-        Age: row.age || '',
-        'Age at Encounter': row.age_at_encounter || '',
-        Weight: row.weight ?? '',
-        Height: row.height ?? '',
-        Temperature: row.temperature ?? '',
-        Country: row.country || '',
-        Province: row.province || '',
-        District: row.district || '',
-        Sector: row.sector || '',
-        Cell: row.cell || '',
-        Umudugudu: row.umudugudu || '',
-        'Case Status': row.case_status || '',
-        'Catchment Area': row.catchment_area || '',
-        'Encounter Date': formatDate(row.encounter_datetime),
-        'Chief Complaint': row.chief_complaint || '',
-        Treatment: row.treatment || '',
-        'Provider Name': row.provider_name || '',
-        'Visit Type': row.visit_type || '',
-        'Primary Diagnosis': row.primary_diagnosis || '',
-        'Secondary Diagnosis': row.secondary_diagnosis || '',
-        'Presumptive Diagnosis': row.presumptive_diagnosis || '',
-        'Admission Service': row.admission_service || '',
-        Insurance: row.insurance || '',
-        'Type of Discharge': row.type_of_discharge || '',
-        Department: row.department || '',
-      }));
-
-      const ws = XLSX.utils.json_to_sheet(exportData);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Clinical Detailed Report');
-
-      // Generate filename with applied filters
-      const filenameParts = ['Clinical-Detailed-Report'];
-      if (patientIdStr) {
-        filenameParts.push(`Patient-${patientIdStr}`);
-      }
-      if (startDateStr) {
-        filenameParts.push(`From-${startDateStr}`);
-      }
-      if (endDateStr) {
-        filenameParts.push(`To-${endDateStr}`);
-      }
-      const filename = `${filenameParts.join('-')}.xlsx`;
-
-      XLSX.writeFile(wb, filename);
+      const exportData = prepareExportData(allData);
+      const filename = generateExportFilename(filterStrings);
+      exportToExcel(exportData, filename);
 
       showSnackbar({
         title: t('exportSuccess', 'Export Successful'),
@@ -315,28 +208,7 @@ const ClinicalDetailedReport: React.FC = () => {
     { key: 'department', header: t('department', 'Department') },
   ];
 
-  const rows = reportData.map((row) => ({
-    ...row,
-    id: row.id.toString(),
-    encounter_datetime: formatDate(row.encounter_datetime),
-    birth_date: formatDate(row.birth_date),
-    weight: row.weight ?? 'N/A',
-    height: row.height ?? 'N/A',
-    temperature: row.temperature ?? 'N/A',
-    household_name: row.household_name || 'N/A',
-    case_status: row.case_status || 'N/A',
-    chief_complaint: row.chief_complaint || 'N/A',
-    treatment: row.treatment || 'N/A',
-    provider_name: row.provider_name || 'N/A',
-    visit_type: row.visit_type || 'N/A',
-    primary_diagnosis: row.primary_diagnosis || 'N/A',
-    secondary_diagnosis: row.secondary_diagnosis || 'N/A',
-    presumptive_diagnosis: row.presumptive_diagnosis || 'N/A',
-    admission_service: row.admission_service || 'N/A',
-    insurance: row.insurance || 'N/A',
-    type_of_discharge: row.type_of_discharge || 'N/A',
-    department: row.department || 'N/A',
-  }));
+  const rows = transformReportDataToRows(reportData);
 
   return (
     <div className={styles.reportContainer}>
@@ -438,3 +310,195 @@ const ClinicalDetailedReport: React.FC = () => {
 };
 
 export default ClinicalDetailedReport;
+
+// ==================== Hooks ====================
+
+/**
+ * Custom hook to fetch and manage insurance options
+ */
+function useInsuranceOptions(t: (key: string, fallback: string) => string) {
+  const [insuranceOptions, setInsuranceOptions] = useState<{ label: string; value: number }[]>([]);
+
+  useEffect(() => {
+    const fetchInsuranceCompanies = async () => {
+      try {
+        const insurances = await getInsurances();
+        const options = insurances.map((insurance) => ({
+          label: insurance.name,
+          value: insurance.insuranceId,
+        }));
+        setInsuranceOptions(options);
+      } catch (error) {
+        console.error('Error fetching insurance companies:', error);
+        showSnackbar({
+          title: t('errorFetchingInsurances', 'Failed to load insurance companies.'),
+          kind: 'error',
+        });
+      }
+    };
+
+    fetchInsuranceCompanies();
+  }, [t]);
+
+  return insuranceOptions;
+}
+
+// ==================== Utility Functions ====================
+
+/**
+ * Formats timestamp or date array to DD/MM/YYYY format
+ */
+function formatDate(timestamp: number | number[] | null): string {
+  if (!timestamp) {
+    return 'N/A';
+  }
+
+  // Handle array format [year, month, day, hour, minute]
+  if (Array.isArray(timestamp)) {
+    const [year, month, day] = timestamp;
+    return dayjs(new Date(year, month - 1, day)).format('DD/MM/YYYY');
+  }
+
+  // Handle timestamp in milliseconds
+  return dayjs(timestamp).format('DD/MM/YYYY');
+}
+
+/**
+ * Builds FilterData object from form data
+ */
+function buildFilterData(formData: Record<string, any>): FilterData {
+  return {
+    patientIdentifier: formData.patientIdentifier?.trim(),
+    startDate: formData.startDate,
+    endDate: formData.endDate,
+    insurance: formData.insurance,
+  };
+}
+
+/**
+ * Converts filter data to API-compatible string formats
+ */
+function convertFiltersToStrings(filters: FilterData) {
+  return {
+    startDateStr: filters.startDate ? filters.startDate.toISOString().split('T')[0] : '',
+    endDateStr: filters.endDate ? filters.endDate.toISOString().split('T')[0] : '',
+    insuranceStr: filters.insurance ? String(filters.insurance) : '',
+    patientIdStr: filters.patientIdentifier || '',
+  };
+}
+
+/**
+ * Handles API errors and displays appropriate notifications
+ */
+function handleError(
+  error: any,
+  t: (key: string, fallback: string) => string,
+  setErrorMessage: (msg: string) => void,
+  setReportData: (data: any[]) => void,
+) {
+  console.error('Error fetching clinical detailed report:', error);
+  const errorMsg =
+    error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load clinical detailed report.');
+  setErrorMessage(errorMsg);
+  setReportData([]);
+  showSnackbar({
+    title: t('errorFetchingReport', 'Failed to load clinical detailed report.'),
+    subtitle: errorMsg,
+    kind: 'error',
+  });
+}
+
+/**
+ * Transforms report data to table rows with formatted values
+ */
+function transformReportDataToRows(reportData: ClinicalDetailedReportRow[]) {
+  return reportData.map((row) => ({
+    ...row,
+    id: row.id.toString(),
+    encounter_datetime: formatDate(row.encounter_datetime),
+    birth_date: formatDate(row.birth_date),
+    weight: row.weight ?? 'N/A',
+    height: row.height ?? 'N/A',
+    temperature: row.temperature ?? 'N/A',
+    household_name: row.household_name || 'N/A',
+    case_status: row.case_status || 'N/A',
+    chief_complaint: row.chief_complaint || 'N/A',
+    treatment: row.treatment || 'N/A',
+    provider_name: row.provider_name || 'N/A',
+    visit_type: row.visit_type || 'N/A',
+    primary_diagnosis: row.primary_diagnosis || 'N/A',
+    secondary_diagnosis: row.secondary_diagnosis || 'N/A',
+    presumptive_diagnosis: row.presumptive_diagnosis || 'N/A',
+    admission_service: row.admission_service || 'N/A',
+    insurance: row.insurance || 'N/A',
+    type_of_discharge: row.type_of_discharge || 'N/A',
+    department: row.department || 'N/A',
+  }));
+}
+
+/**
+ * Prepares data for Excel export
+ */
+function prepareExportData(allData: ClinicalDetailedReportRow[]) {
+  return allData.map((row, index) => ({
+    No: index + 1,
+    'Patient ID': row.patient_id,
+    'Given Name': row.given_name || '',
+    'Family Name': row.family_name || '',
+    'Household Name': row.household_name || '',
+    Gender: row.gender || '',
+    'Birth Date': formatDate(row.birth_date),
+    Age: row.age || '',
+    'Age at Encounter': row.age_at_encounter || '',
+    Weight: row.weight ?? '',
+    Height: row.height ?? '',
+    Temperature: row.temperature ?? '',
+    Country: row.country || '',
+    Province: row.province || '',
+    District: row.district || '',
+    Sector: row.sector || '',
+    Cell: row.cell || '',
+    Umudugudu: row.umudugudu || '',
+    'Case Status': row.case_status || '',
+    'Catchment Area': row.catchment_area || '',
+    'Encounter Date': formatDate(row.encounter_datetime),
+    'Chief Complaint': row.chief_complaint || '',
+    Treatment: row.treatment || '',
+    'Provider Name': row.provider_name || '',
+    'Visit Type': row.visit_type || '',
+    'Primary Diagnosis': row.primary_diagnosis || '',
+    'Secondary Diagnosis': row.secondary_diagnosis || '',
+    'Presumptive Diagnosis': row.presumptive_diagnosis || '',
+    'Admission Service': row.admission_service || '',
+    Insurance: row.insurance || '',
+    'Type of Discharge': row.type_of_discharge || '',
+    Department: row.department || '',
+  }));
+}
+
+/**
+ * Generates filename based on applied filters
+ */
+function generateExportFilename(filterStrings: ReturnType<typeof convertFiltersToStrings>): string {
+  const filenameParts = ['Clinical-Detailed-Report'];
+  if (filterStrings.patientIdStr) {
+    filenameParts.push(`Patient-${filterStrings.patientIdStr}`);
+  }
+  if (filterStrings.startDateStr) {
+    filenameParts.push(`From-${filterStrings.startDateStr}`);
+  }
+  if (filterStrings.endDateStr) {
+    filenameParts.push(`To-${filterStrings.endDateStr}`);
+  }
+  return `${filenameParts.join('-')}.xlsx`;
+}
+
+/**
+ * Exports data to Excel file
+ */
+function exportToExcel(exportData: any[], filename: string) {
+  const ws = XLSX.utils.json_to_sheet(exportData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Clinical Detailed Report');
+  XLSX.writeFile(wb, filename);
+}
