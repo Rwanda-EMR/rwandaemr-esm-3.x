@@ -1,5 +1,6 @@
 {
   "tabletOverlay": "Tablet overlay",
+  "addRadiologyOrder": "Add Radiology Order",
   "backToOrderBasket": "Back to order basket",
   "errorLoadingTestTypes": "Error occured when loading test types",
   "tryReopeningTheForm": "Please try launching the form again",

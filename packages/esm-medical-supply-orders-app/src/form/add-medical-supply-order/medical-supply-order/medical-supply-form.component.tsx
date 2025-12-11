@@ -7,7 +7,7 @@ import {
   useSession,
   useConfig,
   ExtensionSlot,
-  launchWorkspace2,
+  Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import {
   Button,
@@ -37,7 +37,7 @@ import { useQuantityUnits } from '../../../hooks/useMedicalSupplyTypes';
 export interface MedicalSupplyOrderFormProps {
   initialOrder: MedicalSupplyOrderBasketItem;
   patient: fhir.Patient;
-  closeWorkspace: () => void;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 // Designs:
@@ -107,17 +107,15 @@ export function MedicalSupplyOrderForm({ initialOrder, patient, closeWorkspace }
       const orderIndex = existingOrder ? orders.indexOf(existingOrder) : orders.length;
       newOrders[orderIndex] = data;
       setOrders(newOrders);
-      closeWorkspace();
-      launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
+      closeWorkspace({ discardUnsavedChanges: true });
     },
-    [orders, setOrders, session?.currentProvider?.uuid, defaultValues, closeWorkspace, patient],
+    [orders, setOrders, session?.currentProvider?.uuid, defaultValues, closeWorkspace],
   );
 
   const cancelOrder = useCallback(() => {
     setOrders(orders.filter((order) => order.testType.conceptUuid !== defaultValues.testType.conceptUuid));
-    closeWorkspace();
-    launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
-  }, [closeWorkspace, orders, setOrders, defaultValues, patient]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [closeWorkspace, orders, setOrders, defaultValues]);
 
   const onError = (errors: FieldErrors<MedicalSupplyOrderBasketItem>) => {
     if (errors) {

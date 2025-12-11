@@ -21,9 +21,8 @@ const AddMedicalSupplyOrderWorkspace: React.FC<
   const [currentMedicalSupplyOrder, setCurrentMedicalSupplyOrder] = useState(order);
 
   const cancelOrder = useCallback(() => {
-    closeWorkspace();
-    launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
-  }, [closeWorkspace, patient]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [closeWorkspace]);
 
   if (!currentMedicalSupplyOrder) {
     return (

@@ -175,5 +175,50 @@
         "add-procedures-order"
       ]
     }
+  ],
+  "workspaces2": [
+    {
+      "name": "add-procedure-order-workspace",
+      "component": "addProceduresOrderWorkspace",
+      "window": "add-procedure-order"
+    },
+    {
+      "name": "procedure-report-form-workspace",
+      "component": "postProcedureResults",
+      "window": "procedure-report-form"
+    },
+    {
+      "name": "procedure-order-search-patient-workspace",
+      "component": "procedureOrderSearchPatientWorkspace",
+      "window": "procedures-search-patient"
+    },
+    {
+      "name": "procedure-order-form-workspace",
+      "component": "addProceduresOrderWorkspace",
+      "window": "procedure-order-form"
+    }
+  ],
+  "workspaceWindows2": [
+    {
+      "name": "add-procedure-order",
+      "group": "procedure"
+    },
+    {
+      "name": "procedures-search-patient",
+      "group": "procedure"
+    },
+    {
+      "name": "procedure-report-form",
+      "group": "procedure"
+    },
+    {
+      "name": "procedure-order-form",
+      "group": "procedure"
+    }
+  ],
+  "workspaceGroups2": [
+    {
+      "name": "procedure"
+    }
   ]
 }

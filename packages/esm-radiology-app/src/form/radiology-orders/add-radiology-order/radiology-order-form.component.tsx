@@ -34,11 +34,12 @@ import { type RadiologyConfig } from '../../../config-schema';
 import styles from './radiology-order-form.scss';
 import type { RadiologyOrderBasketItem } from '../../../types';
 import { BLEEDING_SITE } from '../../../utils/functions';
+import { Workspace2DefinitionProps } from '@openmrs/esm-styleguide';
 
 export interface RadiologyOrderFormProps {
   initialOrder: RadiologyOrderBasketItem;
   patient: fhir.Patient;
-  closeWorkspace: () => void;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: RadiologyOrderFormProps) => {
@@ -110,17 +111,15 @@ const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: Radiology
       const orderIndex = existingOrder ? orders.indexOf(existingOrder) : orders.length;
       newOrders[orderIndex] = data;
       setOrders(newOrders);
-      closeWorkspace();
-      launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
+      closeWorkspace({ discardUnsavedChanges: true });
     },
-    [session.currentProvider.uuid, orders, setOrders, defaultValues.testType.conceptUuid, closeWorkspace, patient],
+    [session.currentProvider.uuid, orders, setOrders, defaultValues.testType.conceptUuid, closeWorkspace],
   );
 
   const cancelOrder = useCallback(() => {
     setOrders((orders || []).filter((order) => order.testType.conceptUuid !== defaultValues.testType.conceptUuid));
-    closeWorkspace();
-    launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
-  }, [closeWorkspace, orders, setOrders, defaultValues, patient]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [closeWorkspace, orders, setOrders, defaultValues.testType.conceptUuid]);
 
   const onError = (errors: FieldErrors<RadiologyOrderBasketItem>) => {
     if (errors) {

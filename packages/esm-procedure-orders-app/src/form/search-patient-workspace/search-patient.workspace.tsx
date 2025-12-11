@@ -1,19 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { mutate } from 'swr';
 import { useTranslation } from 'react-i18next';
 import {
   ExtensionSlot,
-  launchWorkspaceGroup,
   setCurrentVisit,
-  useVisit,
   showSnackbar,
   type DefaultWorkspaceProps,
+  useVisit,
+  Workspace2,
+  launchWorkspace2,
 } from '@openmrs/esm-framework';
-import { getPatientChartStore } from '@openmrs/esm-patient-common-lib';
 
 import styles from './search-patient-workspace.scss';
 
-const SearchPatientWorkspace: React.FC<DefaultWorkspaceProps> = ({ closeWorkspace }) => {
+const PatientSearchWorkspace2: React.FC<DefaultWorkspaceProps> = ({ closeWorkspace }) => {
   const { t } = useTranslation();
   const [patientUuid, setPatientUuid] = useState<string | undefined>(undefined);
   const { activeVisit, isLoading: isLoadingVisits } = useVisit(patientUuid);
@@ -28,34 +27,18 @@ const SearchPatientWorkspace: React.FC<DefaultWorkspaceProps> = ({ closeWorkspac
           isLowContrast: true,
           timeoutInMs: 5000,
         });
-        closeWorkspace();
-        return;
+        launchWorkspace2('start-visit-workspace-form', {
+          openedFrom: 'patient-chart-current-visit-summary',
+          closeWorkspace,
+        });
       }
 
       setCurrentVisit(patientUuid, activeVisit.uuid);
-      launchWorkspaceGroup('add-procedures-order-workspace-group', {
-        state: {
-          patientUuid,
-        },
-        onWorkspaceGroupLaunch: () => {
-          const store = getPatientChartStore();
-          store.setState({
-            patientUuid,
-          });
-        },
-        workspaceToLaunch: {
-          name: 'add-procedures-order',
-        },
-        workspaceGroupCleanup: () => {
-          mutate((key) => typeof key === 'string' && key.startsWith('/ws/rest/v1/order'), undefined, {
-            revalidate: true,
-          });
-          const store = getPatientChartStore();
-          store.setState({
-            patientUuid: undefined,
-          });
-          setCurrentVisit(null, null);
-        },
+
+      launchWorkspace2('procedure-order-form-workspace', {
+        patient: activeVisit?.patient,
+        patientUuid: activeVisit.patient?.uuid,
+        visitContext: activeVisit,
       });
     },
     [activeVisit, t, closeWorkspace],
@@ -68,20 +51,22 @@ const SearchPatientWorkspace: React.FC<DefaultWorkspaceProps> = ({ closeWorkspac
   }, [patientUuid, isLoadingVisits, launchAddImagingOrderWorkspace]);
 
   return (
-    <div className={styles.container}>
-      <ExtensionSlot
-        name="patient-search-bar-slot"
-        state={{
-          selectPatientAction: (patientUuid: string) => {
-            setPatientUuid(patientUuid);
-          },
-          buttonProps: {
-            kind: 'primary',
-          },
-        }}
-      />
-    </div>
+    <Workspace2 title={t('searchPatient', 'Search Patient')}>
+      <div className={styles.container}>
+        <ExtensionSlot
+          name="patient-search-bar-slot"
+          state={{
+            selectPatientAction: (patientUuid: string) => {
+              setPatientUuid(patientUuid);
+            },
+            buttonProps: {
+              kind: 'primary',
+            },
+          }}
+        />
+      </div>
+    </Workspace2>
   );
 };
 
-export default SearchPatientWorkspace;
+export default PatientSearchWorkspace2;

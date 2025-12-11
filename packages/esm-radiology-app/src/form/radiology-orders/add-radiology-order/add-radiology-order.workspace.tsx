@@ -3,15 +3,7 @@ import classNames from 'classnames';
 import capitalize from 'lodash-es/capitalize';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@carbon/react';
-import {
-  age,
-  formatDate,
-  parseDate,
-  useLayoutType,
-  ArrowLeftIcon,
-  launchWorkspace2,
-  Workspace2,
-} from '@openmrs/esm-framework';
+import { age, formatDate, parseDate, useLayoutType, ArrowLeftIcon, Workspace2 } from '@openmrs/esm-framework';
 import { TestTypeSearch } from './radiology-type-search';
 import RadiologyOrderForm from './radiology-order-form.component';
 import styles from './add-radiology-order.scss';
@@ -33,9 +25,8 @@ const AddRadiologyOrderWorkspace: React.FC<
   const patientName = `${patient?.name?.[0]?.given?.join(' ')} ${patient?.name?.[0].family}`;
 
   const cancelOrder = useCallback(() => {
-    closeWorkspace();
-    launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient });
-  }, [closeWorkspace, patient]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [closeWorkspace]);
 
   return (
     <Workspace2 title={t('addRadiologyOrder', 'Add Radiology Order')}>
