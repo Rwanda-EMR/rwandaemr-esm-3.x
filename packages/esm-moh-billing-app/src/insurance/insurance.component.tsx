@@ -22,7 +22,7 @@ import styles from './insurance.scss';
 import { fetchInsuranceFirms, loadInsurancePolicies } from './insurance-resource';
 import dayjs from 'dayjs';
 import EditInsuranceModal from './edit-insurance.workspace';
-import { launchWorkspace } from '@openmrs/esm-framework';
+import { launchWorkspace2 } from '@openmrs/esm-framework';
 
 const Insurance = ({ patientUuid }) => {
   const { t } = useTranslation();
@@ -153,7 +153,7 @@ const Insurance = ({ patientUuid }) => {
         <div className={styles.headerActions}>
           <Button
             renderIcon={Add}
-            onClick={() => launchWorkspace('insurance-form-workspace', { patientUuid })}
+            onClick={() => launchWorkspace2('insurance-form-workspace', { patientUuid })}
             kind="ghost"
           >
             {t('addNewPolicy', 'Add new policy')}
@@ -165,7 +165,7 @@ const Insurance = ({ patientUuid }) => {
         <EmptyState
           displayText={t('insurance', 'insurance')}
           headerTitle={t('insurance', 'Insurance')}
-          launchForm={() => launchWorkspace('insurance-form-workspace', { patientUuid })}
+          launchForm={() => launchWorkspace2('insurance-form-workspace', { patientUuid })}
         />
       ) : (
         <>

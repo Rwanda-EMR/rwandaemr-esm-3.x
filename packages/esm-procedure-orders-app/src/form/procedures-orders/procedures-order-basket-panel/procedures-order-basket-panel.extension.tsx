@@ -3,8 +3,8 @@ import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { Button, Tile } from '@carbon/react';
 import { Add, ChevronDown, ChevronUp } from '@carbon/react/icons';
-import { useLayoutType, closeWorkspace, launchWorkspace } from '@openmrs/esm-framework';
-import { type OrderBasketExtensionProps, type OrderBasketItem, useOrderBasket } from '@openmrs/esm-patient-common-lib';
+import { useLayoutType, closeWorkspace, launchWorkspace2 } from '@openmrs/esm-framework';
+import { OrderBasketExtensionProps, type OrderBasketItem, useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import { ProceduresOrderBasketItemTile } from './procedures-order-basket-item-tile.component';
 import { prepProceduresOrderPostData } from '../api';
 import LabIcon from './procedures-icon.component';
@@ -14,6 +14,7 @@ import { type ProcedureOrderBasketItem } from '../../../types';
 function ProceduresOrderBasketPanelExtension({ patient }: OrderBasketExtensionProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
+
   const { orders, setOrders } = useOrderBasket<ProcedureOrderBasketItem>(
     patient,
     'procedures',
@@ -58,13 +59,16 @@ function ProceduresOrderBasketPanelExtension({ patient }: OrderBasketExtensionPr
 
   const openNewProceduresForm = useCallback(() => {
     closeWorkspace('order-basket');
-    launchWorkspace('add-procedures-order-workspace');
-  }, []);
+    launchWorkspace2('add-procedure-order-workspace', { patient });
+  }, [patient]);
 
-  const openEditProceduresForm = useCallback((order: OrderBasketItem) => {
-    closeWorkspace('order-basket');
-    launchWorkspace('add-procedures-order-workspace', { order });
-  }, []);
+  const openEditProceduresForm = useCallback(
+    (order: OrderBasketItem) => {
+      closeWorkspace('order-basket');
+      launchWorkspace2('add-procedure-order-workspace', { order, patient });
+    },
+    [patient],
+  );
 
   const removeLabOrder = useCallback(
     (order: ProcedureOrderBasketItem) => {
@@ -88,7 +92,7 @@ function ProceduresOrderBasketPanelExtension({ patient }: OrderBasketExtensionPr
       <div className={styles.container}>
         <div className={styles.iconAndLabel}>
           <LabIcon isTablet={isTablet} />
-          <h4 className={styles.heading}>{`${t('proceduresOrders', 'Procedures orders')} (${orders.length})`}</h4>
+          <h4 className={styles.heading}>{`${t('proceduresOrders', 'Procedures orders')} (${orders?.length})`}</h4>
         </div>
         <div className={styles.buttonContainer}>
           <Button

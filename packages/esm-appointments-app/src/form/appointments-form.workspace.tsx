@@ -29,7 +29,8 @@ import {
   useLocations,
   usePatient,
   useSession,
-  type DefaultWorkspaceProps,
+  Workspace2,
+  Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { z } from 'zod';
 import { type ConfigObject } from '../config-schema';
@@ -53,20 +54,16 @@ dayjs.extend(utc);
 
 interface AppointmentsFormProps {
   appointment?: Appointment;
-  recurringPattern?: RecurringPattern;
-  patientUuid?: string;
   context: string;
+  patientUuid: string;
 }
 
-const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> = ({
-  appointment,
-  patientUuid,
-  context,
+const AppointmentsForm: React.FC<Workspace2DefinitionProps<AppointmentsFormProps, {}>> = ({
+  workspaceProps: { appointment, context, patientUuid },
   closeWorkspace,
-  promptBeforeClosing,
 }) => {
-  const { patient } = usePatient(patientUuid);
   const { mutateAppointments } = useMutateAppointments();
+  const { patient } = usePatient(patientUuid);
   const appointmentDateTime = appointment?.startDateTime || appointment?.appointmentDate;
   const editedAppointmentTimeFormat = appointmentDateTime
     ? new Date(appointmentDateTime).getHours() >= 12
@@ -215,18 +212,6 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
   });
 
   useEffect(() => {
-    if (isSuccessful) {
-      reset();
-      promptBeforeClosing(() => false);
-      if (typeof closeWorkspace === 'function') {
-        closeWorkspace();
-      }
-      return;
-    }
-    promptBeforeClosing(() => isDirty);
-  }, [isDirty, promptBeforeClosing, isSuccessful, reset, closeWorkspace]);
-
-  useEffect(() => {
     if (appointment && context === 'editing') {
       if (appointment.location?.uuid) {
         setValue('location', appointment.location.uuid);
@@ -273,8 +258,21 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
   const handleSaveAppointment = async (data: AppointmentFormData) => {
     setIsSubmitting(true);
 
+    // Validate patient is loaded
+    if (!patient || !patientUuid) {
+      console.error('Patient not loaded:', { patient, patientUuid });
+      setIsSubmitting(false);
+      showSnackbar({
+        isLowContrast: true,
+        kind: 'error',
+        title: t('patientRequired', 'Patient information is required'),
+      });
+      return;
+    }
+
     const serviceObj = services?.find((service) => String(service.serviceId) === String(data.selectedService));
     if (!serviceObj) {
+      console.error('Service not found:', { selectedService: data.selectedService, services });
       setIsSubmitting(false);
       showSnackbar({
         isLowContrast: true,
@@ -313,9 +311,8 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
         value: data.reason,
         obsDatetime: appointmentDate,
       },
-      nextVisitDate: data.nextVisitDate || undefined,
-      note: data.appointmentNote,
-      encounter: null,
+      ...(data.nextVisitDate && { nextVisitDate: data.nextVisitDate }),
+      ...(data.appointmentNote && { note: data.appointmentNote }),
       location: data.location,
       provider: data.provider,
       service: { serviceId: serviceObj.serviceId },
@@ -454,6 +451,14 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
       setIsSubmitting(false);
       mutatePatientAppointments();
 
+      console.error('Appointment submission error:', error);
+      console.error('Error details:', {
+        message: error?.message,
+        statusCode: error?.status,
+        responseText: error?.responseText,
+        stack: error?.stack,
+      });
+
       showSnackbar({
         title:
           context === 'editing'
@@ -480,314 +485,320 @@ const AppointmentsForm: React.FC<AppointmentsFormProps & DefaultWorkspaceProps> 
     );
   }
   return (
-    <Form onSubmit={handleSubmit(handleSaveAppointment)}>
-      <Stack gap={4}>
-        {patient && (
-          <ExtensionSlot
-            name="patient-header-slot"
-            state={{
-              patient,
-              patientUuid: patientUuid,
-              hideActionsOverflow: true,
-            }}
-          />
-        )}
-        <section className={styles.formGroup}>
-          <span className={styles.heading}>{t('location', 'Location')}</span>
-          <ResponsiveWrapper>
-            {appointment ? (
-              // Show search input when editing an appointment
-              <>
-                <div style={{ marginBottom: '1rem' }}>
-                  <Search
-                    size="lg"
-                    placeholder={t('searchLocation', 'Search for a location')}
-                    labelText={t('searchLocation', 'Search location')}
-                    onChange={handleSearchTermChange}
-                    ref={searchInputRef}
-                    value={searchTerm}
-                  />
-                  {searchTerm && debouncedSearchTerm !== searchTerm && (
-                    <div style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#6f6f6f' }}>
-                      {t('searching', 'Searching...')}
-                    </div>
-                  )}
-                  {searchTerm && debouncedSearchTerm === searchTerm && searchableLocations.locations?.length === 0 && (
-                    <div style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#da1e28' }}>
-                      {t('noLocationsFound', 'No locations found matching your search')}
-                    </div>
-                  )}
-                  {searchTerm &&
-                    debouncedSearchTerm === searchTerm &&
-                    searchableLocations.locations?.length > 0 &&
-                    !locations?.find((loc) => loc.uuid === watch('location'))?.display?.includes(searchTerm) && (
-                      <div style={{ marginTop: '0.5rem' }}>
-                        <div style={{ fontSize: '0.875rem', color: '#0f62fe', marginBottom: '0.5rem' }}>
-                          {t('searchResults', 'Search results:')}
-                        </div>
-                        <div
-                          style={{
-                            maxHeight: '200px',
-                            overflowY: 'auto',
-                            border: '1px solid #e0e0e0',
-                            borderRadius: '4px',
-                            backgroundColor: '#f4f4f4',
-                          }}
-                        >
-                          {searchableLocations.locations.map((location) => (
-                            <div
-                              key={location.uuid}
-                              role="button"
-                              tabIndex={0}
-                              onClick={() => {
-                                setValue('location', location.uuid);
-                                setSearchTerm(location.display); // Show selected location name in search input
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  setValue('location', location.uuid);
-                                  setSearchTerm(location.display);
-                                }
-                              }}
-                              style={{
-                                padding: '0.75rem',
-                                cursor: 'pointer',
-                                borderBottom: '1px solid #e0e0e0',
-                                backgroundColor: 'white',
-                                transition: 'background-color 0.2s',
-                                outline: 'none',
-                              }}
-                              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f0f8ff')}
-                              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'white')}
-                            >
-                              <div style={{ fontWeight: '500', fontSize: '0.875rem' }}>{location.display}</div>
-                              {location.description && (
-                                <div style={{ fontSize: '0.75rem', color: '#6f6f6f', marginTop: '0.25rem' }}>
-                                  {location.description}
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
+    <Workspace2
+      title={context === 'editing' ? t('editAppointment', 'Edit Appointment') : t('newAppointment', 'New Appointment')}
+    >
+      <Form onSubmit={handleSubmit(handleSaveAppointment)}>
+        <Stack gap={4}>
+          {patient && (
+            <ExtensionSlot
+              name="patient-header-slot"
+              state={{
+                patient,
+                patientUuid,
+                hideActionsOverflow: true,
+              }}
+            />
+          )}
+          <section className={styles.formGroup}>
+            <span className={styles.heading}>{t('location', 'Location')}</span>
+            <ResponsiveWrapper>
+              {appointment ? (
+                // Show search input when editing an appointment
+                <>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <Search
+                      size="lg"
+                      placeholder={t('searchLocation', 'Search for a location')}
+                      labelText={t('searchLocation', 'Search location')}
+                      onChange={handleSearchTermChange}
+                      ref={searchInputRef}
+                      value={searchTerm}
+                    />
+                    {searchTerm && debouncedSearchTerm !== searchTerm && (
+                      <div style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#6f6f6f' }}>
+                        {t('searching', 'Searching...')}
                       </div>
                     )}
-                </div>
-              </>
-            ) : (
-              // Show only dropdown when creating a new appointment
+                    {searchTerm &&
+                      debouncedSearchTerm === searchTerm &&
+                      searchableLocations.locations?.length === 0 && (
+                        <div style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#da1e28' }}>
+                          {t('noLocationsFound', 'No locations found matching your search')}
+                        </div>
+                      )}
+                    {searchTerm &&
+                      debouncedSearchTerm === searchTerm &&
+                      searchableLocations.locations?.length > 0 &&
+                      !locations?.find((loc) => loc.uuid === watch('location'))?.display?.includes(searchTerm) && (
+                        <div style={{ marginTop: '0.5rem' }}>
+                          <div style={{ fontSize: '0.875rem', color: '#0f62fe', marginBottom: '0.5rem' }}>
+                            {t('searchResults', 'Search results:')}
+                          </div>
+                          <div
+                            style={{
+                              maxHeight: '200px',
+                              overflowY: 'auto',
+                              border: '1px solid #e0e0e0',
+                              borderRadius: '4px',
+                              backgroundColor: '#f4f4f4',
+                            }}
+                          >
+                            {searchableLocations.locations.map((location) => (
+                              <div
+                                key={location.uuid}
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => {
+                                  setValue('location', location.uuid);
+                                  setSearchTerm(location.display); // Show selected location name in search input
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    setValue('location', location.uuid);
+                                    setSearchTerm(location.display);
+                                  }
+                                }}
+                                style={{
+                                  padding: '0.75rem',
+                                  cursor: 'pointer',
+                                  borderBottom: '1px solid #e0e0e0',
+                                  backgroundColor: 'white',
+                                  transition: 'background-color 0.2s',
+                                  outline: 'none',
+                                }}
+                                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f0f8ff')}
+                                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'white')}
+                              >
+                                <div style={{ fontWeight: '500', fontSize: '0.875rem' }}>{location.display}</div>
+                                {location.description && (
+                                  <div style={{ fontSize: '0.75rem', color: '#6f6f6f', marginTop: '0.25rem' }}>
+                                    {location.description}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                  </div>
+                </>
+              ) : (
+                // Show only dropdown when creating a new appointment
+                <Controller
+                  name="location"
+                  control={control}
+                  render={({ field: { onChange, value, onBlur, ref } }) => (
+                    <Select
+                      id="location"
+                      invalid={!!errors?.location}
+                      invalidText={errors?.location?.message}
+                      labelText={t('selectALocation', 'Select a location')}
+                      onChange={onChange}
+                      onBlur={onBlur}
+                      ref={ref}
+                      value={value}
+                    >
+                      <SelectItem text={t('chooseLocation', 'Choose a location')} value="" />
+                      {locations?.length > 0 &&
+                        locations
+                          .filter((location) => location && location.uuid)
+                          .map((location) => (
+                            <SelectItem key={location.uuid} text={location.display} value={location.uuid}>
+                              {location.display}
+                            </SelectItem>
+                          ))}
+                    </Select>
+                  )}
+                />
+              )}
+            </ResponsiveWrapper>
+          </section>
+          <section className={styles.formGroup}>
+            <span className={styles.heading}>{t('service', 'Service')}</span>
+            <ResponsiveWrapper>
               <Controller
-                name="location"
+                name="selectedService"
                 control={control}
-                render={({ field: { onChange, value, onBlur, ref } }) => (
+                render={({ field: { onBlur, onChange, value, ref } }) => (
                   <Select
-                    id="location"
-                    invalid={!!errors?.location}
-                    invalidText={errors?.location?.message}
-                    labelText={t('selectALocation', 'Select a location')}
-                    onChange={onChange}
+                    id="service"
+                    invalid={!!errors?.selectedService}
+                    invalidText={errors?.selectedService?.message}
+                    labelText={t('selectService', 'Select a service')}
                     onBlur={onBlur}
+                    onChange={onChange}
                     ref={ref}
                     value={value}
                   >
-                    <SelectItem text={t('chooseLocation', 'Choose a location')} value="" />
-                    {locations?.length > 0 &&
-                      locations
-                        .filter((location) => location && location.uuid)
-                        .map((location) => (
-                          <SelectItem key={location.uuid} text={location.display} value={location.uuid}>
-                            {location.display}
+                    <SelectItem text={t('chooseService', 'Select service')} value="" />
+                    {services.length > 0 &&
+                      services
+                        .filter((service) => service && service.serviceId)
+                        .map((service) => (
+                          <SelectItem key={service.serviceId} text={service.name} value={service.serviceId}>
+                            {service.name}
                           </SelectItem>
                         ))}
                   </Select>
                 )}
               />
-            )}
-          </ResponsiveWrapper>
-        </section>
-        <section className={styles.formGroup}>
-          <span className={styles.heading}>{t('service', 'Service')}</span>
-          <ResponsiveWrapper>
-            <Controller
-              name="selectedService"
-              control={control}
-              render={({ field: { onBlur, onChange, value, ref } }) => (
-                <Select
-                  id="service"
-                  invalid={!!errors?.selectedService}
-                  invalidText={errors?.selectedService?.message}
-                  labelText={t('selectService', 'Select a service')}
-                  onBlur={onBlur}
-                  onChange={onChange}
-                  ref={ref}
-                  value={value}
-                >
-                  <SelectItem text={t('chooseService', 'Select service')} value="" />
-                  {services.length > 0 &&
-                    services
-                      .filter((service) => service && service.serviceId)
-                      .map((service) => (
-                        <SelectItem key={service.serviceId} text={service.name} value={service.serviceId}>
-                          {service.name}
-                        </SelectItem>
-                      ))}
-                </Select>
-              )}
-            />
-          </ResponsiveWrapper>
-        </section>
-        <section className={styles.formGroup}>
-          <span className={styles.heading}>{t('reason', 'Reason')}</span>
-          <ResponsiveWrapper>
-            <Controller
-              name="reason"
-              control={control}
-              render={({ field: { onChange, value, onBlur, ref } }) => (
-                <Select
-                  id="reason"
-                  invalid={!!errors?.reason}
-                  invalidText={errors?.reason?.message}
-                  labelText={t('selectReason', 'Select a reason for the appointment')}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  ref={ref}
-                  value={value}
-                >
-                  <SelectItem text={t('chooseReason', 'Choose a reason')} value="" />
-                  {reasonOptions?.length > 0 &&
-                    reasonOptions
-                      .filter((answer) => answer && answer.uuid)
-                      .map((answer) => (
-                        <SelectItem key={answer.uuid} text={answer.display} value={answer.uuid}>
-                          {answer.display}
-                        </SelectItem>
-                      ))}
-                </Select>
-              )}
-            />
-          </ResponsiveWrapper>
-        </section>
-        <section className={styles.formGroup}>
-          <span className={styles.heading}>{t('dateTime', 'Date & Time')}</span>
-          <ResponsiveWrapper>
-            <Controller
-              name="appointmentDateTime"
-              control={control}
-              render={({ field, fieldState }) => (
-                <OpenmrsDatePicker
-                  {...field}
-                  value={field.value.startDate}
-                  onChange={(date) => {
-                    field.onChange({
-                      ...field.value,
-                      startDate: date,
-                    });
-                  }}
-                  id="datePickerInput"
-                  data-testid="datePickerInput"
-                  labelText={t('date', 'Date')}
-                  style={{ width: '100%' }}
-                  invalid={Boolean(fieldState?.error?.message)}
-                  invalidText={fieldState?.error?.message}
-                  minDate={dayjs().startOf('day').toDate()}
-                />
-              )}
-            />
-          </ResponsiveWrapper>
-          <ResponsiveWrapper>
-            <Controller
-              name="startTime"
-              control={control}
-              render={({ field: { onChange, value } }) => (
-                <TimePicker
-                  id="time-picker"
-                  labelText={t('time', 'Time')}
-                  pattern="^(1[0-2]|0?[1-9]):[0-5][0-9]$"
-                  onChange={(event) => onChange(event.target.value.replace(/\s/g, ''))}
-                  value={value}
-                  invalid={!!errors?.startTime}
-                  invalidText={errors?.startTime?.message}
-                >
-                  <Controller
-                    name="timeFormat"
-                    control={control}
-                    render={({ field: { value: timeFormatValue, onChange: timeFormatOnChange } }) => (
-                      <TimePickerSelect
-                        id="time-picker-select"
-                        onChange={(event) => timeFormatOnChange(event.target.value as 'AM' | 'PM')}
-                        value={timeFormatValue}
-                        aria-label={t('timeFormat', 'Time Format')}
-                      >
-                        <SelectItem value="AM" text="AM" />
-                        <SelectItem value="PM" text="PM" />
-                      </TimePickerSelect>
-                    )}
+            </ResponsiveWrapper>
+          </section>
+          <section className={styles.formGroup}>
+            <span className={styles.heading}>{t('reason', 'Reason')}</span>
+            <ResponsiveWrapper>
+              <Controller
+                name="reason"
+                control={control}
+                render={({ field: { onChange, value, onBlur, ref } }) => (
+                  <Select
+                    id="reason"
+                    invalid={!!errors?.reason}
+                    invalidText={errors?.reason?.message}
+                    labelText={t('selectReason', 'Select a reason for the appointment')}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    ref={ref}
+                    value={value}
+                  >
+                    <SelectItem text={t('chooseReason', 'Choose a reason')} value="" />
+                    {reasonOptions?.length > 0 &&
+                      reasonOptions
+                        .filter((answer) => answer && answer.uuid)
+                        .map((answer) => (
+                          <SelectItem key={answer.uuid} text={answer.display} value={answer.uuid}>
+                            {answer.display}
+                          </SelectItem>
+                        ))}
+                  </Select>
+                )}
+              />
+            </ResponsiveWrapper>
+          </section>
+          <section className={styles.formGroup}>
+            <span className={styles.heading}>{t('dateTime', 'Date & Time')}</span>
+            <ResponsiveWrapper>
+              <Controller
+                name="appointmentDateTime"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <OpenmrsDatePicker
+                    {...field}
+                    value={field.value.startDate}
+                    onChange={(date) => {
+                      field.onChange({
+                        ...field.value,
+                        startDate: date,
+                      });
+                    }}
+                    id="datePickerInput"
+                    data-testid="datePickerInput"
+                    labelText={t('date', 'Date')}
+                    style={{ width: '100%' }}
+                    invalid={Boolean(fieldState?.error?.message)}
+                    invalidText={fieldState?.error?.message}
+                    minDate={dayjs().startOf('day').toDate()}
                   />
-                </TimePicker>
-              )}
-            />
-          </ResponsiveWrapper>
-        </section>
-        <section className={styles.formGroup}>
-          <span className={styles.heading}>{t('note', 'Note')}</span>
-          <ResponsiveWrapper>
-            <Controller
-              name="appointmentNote"
-              control={control}
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <TextArea
-                  id="appointmentNote"
-                  value={value}
-                  labelText={t('appointmentNoteLabel', 'Write an additional note')}
-                  placeholder={t('appointmentNotePlaceholder', 'Write any additional points here')}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  ref={ref}
-                />
-              )}
-            />
-          </ResponsiveWrapper>
-        </section>
-        <section className={styles.formGroup}>
-          <span className={styles.heading}>{t('provider', 'Provider')}</span>
-          <ResponsiveWrapper>
-            <Controller
-              name="provider"
-              control={control}
-              render={({ field: { onChange, value, onBlur, ref } }) => (
-                <Select
-                  id="provider"
-                  invalid={!!errors?.provider}
-                  invalidText={errors?.provider?.message}
-                  labelText={t('selectProvider', 'Select a provider')}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  value={value}
-                  ref={ref}
-                >
-                  <SelectItem text={t('chooseProvider', 'Choose a provider')} value="" />
-                  {providers?.providers?.length > 0 &&
-                    providers.providers
-                      .filter((provider) => provider && provider.uuid)
-                      .map((provider) => (
-                        <SelectItem key={provider.uuid} text={provider.display} value={provider.uuid}>
-                          {provider.display}
-                        </SelectItem>
-                      ))}
-                </Select>
-              )}
-            />
-          </ResponsiveWrapper>
-        </section>
-      </Stack>
-      <ButtonSet className={isTablet ? styles.tablet : styles.desktop}>
-        <Button className={styles.button} onClick={closeWorkspace} kind="secondary">
-          {t('discard', 'Discard')}
-        </Button>
-        <Button className={styles.button} disabled={isSubmitting} type="submit">
-          {t('saveAndClose', 'Save and close')}
-        </Button>
-      </ButtonSet>
-    </Form>
+                )}
+              />
+            </ResponsiveWrapper>
+            <ResponsiveWrapper>
+              <Controller
+                name="startTime"
+                control={control}
+                render={({ field: { onChange, value } }) => (
+                  <TimePicker
+                    id="time-picker"
+                    labelText={t('time', 'Time')}
+                    pattern="^(1[0-2]|0?[1-9]):[0-5][0-9]$"
+                    onChange={(event) => onChange(event.target.value.replace(/\s/g, ''))}
+                    value={value}
+                    invalid={!!errors?.startTime}
+                    invalidText={errors?.startTime?.message}
+                  >
+                    <Controller
+                      name="timeFormat"
+                      control={control}
+                      render={({ field: { value: timeFormatValue, onChange: timeFormatOnChange } }) => (
+                        <TimePickerSelect
+                          id="time-picker-select"
+                          onChange={(event) => timeFormatOnChange(event.target.value as 'AM' | 'PM')}
+                          value={timeFormatValue}
+                          aria-label={t('timeFormat', 'Time Format')}
+                        >
+                          <SelectItem value="AM" text="AM" />
+                          <SelectItem value="PM" text="PM" />
+                        </TimePickerSelect>
+                      )}
+                    />
+                  </TimePicker>
+                )}
+              />
+            </ResponsiveWrapper>
+          </section>
+          <section className={styles.formGroup}>
+            <span className={styles.heading}>{t('note', 'Note')}</span>
+            <ResponsiveWrapper>
+              <Controller
+                name="appointmentNote"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextArea
+                    id="appointmentNote"
+                    value={value}
+                    labelText={t('appointmentNoteLabel', 'Write an additional note')}
+                    placeholder={t('appointmentNotePlaceholder', 'Write any additional points here')}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    ref={ref}
+                  />
+                )}
+              />
+            </ResponsiveWrapper>
+          </section>
+          <section className={styles.formGroup}>
+            <span className={styles.heading}>{t('provider', 'Provider')}</span>
+            <ResponsiveWrapper>
+              <Controller
+                name="provider"
+                control={control}
+                render={({ field: { onChange, value, onBlur, ref } }) => (
+                  <Select
+                    id="provider"
+                    invalid={!!errors?.provider}
+                    invalidText={errors?.provider?.message}
+                    labelText={t('selectProvider', 'Select a provider')}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    ref={ref}
+                  >
+                    <SelectItem text={t('chooseProvider', 'Choose a provider')} value="" />
+                    {providers?.providers?.length > 0 &&
+                      providers.providers
+                        .filter((provider) => provider && provider.uuid)
+                        .map((provider) => (
+                          <SelectItem key={provider.uuid} text={provider.display} value={provider.uuid}>
+                            {provider.display}
+                          </SelectItem>
+                        ))}
+                  </Select>
+                )}
+              />
+            </ResponsiveWrapper>
+          </section>
+        </Stack>
+        <ButtonSet className={isTablet ? styles.tablet : styles.desktop}>
+          <Button className={styles.button} onClick={closeWorkspace} kind="secondary">
+            {t('discard', 'Discard')}
+          </Button>
+          <Button className={styles.button} disabled={isSubmitting} type="submit">
+            {t('saveAndClose', 'Save and close')}
+          </Button>
+        </ButtonSet>
+      </Form>
+    </Workspace2>
   );
 };
 
