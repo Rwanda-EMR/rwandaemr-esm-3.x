@@ -14,7 +14,8 @@ type ReportFilterField =
   | 'collector'
   | 'billCreator'
   | 'company'
-  | 'billStatus';
+  | 'billStatus'
+  | 'patientIdentifier';
 
 interface ReportFilterFormProps {
   fields: ReportFilterField[];
@@ -211,6 +212,17 @@ const ReportFilterForm: React.FC<ReportFilterFormProps> = ({
             placeholder={t('enterCollectorName', 'Enter collector name')}
             aria-label={t('collector', 'Collector')}
             onChange={(e) => handleChange('collector', e.target.value)}
+          />
+        );
+
+      case 'patientIdentifier':
+        return (
+          <TextInput
+            id="patient-identifier"
+            labelText={t('patientIdentifier', 'Patient Identifier')}
+            placeholder={t('enterPatientIdentifier', 'Enter patient identifier')}
+            aria-label={t('patientIdentifier', 'Patient Identifier')}
+            onChange={(e) => handleChange('patientIdentifier', e.target.value)}
           />
         );
 

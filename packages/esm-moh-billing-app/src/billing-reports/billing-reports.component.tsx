@@ -11,6 +11,7 @@ import PaymentRefundReport from './payment-refund-report.component';
 import InsuranceReport from './insurance-report.component';
 import ThirdPartyReport from './third-party-report.component';
 import ConsommationReport from './consommation-report.component';
+import ClinicalDetailedReport from './clinical-detailed-report.component';
 
 const BillingReportsHome: React.FC = () => {
   const { t } = useTranslation();
@@ -32,6 +33,7 @@ const BillingReportsHome: React.FC = () => {
       { key: 'paymentRefundReport', label: t('paymentrefundReport', 'Payment Refund Report') },
       { key: 'insuranceReport', label: t('insuranceReport', 'Insurance Report') },
       { key: 'thirdPartyReport', label: t('thirdPartyReport', 'Third Party Report') },
+      { key: 'clinicalDetailedReport', label: t('clinicalDetailedReport', 'Clinical Detailed Report') },
     ],
     [t],
   );
@@ -72,6 +74,7 @@ const BillingReportsHome: React.FC = () => {
           {activeReport === 'paymentRefundReport' && <PaymentRefundReport />}
           {activeReport === 'insuranceReport' && <InsuranceReport />}
           {activeReport === 'thirdPartyReport' && <ThirdPartyReport />}
+          {activeReport === 'clinicalDetailedReport' && <ClinicalDetailedReport />}
         </div>
       </div>
     </div>
