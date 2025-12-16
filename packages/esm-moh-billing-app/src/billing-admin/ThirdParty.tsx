@@ -7,7 +7,6 @@ import {
   Layer,
   Modal,
   NumberInput,
-  Pagination,
   Search,
   Table,
   TableBody,
@@ -21,7 +20,7 @@ import {
 } from '@carbon/react';
 import { Add, Edit, TrashCan } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
-import { showToast } from '@openmrs/esm-framework';
+import { showToast, usePagination, Pagination } from '@openmrs/esm-framework';
 import { getThirdParties, type ThirdParty as ThirdPartyType } from '../api/billing';
 import styles from './ThirdParty.scss';
 
@@ -61,6 +60,7 @@ const ThirdParty: React.FC<ThirdPartyProps> = ({ showAddButton = true }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const { results: paginatedThirdParties, goTo } = usePagination(thirdParties, pageSize);
 
   const headers = [
     { key: 'id', header: '#' },
@@ -244,14 +244,13 @@ const ThirdParty: React.FC<ThirdPartyProps> = ({ showAddButton = true }) => {
         {rows.length > 0 && (
           <div className={styles.paginationWrapper}>
             <Pagination
-              itemsPerPageText={t('itemsPerPage', 'Items per page:')}
-              page={currentPage}
-              pageNumberText={t('pageNumber', 'Page Number')}
+              currentItems={paginatedThirdParties.length}
+              totalItems={thirdParties.length}
+              onPageNumberChange={({ page }) => {
+                goTo(page);
+              }}
+              pageNumber={currentPage}
               pageSize={pageSize}
-              pageSizes={[10, 20, 30, 40, 50]}
-              totalItems={totalItems}
-              onChange={handlePageChange}
-              size="md"
             />
           </div>
         )}

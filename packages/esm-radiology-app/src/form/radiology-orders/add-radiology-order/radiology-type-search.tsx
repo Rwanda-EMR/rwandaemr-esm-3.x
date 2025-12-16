@@ -8,9 +8,8 @@ import {
   useLayoutType,
   useSession,
   ResponsiveWrapper,
-  closeWorkspace,
-  Visit,
-  launchWorkspace2,
+  type Visit,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import { prepRadiologyOrderPostData } from '../api';
@@ -23,9 +22,10 @@ export interface TestTypeSearchProps {
   openLabForm: (searchResult: RadiologyOrderBasketItem) => void;
   patient: fhir.Patient;
   visit: Visit;
+  closeWorkspace?: Workspace2DefinitionProps['closeWorkspace'];
 }
 
-export function TestTypeSearch({ openLabForm, patient, visit }: TestTypeSearchProps) {
+export function TestTypeSearch({ openLabForm, patient, visit, closeWorkspace }: TestTypeSearchProps) {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm);
@@ -59,6 +59,7 @@ export function TestTypeSearch({ openLabForm, patient, visit }: TestTypeSearchPr
         focusAndClearSearchInput={focusAndClearSearchInput}
         visit={visit}
         patient={patient}
+        closeWorkspace={closeWorkspace}
       />
     </>
   );
@@ -70,6 +71,7 @@ interface TestTypeSearchResultsProps {
   focusAndClearSearchInput: () => void;
   visit?: Visit;
   patient?: fhir.Patient;
+  closeWorkspace?: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 function TestTypeSearchResults({
@@ -78,6 +80,7 @@ function TestTypeSearchResults({
   focusAndClearSearchInput,
   visit,
   patient,
+  closeWorkspace,
 }: TestTypeSearchResultsProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
@@ -129,6 +132,7 @@ function TestTypeSearchResults({
                 openOrderForm={openOrderForm}
                 patient={patient}
                 visit={visit}
+                closeWorkspace={closeWorkspace}
               />
             ))}
           </div>
@@ -161,6 +165,7 @@ interface TestTypeSearchResultItemProps {
   openOrderForm: (searchResult: RadiologyOrderBasketItem) => void;
   visit: Visit;
   patient: fhir.Patient;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({
@@ -168,6 +173,7 @@ const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({
   openOrderForm,
   visit,
   patient,
+  closeWorkspace,
 }) => {
   const isTablet = useLayoutType() === 'tablet';
   const session = useSession();
@@ -177,7 +183,7 @@ const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({
     prepRadiologyOrderPostData,
   );
   const testTypeAlreadyInBasket = useMemo(
-    () => orders?.some((order) => order.testType.conceptUuid === testType.conceptUuid),
+    () => orders?.some((order) => order?.testType?.conceptUuid === testType?.conceptUuid),
     [orders, testType],
   );
 
@@ -194,11 +200,8 @@ const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({
     const labOrder = createLabOrder(testType);
     labOrder.isOrderIncomplete = true;
     setOrders([...orders, labOrder]);
-    closeWorkspace('add-radiology-order-workspace', {
-      ignoreChanges: true,
-      onWorkspaceClose: () => launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient }),
-    });
-  }, [orders, setOrders, createLabOrder, testType, patient]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [orders, setOrders, createLabOrder, testType, closeWorkspace]);
 
   const removeFromBasket = useCallback(() => {
     setOrders(orders.filter((order) => order.testType.conceptUuid !== testType.conceptUuid));

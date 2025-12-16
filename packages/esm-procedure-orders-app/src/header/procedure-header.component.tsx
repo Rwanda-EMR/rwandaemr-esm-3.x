@@ -7,7 +7,7 @@ import {
   useLayoutType,
   LaboratoryPictogram,
   launchWorkspace2,
-  Workspace2DefinitionProps,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { Button } from '@carbon/react';
 import { Add } from '@carbon/react/icons';

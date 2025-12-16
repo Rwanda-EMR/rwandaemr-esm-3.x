@@ -4,7 +4,6 @@ import {
   DataTable,
   DataTableSkeleton,
   Layer,
-  Pagination,
   Search,
   Table,
   TableBody,
@@ -17,7 +16,7 @@ import {
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
-import { showToast, showModal } from '@openmrs/esm-framework';
+import { showToast, showModal, Pagination, usePagination } from '@openmrs/esm-framework';
 import { getDepartments } from '../api/billing';
 import styles from './Department.scss';
 
@@ -48,7 +47,6 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [error, setError] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
   const headers = [
@@ -80,6 +78,8 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
     description: dept.description,
   }));
 
+  const { results: paginatedDepartments, currentPage, goTo } = usePagination(departments, pageSize);
+
   // Pagination
   const totalItems = rows.length;
   const startIndex = (currentPage - 1) * pageSize;
@@ -89,9 +89,6 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
   const handlePageChange = ({ page, pageSize: newPageSize }) => {
     if (newPageSize !== pageSize) {
       setPageSize(newPageSize);
-      setCurrentPage(1);
-    } else {
-      setCurrentPage(page);
     }
   };
 
@@ -215,14 +212,13 @@ const Department: React.FC<DepartmentProps> = ({ showAddButton = true, title }) 
         {rows.length > 0 && (
           <div className={styles.paginationWrapper}>
             <Pagination
-              itemsPerPageText={t('itemsPerPage', 'Items per page:')}
-              page={currentPage}
-              pageNumberText={t('pageNumber', 'Page Number')}
+              currentItems={paginatedDepartments.length}
+              totalItems={paginatedDepartments.length}
+              onPageNumberChange={({ page }) => {
+                goTo(page);
+              }}
+              pageNumber={currentPage}
               pageSize={pageSize}
-              pageSizes={[10, 20, 30, 40, 50]}
-              totalItems={totalItems}
-              onChange={handlePageChange}
-              size="md"
             />
           </div>
         )}

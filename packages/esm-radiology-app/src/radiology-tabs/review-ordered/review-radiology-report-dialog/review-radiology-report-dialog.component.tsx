@@ -20,7 +20,7 @@ import {
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
 import styles from './review-radiology-report-dialog.scss';
-import { Result } from '../../work-list/work-list.resource';
+import { type Result } from '../../work-list/work-list.resource';
 import {
   showNotification,
   showSnackbar,

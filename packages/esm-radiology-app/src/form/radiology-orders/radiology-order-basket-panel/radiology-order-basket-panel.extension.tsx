@@ -46,13 +46,13 @@ export default function RadiologyOrderBasketPanelExtension({ patient }: Radiolog
     orders.forEach((order) => {
       if (order?.isOrderIncomplete) {
         incompleteOrderBasketItems.push(order);
-      } else if (order.action === 'NEW') {
+      } else if (order?.action === 'NEW') {
         newOrderBasketItems.push(order);
-      } else if (order.action === 'RENEW') {
+      } else if (order?.action === 'RENEW') {
         renewedOrderBasketItems.push(order);
-      } else if (order.action === 'REVISE') {
+      } else if (order?.action === 'REVISE') {
         revisedOrderBasketItems.push(order);
-      } else if (order.action === 'DISCONTINUE') {
+      } else if (order?.action === 'DISCONTINUE') {
         discontinuedOrderBasketItems.push(order);
       }
     });
@@ -72,7 +72,7 @@ export default function RadiologyOrderBasketPanelExtension({ patient }: Radiolog
       {},
       {},
       {
-        patientUuid: patient.id,
+        patientUuid: patient?.id,
         patient,
       },
     );

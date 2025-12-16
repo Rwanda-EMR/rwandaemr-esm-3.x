@@ -1,4 +1,4 @@
-import { Visit } from '@openmrs/esm-framework';
+import { type Visit } from '@openmrs/esm-framework';
 import { type ProcedureOrderBasketItem } from '../../../types';
 import { type ProceduresType } from './useProceduresTypes';
 

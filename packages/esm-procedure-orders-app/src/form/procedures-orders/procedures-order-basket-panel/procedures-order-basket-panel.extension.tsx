@@ -4,14 +4,18 @@ import { useTranslation } from 'react-i18next';
 import { Button, Tile } from '@carbon/react';
 import { Add, ChevronDown, ChevronUp } from '@carbon/react/icons';
 import { useLayoutType, closeWorkspace, launchWorkspace2 } from '@openmrs/esm-framework';
-import { OrderBasketExtensionProps, type OrderBasketItem, useOrderBasket } from '@openmrs/esm-patient-common-lib';
+import { type OrderBasketItem, useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import { ProceduresOrderBasketItemTile } from './procedures-order-basket-item-tile.component';
 import { prepProceduresOrderPostData } from '../api';
 import LabIcon from './procedures-icon.component';
 import styles from './procedures-order-basket-panel.scss';
 import { type ProcedureOrderBasketItem } from '../../../types';
 
-function ProceduresOrderBasketPanelExtension({ patient }: OrderBasketExtensionProps) {
+export interface ProceduresOrderBasketPanelExtensionProps {
+  patient: fhir.Patient;
+}
+
+function ProceduresOrderBasketPanelExtension({ patient }: ProceduresOrderBasketPanelExtensionProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
 
@@ -37,13 +41,13 @@ function ProceduresOrderBasketPanelExtension({ patient }: OrderBasketExtensionPr
     orders.forEach((order) => {
       if (order?.isOrderIncomplete) {
         incompleteOrderBasketItems.push(order);
-      } else if (order.action === 'NEW') {
+      } else if (order?.action === 'NEW') {
         newOrderBasketItems.push(order);
-      } else if (order.action === 'RENEW') {
+      } else if (order?.action === 'RENEW') {
         renewedOrderBasketItems.push(order);
-      } else if (order.action === 'REVISE') {
+      } else if (order?.action === 'REVISE') {
         revisedOrderBasketItems.push(order);
-      } else if (order.action === 'DISCONTINUE') {
+      } else if (order?.action === 'DISCONTINUE') {
         discontinuedOrderBasketItems.push(order);
       }
     });
@@ -59,13 +63,24 @@ function ProceduresOrderBasketPanelExtension({ patient }: OrderBasketExtensionPr
 
   const openNewProceduresForm = useCallback(() => {
     closeWorkspace('order-basket');
-    launchWorkspace2('add-procedure-order-workspace', { patient });
+    launchWorkspace2(
+      'add-radiology-order-workspace',
+      {},
+      {},
+      {
+        patientUuid: patient?.id,
+        patient,
+      },
+    );
   }, [patient]);
 
   const openEditProceduresForm = useCallback(
     (order: OrderBasketItem) => {
-      closeWorkspace('order-basket');
-      launchWorkspace2('add-procedure-order-workspace', { order, patient });
+      closeWorkspace('order-basket', {
+        ignoreChanges: true,
+        onWorkspaceClose: () =>
+          launchWorkspace2('add-procedure-order-workspace', {}, {}, { patientUuid: patient.id, patient, order }),
+      });
     },
     [patient],
   );

@@ -1,4 +1,4 @@
-import { Result } from '../work-list/work-list.resource';
+import { type Result } from '../work-list/work-list.resource';
 
 export interface WorklistProps {
   fulfillerStatus: string;

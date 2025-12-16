@@ -1,7 +1,7 @@
-@use '@carbon/styles/scss/spacing';
+@use '@carbon/layout';
 
 .tableContainer {
-  margin: spacing.$spacing-05 0;
+  margin: layout.$spacing-05 0;
   width: 100%;
   overflow-x: auto;
 }

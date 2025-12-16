@@ -1,6 +1,6 @@
 import { openmrsFetch, useConfig } from '@openmrs/esm-framework';
 import useSWR from 'swr';
-import { RadiologyConfig } from '../../config-schema';
+import { type RadiologyConfig } from '../../config-schema';
 export interface Result {
   [x: string]: any;
   uuid: string;

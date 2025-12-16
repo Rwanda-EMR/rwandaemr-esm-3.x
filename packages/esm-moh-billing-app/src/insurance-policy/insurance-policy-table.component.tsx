@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import {
   DataTable,
   DataTableSkeleton,
-  Pagination,
   Table,
   TableHead,
   TableRow,
@@ -28,6 +27,7 @@ import {
   launchWorkspace2,
   useLayoutType,
   usePagination,
+  Pagination,
 } from '@openmrs/esm-framework';
 import { EmptyDataIllustration } from '@openmrs/esm-patient-common-lib';
 import { Umbrella } from '@carbon/react/icons';
@@ -240,20 +240,13 @@ export const InsurancePolicyTable: React.FC = () => {
 
           {pageSize && (
             <Pagination
-              forwardText={t('nextPage', 'Next page')}
-              backwardText={t('previousPage', 'Previous page')}
-              page={currentPage}
-              pageSize={pageSize}
-              pageSizes={[50]}
+              currentItems={totalCount}
               totalItems={totalCount}
-              size="sm"
-              onChange={({ page, pageSize: newPageSize }) => {
-                if (newPageSize !== pageSize) {
-                  setPageSize(newPageSize);
-                }
-                setCurrentPage(page);
+              onPageNumberChange={({ page }) => {
                 goTo(page);
               }}
+              pageNumber={currentPage}
+              pageSize={pageSize}
             />
           )}
         </>

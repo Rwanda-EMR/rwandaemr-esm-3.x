@@ -26,7 +26,7 @@ import {
   useSession,
   type UploadedFile,
 } from '@openmrs/esm-framework';
-import { Result } from '../radiology-tabs/work-list/work-list.resource';
+import { type Result } from '../radiology-tabs/work-list/work-list.resource';
 import { useForm } from 'react-hook-form';
 import { saveProcedureReport, useGetOrderConceptByUuid, updateObsWithOrder } from './result-form.resource';
 import { type RadiologyConfig } from '../config-schema';

@@ -1,7 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './laboratory-past-test-order-results.scss';
-import { formatDate, parseDate, ErrorState, showModal, useConfig, usePagination } from '@openmrs/esm-framework';
+import {
+  formatDate,
+  parseDate,
+  ErrorState,
+  showModal,
+  useConfig,
+  usePagination,
+  Pagination,
+} from '@openmrs/esm-framework';
 
 import {
   DataTable,
@@ -20,7 +28,6 @@ import {
   Tag,
   Tile,
   Tooltip,
-  Pagination,
   TableExpandHeader,
   TableExpandRow,
   TableExpandedRow,
@@ -347,19 +354,13 @@ const LaboratoryPastTestOrderResults: React.FC<LaboratoryPastTestOrderResultsPro
                 </div>
               ) : null}
               <Pagination
-                page={currentPage}
-                pageSize={currentPageSize}
-                pageSizes={pageSizes}
-                totalItems={filteredPastTestOrderResults?.length}
-                onChange={({ pageSize, page }) => {
-                  if (pageSize !== currentPageSize) {
-                    setPageSize(pageSize);
-                  }
-                  if (page !== currentPage) {
-                    goTo(page);
-                  }
+                currentItems={filteredPastTestOrderResults.length}
+                totalItems={filteredPastTestOrderResults.length}
+                onPageNumberChange={({ page }) => {
+                  goTo(page);
                 }}
-                className={styles.paginationOverride}
+                pageNumber={currentPage}
+                pageSize={currentPageSize}
               />
             </TableContainer>
           )}

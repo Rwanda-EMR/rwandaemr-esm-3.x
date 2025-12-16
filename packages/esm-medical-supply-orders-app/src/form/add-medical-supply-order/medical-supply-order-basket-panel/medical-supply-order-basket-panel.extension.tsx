@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Tile } from '@carbon/react';
 import { Add, ChevronDown, ChevronUp } from '@carbon/react/icons';
 import { useLayoutType, closeWorkspace, launchWorkspace2 } from '@openmrs/esm-framework';
-import { OrderBasketExtensionProps, type OrderBasketItem, useOrderBasket } from '@openmrs/esm-patient-common-lib';
+import { type OrderBasketExtensionProps, type OrderBasketItem, useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import { prepMedicalSupplyOrderPostData } from '../api';
 import styles from './medical-supply-order-basket-panel.scss';
 import { type MedicalSupplyOrderBasketItem } from '../../../types';
@@ -40,13 +40,13 @@ function MedicalSupplyOrderBasketPanelExtension({ patient }: OrderBasketExtensio
     orders.forEach((order) => {
       if (order?.isOrderIncomplete) {
         incompleteOrderBasketItems.push(order);
-      } else if (order.action === 'NEW') {
+      } else if (order?.action === 'NEW') {
         newOrderBasketItems.push(order);
-      } else if (order.action === 'RENEW') {
+      } else if (order?.action === 'RENEW') {
         renewedOrderBasketItems.push(order);
-      } else if (order.action === 'REVISE') {
+      } else if (order?.action === 'REVISE') {
         revisedOrderBasketItems.push(order);
-      } else if (order.action === 'DISCONTINUE') {
+      } else if (order?.action === 'DISCONTINUE') {
         discontinuedOrderBasketItems.push(order);
       }
     });
@@ -61,12 +61,15 @@ function MedicalSupplyOrderBasketPanelExtension({ patient }: OrderBasketExtensio
   }, [orders]);
 
   const openNewMedicalSupplyForm = useCallback(() => {
+    closeWorkspace('order-basket', {
+      ignoreChanges: true,
+    });
     launchWorkspace2(
       'add-medical-supply-order-workspace',
       {},
       {},
       {
-        patientUuid: patient.id,
+        patientUuid: patient?.id,
         patient,
       },
     );

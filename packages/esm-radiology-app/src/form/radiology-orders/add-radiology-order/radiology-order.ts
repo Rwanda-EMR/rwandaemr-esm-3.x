@@ -1,4 +1,4 @@
-import { Visit } from '@openmrs/esm-framework';
+import { type Visit } from '@openmrs/esm-framework';
 import { type RadiologyOrderBasketItem } from '../../../types';
 import { type RadiologyType } from './useRadiologyTypes';
 

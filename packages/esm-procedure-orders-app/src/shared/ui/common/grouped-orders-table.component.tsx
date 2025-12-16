@@ -13,9 +13,8 @@ import {
   TableHeader,
   TableRow,
   Button,
-  Pagination,
 } from '@carbon/react';
-import { restBaseUrl, useLayoutType, usePagination } from '@openmrs/esm-framework';
+import { restBaseUrl, useLayoutType, usePagination, Pagination } from '@openmrs/esm-framework';
 import { CardHeader, usePaginationInfo } from '@openmrs/esm-patient-common-lib';
 import upperCase from 'lodash-es/upperCase';
 import { useTranslation } from 'react-i18next';
@@ -192,19 +191,13 @@ const GroupedOrdersTable: React.FC<GroupedOrdersTableProps> = (props) => {
         </DataTable>
         {searchResults.length > 10 && (
           <Pagination
-            className={styles.paginationOverride}
-            backwardText={t('previousPage', 'Previous page')}
-            forwardText={t('nextPage', 'Next page')}
-            itemsPerPageText="Items per page:"
-            page={1}
-            pageNumberText={t('pageNumber', 'Page Number')}
-            pageSize={currentPageSize}
-            pageSizes={pageSizes}
-            size={responseSize}
+            currentItems={searchResults.length}
             totalItems={searchResults.length}
-            onChange={({ pageSize, page }) => {
+            onPageNumberChange={({ page }) => {
               goTo(page);
             }}
+            pageNumber={currentPage}
+            pageSize={currentPageSize}
           />
         )}
       </div>

@@ -8,8 +8,8 @@ import {
   useLayoutType,
   useSession,
   ResponsiveWrapper,
-  Visit,
-  Workspace2DefinitionProps,
+  type Visit,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import { prepProceduresOrderPostData } from '../api';
@@ -22,7 +22,7 @@ export interface TestTypeSearchProps {
   openOrderForm: (searchResult: ProcedureOrderBasketItem) => void;
   patient: fhir.Patient;
   visit: Visit;
-  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
+  closeWorkspace?: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 export function TestTypeSearch({ openOrderForm, visit, patient, closeWorkspace }: TestTypeSearchProps) {
@@ -124,7 +124,6 @@ function TestTypeSearchResults({
           <div className={styles.resultsContainer}>
             {testTypes.map((testType) => (
               <TestTypeSearchResultItem
-                key={testType.conceptUuid}
                 testType={testType}
                 openOrderForm={openOrderForm}
                 patient={patient}
@@ -157,10 +156,12 @@ function TestTypeSearchResults({
   );
 }
 
-interface TestTypeSearchResultItemProps extends TestTypeSearchProps {
+interface TestTypeSearchResultItemProps {
   testType: ProceduresType;
   openOrderForm: (searchResult: ProcedureOrderBasketItem) => void;
   patient: fhir.Patient;
+  visit: Visit;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({
@@ -178,7 +179,7 @@ const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({
     prepProceduresOrderPostData,
   );
   const testTypeAlreadyInBasket = useMemo(
-    () => orders?.some((order) => order.testType.conceptUuid === testType.conceptUuid),
+    () => orders?.some((order) => order?.testType?.conceptUuid === testType.conceptUuid),
     [orders, testType],
   );
 

@@ -14,12 +14,18 @@ import {
   TableToolbarSearch,
   Tile,
   InlineNotification,
-  Pagination,
   Button,
   Tag,
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
-import { launchWorkspace2, useConfig, useDebounce, useLayoutType, usePagination } from '@openmrs/esm-framework';
+import {
+  launchWorkspace2,
+  useConfig,
+  useDebounce,
+  useLayoutType,
+  usePagination,
+  Pagination,
+} from '@openmrs/esm-framework';
 import { CardHeader, EmptyState, usePaginationInfo } from '@openmrs/esm-patient-common-lib';
 import styles from './admission-history.scss';
 import { usePatientTransactions } from '../api/patient-admission.resource';
@@ -243,18 +249,13 @@ const AdmissionHistory: React.FC<AdmissionHistoryProps> = ({ patientUuid }) => {
 
         {paginated && admissions.length > pageSize && (
           <Pagination
-            forwardText={t('nextPage', 'Next page')}
-            backwardText={t('previousPage', 'Previous page')}
-            page={currentPage}
-            pageSize={currentPageSize}
-            pageSizes={pageSizes}
+            currentItems={admissions.length}
             totalItems={admissions.length}
-            onChange={({ page: newPage, pageSize }) => {
-              if (newPage !== currentPage) {
-                goTo(newPage);
-              }
-              setCurrentPageSize(pageSize);
+            onPageNumberChange={({ page }) => {
+              goTo(page);
             }}
+            pageNumber={currentPage}
+            pageSize={pageSize}
           />
         )}
       </div>

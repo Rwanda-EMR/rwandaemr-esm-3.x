@@ -5,7 +5,7 @@ import { showSnackbar } from '@openmrs/esm-framework';
 import Card from '../bill-list/card.component';
 import styles from '../bill-list/global-bill-list.scss';
 import { getInsuranceById, getGlobalBillById } from '../api/billing';
-import { Admission } from '../api/types';
+import { type Admission } from '../api/types';
 
 interface GlobalBillInsuranceInfoProps {
   globalBillId: string | null;

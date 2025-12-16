@@ -1,4 +1,4 @@
-import { Workspace2DefinitionProps, type Visit } from '@openmrs/esm-framework';
+import { type Workspace2DefinitionProps, type Visit } from '@openmrs/esm-framework';
 import React from 'react';
 import VisitFormAdmissionSection from './visit-form-admission-section.component';
 

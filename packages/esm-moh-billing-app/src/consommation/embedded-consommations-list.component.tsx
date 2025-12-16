@@ -5,13 +5,12 @@ import {
   Button,
   Checkbox,
   Tag,
-  Pagination,
   Accordion,
   AccordionItem,
   InlineLoading,
   Modal,
 } from '@carbon/react';
-import { isDesktop, showToast, useLayoutType, useSession, usePagination } from '@openmrs/esm-framework';
+import { isDesktop, showToast, useLayoutType, useSession, usePagination, Pagination } from '@openmrs/esm-framework';
 import {
   getConsommationsByGlobalBillId,
   getConsommationItems,
@@ -1410,13 +1409,13 @@ const EmbeddedConsommationsList = forwardRef<any, EmbeddedConsommationsListProps
 
             {paginated && (
               <Pagination
-                forwardText={t('nextPage', 'Next page')}
-                backwardText={t('previousPage', 'Previous page')}
-                page={currentPage}
-                pageSize={pageSize}
+                currentItems={consommationsWithItems.length}
                 totalItems={consommationsWithItems.length}
-                pageSizes={[5, 10, 20, 50]}
-                onChange={({ page }) => goTo(page)}
+                onPageNumberChange={({ page }) => {
+                  goTo(page);
+                }}
+                pageNumber={currentPage}
+                pageSize={pageSize}
               />
             )}
 

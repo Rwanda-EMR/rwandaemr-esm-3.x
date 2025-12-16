@@ -12,7 +12,7 @@ import {
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
 import styles from './radiology-instructions.scss';
-import { Result } from '../../work-list/work-list.resource';
+import { type Result } from '../../work-list/work-list.resource';
 import { formatDate, parseDate } from '@openmrs/esm-framework';
 
 interface RadiologyInstructionsModalProps {

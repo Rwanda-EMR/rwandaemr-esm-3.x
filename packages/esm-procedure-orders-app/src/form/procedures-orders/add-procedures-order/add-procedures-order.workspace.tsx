@@ -4,45 +4,26 @@ import capitalize from 'lodash-es/capitalize';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@carbon/react';
 import { ArrowLeft } from '@carbon/react/icons';
-import {
-  age,
-  Extension,
-  ExtensionSlot,
-  formatDate,
-  launchWorkspace2,
-  parseDate,
-  useLayoutType,
-  useVisitContextStore,
-  Workspace2,
-  Workspace2DefinitionProps,
-} from '@openmrs/esm-framework';
-import {
-  type PatientWorkspace2DefinitionProps,
-  type OrderBasketItem,
-  usePatientChartStore,
-} from '@openmrs/esm-patient-common-lib';
+import { age, formatDate, launchWorkspace2, parseDate, useLayoutType, Workspace2 } from '@openmrs/esm-framework';
+import { type PatientWorkspace2DefinitionProps, type OrderBasketItem } from '@openmrs/esm-patient-common-lib';
 import { TestTypeSearch } from './procedures-type-search';
 import { ProceduresOrderForm } from './procedures-order-form.component';
 import styles from './add-procedures-order.scss';
 import { type ProcedureOrderBasketItem } from '../../../types';
 
 export interface AddProcedureOrderWorkspaceAdditionalProps {
-  patient: fhir.Patient;
   order?: OrderBasketItem;
-  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
+  orderTypeUuid?: string;
 }
 
 const AddProceduresOrderWorkspace: React.FC<
-  Workspace2DefinitionProps<
-    AddProcedureOrderWorkspaceAdditionalProps,
-    {
-      startVisitWorkspaceName: string;
-    },
-    {}
-  >
-> = ({ workspaceProps: { order: initialOrder, closeWorkspace, patient }, launchChildWorkspace }) => {
+  PatientWorkspace2DefinitionProps<AddProcedureOrderWorkspaceAdditionalProps, {}>
+> = ({
+  workspaceProps: { order: initialOrder },
+  groupProps: { patient, visitContext, mutateVisitContext },
+  closeWorkspace,
+}) => {
   const { t } = useTranslation();
-  const { visitContext } = usePatientChartStore(patient._id as string);
   const [currentLabOrder, setCurrentLabOrder] = useState(initialOrder as ProcedureOrderBasketItem);
   const isTablet = useLayoutType() === 'tablet';
   const patientName = `${patient?.name?.[0]?.given?.join(' ')} ${patient?.name?.[0].family}`;

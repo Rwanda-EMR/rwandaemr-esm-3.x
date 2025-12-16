@@ -30,7 +30,7 @@ import {
   usePatient,
   useSession,
   Workspace2,
-  Workspace2DefinitionProps,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { z } from 'zod';
 import { type ConfigObject } from '../config-schema';

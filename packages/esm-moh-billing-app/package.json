@@ -8,9 +8,9 @@
   "source": true,
   "scripts": {
     "start": "openmrs develop --backend https://rwandaemr.globalhealthapp.net --port 6790 --config-url https://rwandaemr.globalhealthapp.net/openmrs/spa/config.json",
-    "serve": "webpack serve --mode=development",
-    "build": "webpack --mode production",
-    "analyze": "webpack --mode=production --env analyze=true",
+    "serve": "rspack serve --mode=development",
+    "build": "rspack --mode production",
+    "analyze": "rspack --mode=production --env analyze=true",
     "lint": "eslint src --ext js,jsx,ts,tsx --max-warnings 0",
     "prettier": "prettier --write \"src/**/*.{ts,tsx}\" --list-different",
     "typescript": "tsc",
@@ -45,7 +45,6 @@
     "lodash-es": "^4.17.21",
     "react-hook-form": "^7.54.2",
     "react-to-print": "^3.0.5",
-    "webpack-dev-server": "^5.2.1",
     "xlsx": "^0.18.5",
     "zod": "^3.24.2"
   },

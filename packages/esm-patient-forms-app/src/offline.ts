@@ -12,7 +12,7 @@ import {
   type Visit,
 } from '@openmrs/esm-framework';
 import { formEncounterUrl, formEncounterUrlPoc } from './constants';
-import { EncounterCreate, PatientFormSyncItemContent, type Form } from './types';
+import { type EncounterCreate, type PatientFormSyncItemContent, type Form } from './types';
 
 // General note on the following imports and this file in general:
 // Yes, the imports below are super super dirty.

@@ -11,7 +11,6 @@ import {
   TableContainer,
   OverflowMenu,
   OverflowMenuItem,
-  Pagination,
   Tag,
   TableToolbarSearch,
 } from '@carbon/react';
@@ -22,7 +21,7 @@ import styles from './insurance.scss';
 import { fetchInsuranceFirms, loadInsurancePolicies } from './insurance-resource';
 import dayjs from 'dayjs';
 import EditInsuranceModal from './edit-insurance.workspace';
-import { launchWorkspace2 } from '@openmrs/esm-framework';
+import { launchWorkspace2, Pagination, usePagination } from '@openmrs/esm-framework';
 
 const Insurance = ({ patientUuid }) => {
   const { t } = useTranslation();
@@ -55,6 +54,7 @@ const Insurance = ({ patientUuid }) => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [totalRecords, setTotalRecords] = useState(0);
+  const { results: paginatedInsurance, currentPage, goTo } = usePagination(entries, pageSize);
 
   const onEdit = (record) => {
     setSelectedPolicyNo(record.insurancePolicyNo);
@@ -239,18 +239,13 @@ const Insurance = ({ patientUuid }) => {
             )}
           </div>
           <Pagination
-            backwardText={t('previousPage', 'Previous page')}
-            forwardText={t('nextPage', 'Next page')}
-            itemsPerPageText={t('itemsPerPage', 'Items per page') + ':'}
-            page={page}
-            pageNumberText={t('pageNumber', 'Page number')}
-            pageSize={pageSize}
-            pageSizes={[10, 20, 50]}
-            onChange={({ page: newPage, pageSize: newPageSize }) => {
-              setPage(newPage);
-              setPageSize(newPageSize);
-            }}
+            currentItems={filteredEntries.length}
             totalItems={filteredEntries.length}
+            onPageNumberChange={({ page }) => {
+              goTo(page);
+            }}
+            pageNumber={currentPage}
+            pageSize={pageSize}
           />
         </>
       )}

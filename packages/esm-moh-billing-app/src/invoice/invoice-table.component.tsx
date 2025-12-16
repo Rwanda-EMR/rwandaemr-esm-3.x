@@ -19,7 +19,6 @@ import {
   Tile,
   InlineNotification,
   InlineLoading,
-  Pagination,
   Modal,
   Tag,
   type DataTableRow,
@@ -34,6 +33,7 @@ import {
   usePatient,
   usePagination,
   showToast,
+  Pagination,
 } from '@openmrs/esm-framework';
 import { CardHeader, EmptyState, usePaginationInfo } from '@openmrs/esm-patient-common-lib';
 import styles from './invoice-table.scss';
@@ -160,6 +160,8 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
     ],
     [t],
   );
+
+  const { results: paginatedGlobalBills, currentPage, goTo } = usePagination(rows, pageSize);
 
   const filteredRows = useMemo(() => {
     const term = (searchTerm || '').trim().toLowerCase();
@@ -602,16 +604,13 @@ export const BillingHomeGlobalBillsTable: React.FC<{ patientQuery?: string; poli
       </DataTable>
 
       <Pagination
-        page={page}
-        pageSize={pageSize}
+        currentItems={total}
         totalItems={total}
-        pageSizes={[10, 20, 50, 100]}
-        onChange={({ page: p, pageSize: ps }) => {
-          if (ps !== pageSize) {
-            setPageSize(ps);
-          }
-          setPage(p);
+        onPageNumberChange={({ page }) => {
+          goTo(page);
         }}
+        pageNumber={currentPage}
+        pageSize={pageSize}
       />
 
       {isCalculatorOpen && selectedGlobalBillId && (
@@ -1157,18 +1156,13 @@ const InvoiceTableWithIdentifiers: React.FC<InvoiceTableWithIdentifiersProps> = 
 
         {paginated && lineItems.length > pageSize && (
           <Pagination
-            forwardText={t('nextPage', 'Next page')}
-            backwardText={t('previousPage', 'Previous page')}
-            page={currentPage}
-            pageSize={currentPageSize}
-            pageSizes={pageSizes}
+            currentItems={currentPageSize}
             totalItems={lineItems.length}
-            onChange={({ page: newPage, pageSize }) => {
-              if (newPage !== currentPage) {
-                goTo(newPage);
-              }
-              setCurrentPageSize(pageSize);
+            onPageNumberChange={({ page }) => {
+              goTo(page);
             }}
+            pageNumber={currentPage}
+            pageSize={pageSize}
           />
         )}
       </div>

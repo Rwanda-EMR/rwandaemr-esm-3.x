@@ -15,13 +15,12 @@ import {
   Tag,
   OverflowMenu,
   OverflowMenuItem,
-  Pagination,
   Layer,
   Search,
   TableToolbarContent,
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
-import { showToast, showModal } from '@openmrs/esm-framework';
+import { showToast, showModal, Pagination, usePagination } from '@openmrs/esm-framework';
 import {
   getFacilityServicePriceById,
   getBillableServicesByFacilityServicePrice,
@@ -48,6 +47,7 @@ const FacilityServiceByInsurance: React.FC = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
   const [prevPageUrl, setPrevPageUrl] = useState<string | null>(null);
+  const { goTo } = usePagination(billableServices, pageSize);
 
   const loadFacilityServiceDetails = useCallback(
     async (size: number = 10, search: string = '') => {
@@ -415,14 +415,13 @@ const FacilityServiceByInsurance: React.FC = () => {
         {/* Pagination */}
         <div className={styles.paginationWrapper}>
           <Pagination
-            itemsPerPageText={t('itemsPerPage', 'Items per page:')}
-            page={currentPage}
-            pageNumberText={t('pageNumber', 'Page Number')}
-            pageSize={pageSize}
-            pageSizes={[10, 20, 30, 50]}
+            currentItems={totalItems}
             totalItems={totalItems}
-            onChange={handlePageChange}
-            size="md"
+            onPageNumberChange={({ page }) => {
+              goTo(currentPage);
+            }}
+            pageNumber={currentPage}
+            pageSize={pageSize}
           />
         </div>
       </div>

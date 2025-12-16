@@ -1,9 +1,9 @@
 import useSWR, { mutate } from 'swr';
 import { openmrsFetch, restBaseUrl, useConfig } from '@openmrs/esm-framework';
 
-import { Result } from '../radiology-tabs/work-list/work-list.resource';
+import { type Result } from '../radiology-tabs/work-list/work-list.resource';
 import { useCallback } from 'react';
-import { RadiologyConfig } from '../config-schema';
+import { type RadiologyConfig } from '../config-schema';
 
 // worklist
 export function useProcedureOrderStats(fulfillerStatus: string) {

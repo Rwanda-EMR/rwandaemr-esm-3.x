@@ -10,7 +10,6 @@ import {
   Layer,
   OverflowMenu,
   OverflowMenuItem,
-  Pagination,
   Search,
   Table,
   TableBody,
@@ -35,6 +34,7 @@ import {
   useLayoutType,
   launchWorkspace2,
   usePagination,
+  Pagination,
 } from '@openmrs/esm-framework';
 import { EmptyState } from '../../empty-state/empty-state.component';
 import { exportAppointmentsToSpreadsheet } from '../../helpers/excel';
@@ -326,18 +326,13 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
         )}
       </DataTable>
       <Pagination
-        backwardText={t('previousPage', 'Previous page')}
-        forwardText={t('nextPage', 'Next page')}
-        itemsPerPageText={t('itemsPerPage', 'Items per page') + ':'}
-        page={currentPage}
-        pageNumberText={t('pageNumber', 'Page number')}
-        pageSize={pageSize}
-        pageSizes={getPageSizes(appointments, pageSize) ?? []}
-        onChange={({ page, pageSize }) => {
-          goTo(page);
-          setPageSize(pageSize);
-        }}
+        currentItems={appointments.length}
         totalItems={appointments.length ?? 0}
+        onPageNumberChange={({ page }) => {
+          goTo(page);
+        }}
+        pageNumber={currentPage}
+        pageSize={pageSize}
       />
     </Layer>
   );

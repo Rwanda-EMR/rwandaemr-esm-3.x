@@ -5,7 +5,7 @@ import { Button, ModalBody, ModalFooter, ModalHeader, TextInput, Layer } from '@
 import styles from './lab-extra-details.scss';
 import { useLabEncounters, updateLabOrder } from './lab-extra-details.resource';
 import { showSnackbar } from '@openmrs/esm-styleguide';
-import { Config, restBaseUrl, useAbortController, useConfig, useSession } from '@openmrs/esm-framework';
+import { type Config, restBaseUrl, useAbortController, useConfig, useSession } from '@openmrs/esm-framework';
 import { mutate } from 'swr';
 
 interface LabExtraDetailsComponentProps {

@@ -23,7 +23,7 @@ import {
   parseDate,
   formatDate,
   Workspace2,
-  Workspace2DefinitionProps,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import dayjs from 'dayjs';
 import styles from './insurance.scss';

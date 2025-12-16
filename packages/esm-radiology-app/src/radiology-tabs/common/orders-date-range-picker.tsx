@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './orders-date-range-picker.scss';
-import { DateFilterContext } from '../../types';
+import { type DateFilterContext } from '../../types';
 
 export const OrdersDateRangePicker = () => {
   const currentDate = new Date();

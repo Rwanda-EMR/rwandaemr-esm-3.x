@@ -8,9 +8,8 @@ import {
   useLayoutType,
   useSession,
   ResponsiveWrapper,
-  closeWorkspace,
-  launchWorkspace2,
-  Visit,
+  type Visit,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import styles from './medical-supply-type-search.scss';
@@ -24,9 +23,15 @@ export interface MedicalSupplyTypeSearchProps {
   openMedicalSupplyForm: (searchResult: MedicalSupplyOrderBasketItem) => void;
   visit: Visit;
   patient: fhir.Patient;
+  closeWorkspace?: Workspace2DefinitionProps['closeWorkspace'];
 }
 
-export function MedicalSupplyTypeSearch({ openMedicalSupplyForm, visit, patient }: MedicalSupplyTypeSearchProps) {
+export function MedicalSupplyTypeSearch({
+  openMedicalSupplyForm,
+  visit,
+  patient,
+  closeWorkspace,
+}: MedicalSupplyTypeSearchProps) {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm);
@@ -60,6 +65,7 @@ export function MedicalSupplyTypeSearch({ openMedicalSupplyForm, visit, patient 
         focusAndClearSearchInput={focusAndClearSearchInput}
         visit={visit}
         patient={patient}
+        closeWorkspace={closeWorkspace}
       />
     </>
   );
@@ -71,6 +77,7 @@ interface MedicalSupplyTypeSearchResultsProps {
   focusAndClearSearchInput: () => void;
   patient: fhir.Patient;
   visit: Visit;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 function MedicalSupplyTypeSearchResults({
@@ -79,6 +86,7 @@ function MedicalSupplyTypeSearchResults({
   focusAndClearSearchInput,
   patient,
   visit,
+  closeWorkspace,
 }: MedicalSupplyTypeSearchResultsProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
@@ -133,6 +141,7 @@ function MedicalSupplyTypeSearchResults({
                 openOrderForm={openOrderForm}
                 patient={patient}
                 visit={visit}
+                closeWorkspace={closeWorkspace}
               />
             ))}
           </div>
@@ -165,6 +174,7 @@ interface MedicalSupplyTypeSearchResultItemProps {
   openOrderForm: (searchResult: MedicalSupplyOrderBasketItem) => void;
   patient: fhir.Patient;
   visit: Visit;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 const MedicalSupplyTypeSearchResultItem: React.FC<MedicalSupplyTypeSearchResultItemProps> = ({
@@ -172,6 +182,7 @@ const MedicalSupplyTypeSearchResultItem: React.FC<MedicalSupplyTypeSearchResultI
   openOrderForm,
   patient,
   visit,
+  closeWorkspace,
 }) => {
   const isTablet = useLayoutType() === 'tablet';
   const session = useSession();
@@ -181,7 +192,7 @@ const MedicalSupplyTypeSearchResultItem: React.FC<MedicalSupplyTypeSearchResultI
     prepMedicalSupplyOrderPostData,
   );
   const testTypeAlreadyInBasket = useMemo(
-    () => orders?.some((order) => order.testType.conceptUuid === testType.conceptUuid),
+    () => orders?.some((order) => order?.testType?.conceptUuid === testType?.conceptUuid),
     [orders, testType],
   );
 
@@ -198,11 +209,8 @@ const MedicalSupplyTypeSearchResultItem: React.FC<MedicalSupplyTypeSearchResultI
     const medicalSupplyOrder = createMedicalSupplyOrder(testType);
     medicalSupplyOrder.isOrderIncomplete = true;
     setOrders([...orders, medicalSupplyOrder]);
-    closeWorkspace('add-medical-supply-order', {
-      ignoreChanges: true,
-      onWorkspaceClose: () => launchWorkspace2('order-basket', {}, {}, { patientUuid: patient.id, patient }),
-    });
-  }, [orders, setOrders, createMedicalSupplyOrder, testType, patient]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [orders, setOrders, createMedicalSupplyOrder, testType, closeWorkspace]);
 
   const removeFromBasket = useCallback(() => {
     setOrders(orders.filter((order) => order.testType.conceptUuid !== testType.conceptUuid));

@@ -1,4 +1,4 @@
-import { Encounter } from '@openmrs/esm-framework';
+import { type Encounter } from '@openmrs/esm-framework';
 
 /**
  * My interfaces

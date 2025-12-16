@@ -4,7 +4,6 @@ import {
   DataTable,
   DataTableSkeleton,
   Dropdown,
-  Pagination,
   Search,
   Table,
   TableHead,
@@ -16,7 +15,7 @@ import {
   Tile,
   Layer,
 } from '@carbon/react';
-import { isDesktop, useLayoutType, usePagination, ErrorState } from '@openmrs/esm-framework';
+import { isDesktop, useLayoutType, usePagination, ErrorState, Pagination } from '@openmrs/esm-framework';
 import { EmptyDataIllustration } from '@openmrs/esm-patient-common-lib';
 import styles from './bill-list-table.scss';
 import { getPatientBillsDetailed } from '../api/billing/payments';
@@ -458,23 +457,13 @@ const BillListTable: React.FC = () => {
             {paginated && (
               <div className={styles.paginationContainer}>
                 <Pagination
-                  forwardText={t('nextPage', 'Next page')}
-                  backwardText={t('previousPage', 'Previous page')}
-                  page={currentPage}
-                  pageSize={pageSize}
-                  pageSizes={[10, 20, 30, 40, 50]}
+                  currentItems={filteredBills?.length}
                   totalItems={filteredBills?.length}
-                  className={styles.pagination}
-                  onChange={({ page, pageSize: newPageSize }) => {
-                    if (newPageSize !== pageSize) {
-                      setPageSize(newPageSize);
-                    }
+                  onPageNumberChange={({ page }) => {
                     goTo(page);
                   }}
-                  itemsPerPageText={t('itemsPerPage', 'Items per page')}
-                  pageInputDisabled={false}
-                  pagesUnknown={false}
-                  isLastPage={false}
+                  pageNumber={currentPage}
+                  pageSize={pageSize}
                 />
               </div>
             )}

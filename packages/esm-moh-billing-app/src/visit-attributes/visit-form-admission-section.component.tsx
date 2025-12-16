@@ -8,7 +8,7 @@ import {
   type Visit,
   launchWorkspace2,
   Workspace2,
-  Workspace2DefinitionProps,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import {
   getInsurances,

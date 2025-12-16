@@ -11,8 +11,8 @@ import {
   useConfig,
   usePatient,
 } from '@openmrs/esm-framework';
-import { mockedAddressTemplate } from '__mocks__';
-import { mockPatient } from 'tools';
+import { mockedAddressTemplate } from '../../../../__mocks__/patient-registration.mock';
+import { mockPatient } from '../../../../tools';
 import { saveEncounter, savePatient } from './patient-registration.resource';
 import { type RegistrationConfig, esmPatientRegistrationSchema } from '../config-schema';
 import type { AddressTemplate, Encounter } from './patient-registration.types';
@@ -235,7 +235,6 @@ const fillRequiredFields = async () => {
   await user.type(familyNameInput, 'Gaihre');
   await user.clear(dateOfBirthInput);
   await user.type(dateOfBirthInput, '02/08/1993');
-  user.click(genderInput);
 };
 
 function Wrapper({ children }) {

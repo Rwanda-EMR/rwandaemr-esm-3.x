@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@carbon/react';
 import { ArrowLeft } from '@carbon/react/icons';
-import { launchWorkspace2, Workspace2 } from '@openmrs/esm-framework';
+import { Workspace2 } from '@openmrs/esm-framework';
 import { type PatientWorkspace2DefinitionProps } from '@openmrs/esm-patient-common-lib';
 import { MedicalSupplyTypeSearch } from './medical-supply-type-search';
 import { MedicalSupplyOrderForm } from './medical-supply-form.component';
@@ -42,6 +42,7 @@ const AddMedicalSupplyOrderWorkspace: React.FC<
           openMedicalSupplyForm={setCurrentMedicalSupplyOrder}
           visit={visitContext}
           patient={patient}
+          closeWorkspace={closeWorkspace}
         />
       </Workspace2>
     );

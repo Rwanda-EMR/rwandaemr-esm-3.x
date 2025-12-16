@@ -16,11 +16,10 @@ import {
   Tag,
   OverflowMenu,
   OverflowMenuItem,
-  Pagination,
   Link,
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
-import { showToast, showModal, navigate } from '@openmrs/esm-framework';
+import { showToast, showModal, navigate, Pagination, usePagination } from '@openmrs/esm-framework';
 import {
   type FacilityServicePrice as FacilityServicePriceType,
   getFacilityServicePrices,
@@ -48,6 +47,7 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
   const [totalItems, setTotalItems] = useState(0);
   const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
   const [prevPageUrl, setPrevPageUrl] = useState<string | null>(null);
+  const { results: paginatedAppointments, goTo } = usePagination(facilityServices, pageSize);
 
   const loadFacilityServices = useCallback(
     async (size: number = 10, search: string = '') => {
@@ -410,14 +410,13 @@ const FacilityServicePrice: React.FC<FacilityServicePriceProps> = ({ showAddButt
         {/* Carbon Pagination Component */}
         <div className={styles.paginationWrapper}>
           <Pagination
-            itemsPerPageText={t('itemsPerPage', 'Items per page:')}
-            page={currentPage}
-            pageNumberText={t('pageNumber', 'Page Number')}
+            currentItems={facilityServices.length}
+            totalItems={facilityServices.length}
+            onPageNumberChange={({ page }) => {
+              goTo(page);
+            }}
+            pageNumber={currentPage}
             pageSize={pageSize}
-            pageSizes={[10]}
-            totalItems={totalItems}
-            onChange={handlePageChange}
-            size="md"
           />
         </div>
       </div>

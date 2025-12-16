@@ -8,7 +8,7 @@ import { TestTypeSearch } from './radiology-type-search';
 import RadiologyOrderForm from './radiology-order-form.component';
 import styles from './add-radiology-order.scss';
 import { type RadiologyOrderBasketItem } from '../../../types';
-import { PatientWorkspace2DefinitionProps } from '@openmrs/esm-patient-common-lib';
+import { type PatientWorkspace2DefinitionProps } from '@openmrs/esm-patient-common-lib';
 
 export interface AddRadiologyOrderWorkspaceAdditionalProps {
   order?: RadiologyOrderBasketItem;
@@ -59,7 +59,12 @@ const AddRadiologyOrderWorkspace: React.FC<
           </div>
         )}
         {!currentLabOrder ? (
-          <TestTypeSearch openLabForm={setCurrentLabOrder} patient={patient} visit={visitContext} />
+          <TestTypeSearch
+            openLabForm={setCurrentLabOrder}
+            patient={patient}
+            visit={visitContext}
+            closeWorkspace={closeWorkspace}
+          />
         ) : (
           <RadiologyOrderForm initialOrder={currentLabOrder} closeWorkspace={closeWorkspace} patient={patient} />
         )}

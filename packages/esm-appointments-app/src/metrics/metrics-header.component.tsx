@@ -11,7 +11,7 @@ import {
   launchWorkspace2,
   navigate,
   useLayoutType,
-  Workspace2DefinitionProps,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { spaHomePage } from '../constants';
 import { useSelectedDateContext } from '../hooks/selected-date-context';

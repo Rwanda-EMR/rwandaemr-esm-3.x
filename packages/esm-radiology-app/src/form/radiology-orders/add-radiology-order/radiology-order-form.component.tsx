@@ -34,7 +34,7 @@ import { type RadiologyConfig } from '../../../config-schema';
 import styles from './radiology-order-form.scss';
 import type { RadiologyOrderBasketItem } from '../../../types';
 import { BLEEDING_SITE } from '../../../utils/functions';
-import { Workspace2DefinitionProps } from '@openmrs/esm-styleguide';
+import { type Workspace2DefinitionProps } from '@openmrs/esm-styleguide';
 
 export interface RadiologyOrderFormProps {
   initialOrder: RadiologyOrderBasketItem;

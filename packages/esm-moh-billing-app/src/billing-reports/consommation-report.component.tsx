@@ -8,7 +8,6 @@ import {
   TableRow,
   TableCell,
   Button,
-  Pagination,
   TableExpandHeader,
   TableExpandRow,
   TableExpandedRow,
@@ -23,7 +22,7 @@ import dayjs from 'dayjs';
 import { exportSingleRecordToPDF, exportToExcel, formatToYMD, formatValue } from './utils/download-utils';
 import styles from './billing-reports.scss';
 import { useTranslation } from 'react-i18next';
-import { showSnackbar } from '@openmrs/esm-framework';
+import { showSnackbar, Pagination, usePagination } from '@openmrs/esm-framework';
 
 interface ReportRecord {
   column: string;
@@ -53,6 +52,7 @@ const ConsommationReport: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [insuranceOptions, setInsuranceOptions] = useState<{ label: string; value: string }[]>([]);
+  const { results: paginatedConsumations, currentPage, goTo } = usePagination(results, pageSize);
 
   // Fetch insurance companies on component mount
   useEffect(() => {
@@ -450,18 +450,13 @@ const ConsommationReport: React.FC = () => {
           </DataTable>
 
           <Pagination
-            backwardText={t('previousPage', 'Previous page')}
-            forwardText={t('nextPage', 'Next page')}
-            itemsPerPageText={t('itemsPerPage', 'Items per page') + ':'}
-            page={page}
-            pageNumberText={t('pageNumber', 'Page number')}
-            pageSize={pageSize}
-            pageSizes={getPageSizes(totalRecords, pageSize)}
-            onChange={({ page, pageSize }) => {
-              goToPage(page);
-              setPageSize(pageSize);
+            currentItems={paginatedConsumations.length}
+            totalItems={paginatedConsumations.length}
+            onPageNumberChange={({ page }) => {
+              goTo(page);
             }}
-            totalItems={totalRecords}
+            pageNumber={currentPage}
+            pageSize={pageSize}
           />
         </div>
       )}

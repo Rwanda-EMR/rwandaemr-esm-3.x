@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { GroupedOrders } from '../radiology-tabs/common/radiologyProps.resource';
+import { type GroupedOrders } from '../radiology-tabs/common/radiologyProps.resource';
 
 export function useSearchGroupedResults(data: Array<GroupedOrders>, searchString: string) {
   const searchResults = useMemo(() => {

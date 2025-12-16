@@ -16,8 +16,8 @@ import {
   DataTableSkeleton,
 } from '@carbon/react';
 import styles from './summary.scss';
-import { EmptyState, PatientChartPagination } from '@openmrs/esm-patient-common-lib';
-import { ErrorState, useLayoutType, usePagination } from '@openmrs/esm-framework';
+import { EmptyState } from '@openmrs/esm-patient-common-lib';
+import { Pagination, ErrorState, useLayoutType, usePagination } from '@openmrs/esm-framework';
 import { ordersCount } from '../constants';
 import OrderDetailsComponent from './order-details.component';
 
@@ -122,7 +122,7 @@ const SummaryComponent: React.FC<SummaryComponentProps> = ({ patient }) => {
             </TableContainer>
           )}
         </DataTable>
-        <PatientChartPagination
+        <Pagination
           currentItems={paginatedOrders.length}
           onPageNumberChange={({ page }) => goTo(page)}
           pageNumber={currentPage}
