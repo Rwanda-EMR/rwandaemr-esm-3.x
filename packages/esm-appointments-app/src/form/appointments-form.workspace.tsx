@@ -419,6 +419,7 @@ const AppointmentsForm: React.FC<Workspace2DefinitionProps<AppointmentsFormProps
               ? t('appointmentEdited', 'Appointment edited')
               : t('appointmentScheduled', 'Appointment scheduled'),
         });
+        closeWorkspace({ discardUnsavedChanges: true });
       } else if (response.status === 204) {
         setIsSubmitting(false);
         mutatePatientAppointments();

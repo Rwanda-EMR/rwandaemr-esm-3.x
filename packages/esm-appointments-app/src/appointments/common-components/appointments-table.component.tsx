@@ -33,7 +33,7 @@ import {
   parseDate,
   useConfig,
   useLayoutType,
-  launchWorkspace,
+  launchWorkspace2,
   usePagination,
 } from '@openmrs/esm-framework';
 import { EmptyState } from '../../empty-state/empty-state.component';
@@ -181,7 +181,7 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
             ? t('appointmentsScheduledForToday', 'appointments scheduled for today')
             : `${t(tableHeading)} ${t('appointments_lower', 'appointments')}`
         }
-        launchForm={() => launchWorkspace('search-patient')}
+        launchForm={() => launchWorkspace2('search-patient')}
       />
     );
   }
@@ -285,7 +285,7 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
                                   itemText={t('editAppointment', 'Edit appointment')}
                                   size={responsiveSize}
                                   onClick={() =>
-                                    launchWorkspace('appointments-form-workspace', {
+                                    launchWorkspace2('appointments-form-workspace', {
                                       patientUuid: matchingAppointment.patient.uuid,
                                       appointment: matchingAppointment,
                                       context: 'editing',

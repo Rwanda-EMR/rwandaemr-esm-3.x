@@ -17,12 +17,13 @@ import {
 } from '@carbon/react';
 import classNames from 'classnames';
 import {
-  closeWorkspace,
   ResponsiveWrapper,
   useLayoutType,
   showSnackbar,
   parseDate,
   formatDate,
+  Workspace2,
+  Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import dayjs from 'dayjs';
 import styles from './insurance.scss';
@@ -38,9 +39,7 @@ interface InsuranceFormProps {
   patientUuid: string;
   patientId: string;
   insuranceId?: string;
-  closeForm: () => void;
-  closeFormWithSavedChanges?: () => void;
-  closeWorkspace: () => void;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 interface RequiredFieldLabelProps {
@@ -88,7 +87,7 @@ const schema = z
 
 type InsuranceFormSchema = z.infer<typeof schema>;
 
-const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWithSavedChanges }) => {
+const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeWorkspace }) => {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
 
@@ -165,7 +164,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
       });
 
       window.dispatchEvent(new CustomEvent('insurancePolicyAdded'));
-      closeWorkspace('insurance-form-workspace');
+      closeWorkspace({ discardUnsavedChanges: true });
     } catch (err: any) {
       const backendMessage =
         err?.response?.data?.error?.message ?? err?.responseBody?.error?.message ?? err?.message ?? '';
@@ -300,387 +299,395 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ patientUuid, closeFormWit
   };
 
   return (
-    <FormProvider {...methods}>
-      <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-        <div className={styles.form}>
-          <div className={styles.formContainer}>
-            <div className={styles.subheading}>{t('insuranceSection', 'Insurance')}</div>
+    <Workspace2 title={t('insuranceForm', 'Insurance Form')}>
+      <FormProvider {...methods}>
+        <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
+          <div className={styles.form}>
+            <div className={styles.formContainer}>
+              <div className={styles.subheading}>{t('insuranceSection', 'Insurance')}</div>
 
-            <Controller
-              name="insuranceName"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  id="insuranceName"
-                  style={{ marginBottom: '0.5rem' }}
-                  labelText={<RequiredFieldLabel label={t('insuranceName', 'Insurance Name')} t={t} />}
-                  disabled={isLoadingInsuranceFirms}
-                  {...field}
-                  onChange={(e) => {
-                    field.onChange(e);
-                    // Clear prepopulated fields when insuranceName changes
-                    methods.setValue('companyName', '');
-                    methods.setValue('insuranceOwner', '');
-                    methods.setValue('family', '');
-                  }}
-                >
-                  <SelectItem
-                    disabled
-                    hidden
-                    value=""
-                    text={
-                      isLoadingInsuranceFirms
-                        ? t('loadingInsuranceFirms', 'Loading insurance firms...')
-                        : t('selectAnOption', 'Select an option')
-                    }
-                  />
-                  {insuranceOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value} text={option.label} />
-                  ))}
-                </Select>
-              )}
-            />
-
-            <TextInput
-              id="cardNumber"
-              labelText={<RequiredFieldLabel label={t('cardNumber', 'Card Number')} t={t} />}
-              {...register('cardNumber', {
-                onChange: (e) => {
-                  // Clear prepopulated fields when cardNumber changes
-                  methods.setValue('companyName', '');
-                  methods.setValue('insuranceOwner', '');
-                  methods.setValue('family', '');
-                },
-              })}
-            />
-
-            <Button size="sm" onClick={handleInsuranceEligibilityCheck} disabled={isLoading}>
-              {isLoading
-                ? t('checkingInsuranceEligibility', 'Checking insurance eligibility...')
-                : t('checkInsuranceEligibility', 'Check insurance eligibility')}
-            </Button>
-
-            {eligibilityMessage && eligibilityStatus && (
-              <InlineNotification
-                kind={eligibilityStatus}
-                lowContrast
-                title={
-                  eligibilityStatus === 'success'
-                    ? t('eligibilityConfirmed', 'Eligibility Confirmed')
-                    : isLoading
-                    ? t('checkingEligibility', 'Checking eligibility...')
-                    : eligibilityStatus === 'warning'
-                    ? t('incompleteFields', 'Incomplete Fields')
-                    : t('eligibilityCheckFailed', 'Eligibility Check Failed')
-                }
-                subtitle={eligibilityMessage}
-                role="alert"
-                className={styles.eligibilityMessage}
-              />
-            )}
-
-            {eligibilityDetails && eligibilityStatus === 'success' && (
-              <div
-                style={{
-                  marginBottom: '1rem',
-                  padding: '1rem',
-                  backgroundColor: '#f4f4f4',
-                  borderRadius: '8px',
-                  border: '1px solid #e0e0e0',
-                }}
-              >
-                <h4 style={{ margin: '0 0 0.75rem 0', color: '#161616', fontSize: '1rem', fontWeight: '600' }}>
-                  {t('memberDetails', 'Member Details')}
-                </h4>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                    gap: '0.75rem',
-                  }}
-                >
-                  {eligibilityDetails.cardId && (
-                    <div>
-                      <strong style={{ color: '#525252', fontSize: '0.875rem' }}>{t('cardId', 'Card ID')}: </strong>
-                      <span style={{ color: '#161616' }}>{eligibilityDetails.cardId}</span>
-                    </div>
-                  )}
-                  {(eligibilityDetails.firstName || eligibilityDetails.lastName) && (
-                    <div>
-                      <strong style={{ color: '#525252', fontSize: '0.875rem' }}>{t('fullName', 'Full Name')}: </strong>
-                      <span style={{ color: '#161616' }}>
-                        {[eligibilityDetails.firstName, eligibilityDetails.lastName].filter(Boolean).join(' ')}
-                      </span>
-                    </div>
-                  )}
-                  {eligibilityDetails.dateOfBirth && (
-                    <div>
-                      <strong style={{ color: '#525252', fontSize: '0.875rem' }}>
-                        {t('dateOfBirth', 'Date of Birth')}:
-                      </strong>
-                      <span style={{ color: '#161616' }}>{eligibilityDetails.dateOfBirth}</span>
-                    </div>
-                  )}
-                  {eligibilityDetails.gender && (
-                    <div>
-                      <strong style={{ color: '#525252', fontSize: '0.875rem' }}>{t('gender', 'Gender')}: </strong>
-                      <span style={{ color: '#161616' }}>{eligibilityDetails.gender}</span>
-                    </div>
-                  )}
-                  {eligibilityDetails.nationalId && (
-                    <div>
-                      <strong style={{ color: '#525252', fontSize: '0.875rem' }}>
-                        {t('nationalId', 'National ID')}:
-                      </strong>
-                      <span style={{ color: '#161616' }}>{eligibilityDetails.nationalId}</span>
-                    </div>
-                  )}
-                  {eligibilityDetails.employerName && (
-                    <div>
-                      <strong style={{ color: '#525252', fontSize: '0.875rem' }}>{t('employer', 'Employer')}: </strong>
-                      <span style={{ color: '#161616' }}>{eligibilityDetails.employerName}</span>
-                    </div>
-                  )}
-                  {eligibilityDetails.mainAffiliateId && (
-                    <div>
-                      <strong style={{ color: '#525252', fontSize: '0.875rem' }}>
-                        {t('mainAffiliateId', 'Main Affiliate ID')}:
-                      </strong>
-                      <span style={{ color: '#161616' }}>{eligibilityDetails.mainAffiliateId}</span>
-                    </div>
-                  )}
-                </div>
-                {/* Show members info if insuranceType is cbhi and members exist */}
-                {insuranceType === 'cbhi' &&
-                  Array.isArray(eligibilityDetails.members) &&
-                  eligibilityDetails.members.length > 0 && (
-                    <div style={{ marginTop: '1.5rem' }}>
-                      <h5 style={{ margin: '0 0 0.5rem 0', color: '#0f62fe', fontSize: '0.95rem', fontWeight: '600' }}>
-                        {t('householdMembers', 'Household Members')}
-                      </h5>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                        {eligibilityDetails.members.map((member, idx) => {
-                          const isSelected =
-                            member.type === 'BENEFICIARY' && member.documentNumber === selectedBeneficiaryDoc;
-                          const isBeneficiary = member.type === 'BENEFICIARY';
-                          const handleSelect = () => {
-                            if (isBeneficiary && member.documentNumber) {
-                              methods.setValue('cardNumber', member.documentNumber);
-                              setSelectedBeneficiaryDoc(member.documentNumber);
-                            }
-                          };
-                          return (
-                            <div
-                              key={member.memberId || idx}
-                              role={isBeneficiary ? 'button' : undefined}
-                              tabIndex={isBeneficiary ? 0 : undefined}
-                              aria-pressed={isSelected}
-                              aria-label={
-                                isBeneficiary
-                                  ? `${t('selectMember', 'Select member')}: ${member.firstName} ${member.lastName}`
-                                  : undefined
-                              }
-                              style={{
-                                background: isSelected ? '#e5f6ff' : '#fff',
-                                border: isSelected ? '2px solid #0f62fe' : '1px solid #e0e0e0',
-                                borderRadius: 6,
-                                padding: '0.75rem',
-                                cursor: isBeneficiary ? 'pointer' : 'default',
-                                boxShadow: isBeneficiary ? (isSelected ? '0 0 0 2px #0f62fe' : undefined) : undefined,
-                                position: 'relative',
-                                outline: isSelected ? '2px solid #0f62fe' : undefined,
-                              }}
-                              onClick={handleSelect}
-                              onKeyDown={(e) => {
-                                if (isBeneficiary && (e.key === 'Enter' || e.key === ' ')) {
-                                  e.preventDefault();
-                                  handleSelect();
-                                }
-                              }}
-                              onTouchStart={isBeneficiary ? handleSelect : undefined}
-                            >
-                              {isSelected && (
-                                <span
-                                  style={{
-                                    position: 'absolute',
-                                    top: 8,
-                                    right: 8,
-                                    color: '#0f62fe',
-                                    fontSize: '1.5rem',
-                                  }}
-                                >
-                                  ✓
-                                </span>
-                              )}
-                              <div style={{ padding: '0.25rem 0' }}>
-                                <strong>{t('name', 'Name')}:</strong> {member.firstName} {member.lastName}
-                              </div>
-                              <div style={{ padding: '0.25rem 0' }}>
-                                <strong>{t('gender', 'Gender')}:</strong> {member.gender}
-                              </div>
-                              <div style={{ padding: '0.25rem 0' }}>
-                                <strong>{t('dateOfBirth', 'Date of Birth')}:</strong> {member.dateOfBirth}
-                              </div>
-                              <div style={{ padding: '0.25rem 0' }}>
-                                <strong>{t('type', 'Type')}:</strong> {member.type}
-                              </div>
-                              <div style={{ padding: '0.25rem 0' }}>
-                                <strong>{t('documentNumber', 'Document Number')}:</strong> {member.documentNumber}
-                              </div>
-                              <div style={{ padding: '0.25rem 0' }}>
-                                <strong>{t('isEligible', 'Is Eligible')}:</strong>{' '}
-                                {member.isEligible ? t('yes', 'Yes') : t('no', 'No')}
-                              </div>
-                              {member.eligibilityStartDate && (
-                                <div style={{ padding: '0.25rem 0' }}>
-                                  <strong>{t('eligibilityStartDate', 'Eligibility Start Date')}:</strong>{' '}
-                                  {formatDate(parseDate(member.eligibilityStartDate))}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-              </div>
-            )}
-            <Controller
-              name="coverageStartDate"
-              control={control}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <ResponsiveWrapper>
-                  <DatePicker
-                    datePickerType="single"
-                    dateFormat="d/m/Y"
-                    maxDate={new Date()}
-                    onChange={([date]) => onChange(date)}
-                    value={value}
-                  >
-                    <DatePickerInput
-                      id="insuranceStartDateInput"
-                      labelText={<RequiredFieldLabel label={t('coverageStartdate', 'Coverage Start Date')} t={t} />}
-                      placeholder="dd/mm/yyyy"
-                    />
-                  </DatePicker>
-                </ResponsiveWrapper>
-              )}
-            />
-
-            <Controller
-              name="coverageEndDate"
-              control={control}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <ResponsiveWrapper>
-                  <DatePicker
-                    datePickerType="single"
-                    dateFormat="d/m/Y"
-                    minDate={coverageStartDate ? new Date(coverageStartDate) : new Date()}
-                    onChange={([date]) => onChange(date)}
-                    value={value}
-                  >
-                    <DatePickerInput
-                      id="coverageEndDateInput"
-                      labelText={<RequiredFieldLabel label={t('coverageEndDate', 'Coverage End Date')} t={t} />}
-                      placeholder="dd/mm/yyyy"
-                      invalid={endBeforeStart || !!errors.coverageEndDate}
-                      invalidText={t('endDateBeforeStart', 'Coverage end date cannot be before coverage start date')}
-                    />
-                  </DatePicker>
-                </ResponsiveWrapper>
-              )}
-            />
-
-            <div className={styles.formRow}>
-              <div className={styles.formColumn}>
-                <Controller
-                  name="hasThirdParty"
-                  control={control}
-                  render={({ field }) => (
-                    <Checkbox
-                      id="is-admitted"
-                      labelText={t('hasThirdParty', 'Has Third party?')}
-                      checked={field.value}
-                      onChange={field.onChange}
-                      className={styles.sectionField}
-                    />
-                  )}
-                />
-              </div>
-            </div>
-            {hasThirdParty && (
               <Controller
-                name="thirdPartyProvider"
+                name="insuranceName"
                 control={control}
                 render={({ field }) => (
                   <Select
-                    id="thirdPartyProvider"
-                    labelText={<RequiredFieldLabel label={t('thirdPartyProvider', 'Third Party Provider')} t={t} />}
+                    id="insuranceName"
+                    style={{ marginBottom: '0.5rem' }}
+                    labelText={<RequiredFieldLabel label={t('insuranceName', 'Insurance Name')} t={t} />}
+                    disabled={isLoadingInsuranceFirms}
                     {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      // Clear prepopulated fields when insuranceName changes
+                      methods.setValue('companyName', '');
+                      methods.setValue('insuranceOwner', '');
+                      methods.setValue('family', '');
+                    }}
                   >
-                    <SelectItem disabled hidden value="" text={t('selectAnOption', 'Select an option')} />
-                    {thirdPartyOptions.map((option) => (
+                    <SelectItem
+                      disabled
+                      hidden
+                      value=""
+                      text={
+                        isLoadingInsuranceFirms
+                          ? t('loadingInsuranceFirms', 'Loading insurance firms...')
+                          : t('selectAnOption', 'Select an option')
+                      }
+                    />
+                    {insuranceOptions.map((option) => (
                       <SelectItem key={option.value} value={option.value} text={option.label} />
                     ))}
                   </Select>
                 )}
               />
-            )}
-            <div className={styles.subheading}>{t('ownershipSection', 'Ownership')}</div>
 
-            <TextInput id="companyName" labelText={t('companyName', 'Company Name')} {...register('companyName')} />
-
-            <TextInput
-              id="insuranceOwner"
-              labelText={t('insuranceOwner', 'Head Household Name/Insurance Owner')}
-              {...register('insuranceOwner')}
-            />
-
-            <TextInput id="family" labelText={t('family', 'Family/ Affiliation code')} {...register('family')} />
-
-            {submitError && (
-              <InlineNotification
-                kind="error"
-                lowContrast
-                title={t('errorSavingInsurance', 'Error saving insurance')}
-                subtitle={submitError}
-                role="alert"
-                className={styles.error}
+              <TextInput
+                id="cardNumber"
+                labelText={<RequiredFieldLabel label={t('cardNumber', 'Card Number')} t={t} />}
+                {...register('cardNumber', {
+                  onChange: (e) => {
+                    // Clear prepopulated fields when cardNumber changes
+                    methods.setValue('companyName', '');
+                    methods.setValue('insuranceOwner', '');
+                    methods.setValue('family', '');
+                  },
+                })}
               />
-            )}
-          </div>
 
-          <div className={styles.formFooter}>
-            <ButtonSet className={classNames({ [styles.tablet]: isTablet, [styles.desktop]: !isTablet })}>
-              <Button
-                className={styles.button}
-                kind="secondary"
-                onClick={() => closeWorkspace('insurance-form-workspace')}
-                disabled={isLoading}
-              >
-                {t('cancel', 'Cancel')}
+              <Button size="sm" onClick={handleInsuranceEligibilityCheck} disabled={isLoading}>
+                {isLoading
+                  ? t('checkingInsuranceEligibility', 'Checking insurance eligibility...')
+                  : t('checkInsuranceEligibility', 'Check insurance eligibility')}
               </Button>
 
-              <Button
-                className={styles.button}
-                disabled={isSubmitting || endBeforeStart || !!errors.coverageEndDate}
-                kind="primary"
-                type="button"
-                onClick={() => {
-                  handleSubmit(onSubmit)();
-                }}
-              >
-                {isSubmitting ? (
-                  <InlineLoading className={styles.spinner} description={t('saving', 'Saving') + '...'} />
-                ) : (
-                  <span>{t('saveAndClose', 'Save & close')}</span>
+              {eligibilityMessage && eligibilityStatus && (
+                <InlineNotification
+                  kind={eligibilityStatus}
+                  lowContrast
+                  title={
+                    eligibilityStatus === 'success'
+                      ? t('eligibilityConfirmed', 'Eligibility Confirmed')
+                      : isLoading
+                      ? t('checkingEligibility', 'Checking eligibility...')
+                      : eligibilityStatus === 'warning'
+                      ? t('incompleteFields', 'Incomplete Fields')
+                      : t('eligibilityCheckFailed', 'Eligibility Check Failed')
+                  }
+                  subtitle={eligibilityMessage}
+                  role="alert"
+                  className={styles.eligibilityMessage}
+                />
+              )}
+
+              {eligibilityDetails && eligibilityStatus === 'success' && (
+                <div
+                  style={{
+                    marginBottom: '1rem',
+                    padding: '1rem',
+                    backgroundColor: '#f4f4f4',
+                    borderRadius: '8px',
+                    border: '1px solid #e0e0e0',
+                  }}
+                >
+                  <h4 style={{ margin: '0 0 0.75rem 0', color: '#161616', fontSize: '1rem', fontWeight: '600' }}>
+                    {t('memberDetails', 'Member Details')}
+                  </h4>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                      gap: '0.75rem',
+                    }}
+                  >
+                    {eligibilityDetails.cardId && (
+                      <div>
+                        <strong style={{ color: '#525252', fontSize: '0.875rem' }}>{t('cardId', 'Card ID')}: </strong>
+                        <span style={{ color: '#161616' }}>{eligibilityDetails.cardId}</span>
+                      </div>
+                    )}
+                    {(eligibilityDetails.firstName || eligibilityDetails.lastName) && (
+                      <div>
+                        <strong style={{ color: '#525252', fontSize: '0.875rem' }}>
+                          {t('fullName', 'Full Name')}:{' '}
+                        </strong>
+                        <span style={{ color: '#161616' }}>
+                          {[eligibilityDetails.firstName, eligibilityDetails.lastName].filter(Boolean).join(' ')}
+                        </span>
+                      </div>
+                    )}
+                    {eligibilityDetails.dateOfBirth && (
+                      <div>
+                        <strong style={{ color: '#525252', fontSize: '0.875rem' }}>
+                          {t('dateOfBirth', 'Date of Birth')}:
+                        </strong>
+                        <span style={{ color: '#161616' }}>{eligibilityDetails.dateOfBirth}</span>
+                      </div>
+                    )}
+                    {eligibilityDetails.gender && (
+                      <div>
+                        <strong style={{ color: '#525252', fontSize: '0.875rem' }}>{t('gender', 'Gender')}: </strong>
+                        <span style={{ color: '#161616' }}>{eligibilityDetails.gender}</span>
+                      </div>
+                    )}
+                    {eligibilityDetails.nationalId && (
+                      <div>
+                        <strong style={{ color: '#525252', fontSize: '0.875rem' }}>
+                          {t('nationalId', 'National ID')}:
+                        </strong>
+                        <span style={{ color: '#161616' }}>{eligibilityDetails.nationalId}</span>
+                      </div>
+                    )}
+                    {eligibilityDetails.employerName && (
+                      <div>
+                        <strong style={{ color: '#525252', fontSize: '0.875rem' }}>
+                          {t('employer', 'Employer')}:{' '}
+                        </strong>
+                        <span style={{ color: '#161616' }}>{eligibilityDetails.employerName}</span>
+                      </div>
+                    )}
+                    {eligibilityDetails.mainAffiliateId && (
+                      <div>
+                        <strong style={{ color: '#525252', fontSize: '0.875rem' }}>
+                          {t('mainAffiliateId', 'Main Affiliate ID')}:
+                        </strong>
+                        <span style={{ color: '#161616' }}>{eligibilityDetails.mainAffiliateId}</span>
+                      </div>
+                    )}
+                  </div>
+                  {/* Show members info if insuranceType is cbhi and members exist */}
+                  {insuranceType === 'cbhi' &&
+                    Array.isArray(eligibilityDetails.members) &&
+                    eligibilityDetails.members.length > 0 && (
+                      <div style={{ marginTop: '1.5rem' }}>
+                        <h5
+                          style={{ margin: '0 0 0.5rem 0', color: '#0f62fe', fontSize: '0.95rem', fontWeight: '600' }}
+                        >
+                          {t('householdMembers', 'Household Members')}
+                        </h5>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                          {eligibilityDetails.members.map((member, idx) => {
+                            const isSelected =
+                              member.type === 'BENEFICIARY' && member.documentNumber === selectedBeneficiaryDoc;
+                            const isBeneficiary = member.type === 'BENEFICIARY';
+                            const handleSelect = () => {
+                              if (isBeneficiary && member.documentNumber) {
+                                methods.setValue('cardNumber', member.documentNumber);
+                                setSelectedBeneficiaryDoc(member.documentNumber);
+                              }
+                            };
+                            return (
+                              <div
+                                key={member.memberId || idx}
+                                role={isBeneficiary ? 'button' : undefined}
+                                tabIndex={isBeneficiary ? 0 : undefined}
+                                aria-pressed={isSelected}
+                                aria-label={
+                                  isBeneficiary
+                                    ? `${t('selectMember', 'Select member')}: ${member.firstName} ${member.lastName}`
+                                    : undefined
+                                }
+                                style={{
+                                  background: isSelected ? '#e5f6ff' : '#fff',
+                                  border: isSelected ? '2px solid #0f62fe' : '1px solid #e0e0e0',
+                                  borderRadius: 6,
+                                  padding: '0.75rem',
+                                  cursor: isBeneficiary ? 'pointer' : 'default',
+                                  boxShadow: isBeneficiary ? (isSelected ? '0 0 0 2px #0f62fe' : undefined) : undefined,
+                                  position: 'relative',
+                                  outline: isSelected ? '2px solid #0f62fe' : undefined,
+                                }}
+                                onClick={handleSelect}
+                                onKeyDown={(e) => {
+                                  if (isBeneficiary && (e.key === 'Enter' || e.key === ' ')) {
+                                    e.preventDefault();
+                                    handleSelect();
+                                  }
+                                }}
+                                onTouchStart={isBeneficiary ? handleSelect : undefined}
+                              >
+                                {isSelected && (
+                                  <span
+                                    style={{
+                                      position: 'absolute',
+                                      top: 8,
+                                      right: 8,
+                                      color: '#0f62fe',
+                                      fontSize: '1.5rem',
+                                    }}
+                                  >
+                                    ✓
+                                  </span>
+                                )}
+                                <div style={{ padding: '0.25rem 0' }}>
+                                  <strong>{t('name', 'Name')}:</strong> {member.firstName} {member.lastName}
+                                </div>
+                                <div style={{ padding: '0.25rem 0' }}>
+                                  <strong>{t('gender', 'Gender')}:</strong> {member.gender}
+                                </div>
+                                <div style={{ padding: '0.25rem 0' }}>
+                                  <strong>{t('dateOfBirth', 'Date of Birth')}:</strong> {member.dateOfBirth}
+                                </div>
+                                <div style={{ padding: '0.25rem 0' }}>
+                                  <strong>{t('type', 'Type')}:</strong> {member.type}
+                                </div>
+                                <div style={{ padding: '0.25rem 0' }}>
+                                  <strong>{t('documentNumber', 'Document Number')}:</strong> {member.documentNumber}
+                                </div>
+                                <div style={{ padding: '0.25rem 0' }}>
+                                  <strong>{t('isEligible', 'Is Eligible')}:</strong>{' '}
+                                  {member.isEligible ? t('yes', 'Yes') : t('no', 'No')}
+                                </div>
+                                {member.eligibilityStartDate && (
+                                  <div style={{ padding: '0.25rem 0' }}>
+                                    <strong>{t('eligibilityStartDate', 'Eligibility Start Date')}:</strong>{' '}
+                                    {formatDate(parseDate(member.eligibilityStartDate))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                </div>
+              )}
+              <Controller
+                name="coverageStartDate"
+                control={control}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <ResponsiveWrapper>
+                    <DatePicker
+                      datePickerType="single"
+                      dateFormat="d/m/Y"
+                      maxDate={new Date()}
+                      onChange={([date]) => onChange(date)}
+                      value={value}
+                    >
+                      <DatePickerInput
+                        id="insuranceStartDateInput"
+                        labelText={<RequiredFieldLabel label={t('coverageStartdate', 'Coverage Start Date')} t={t} />}
+                        placeholder="dd/mm/yyyy"
+                      />
+                    </DatePicker>
+                  </ResponsiveWrapper>
                 )}
-              </Button>
-            </ButtonSet>
+              />
+
+              <Controller
+                name="coverageEndDate"
+                control={control}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <ResponsiveWrapper>
+                    <DatePicker
+                      datePickerType="single"
+                      dateFormat="d/m/Y"
+                      minDate={coverageStartDate ? new Date(coverageStartDate) : new Date()}
+                      onChange={([date]) => onChange(date)}
+                      value={value}
+                    >
+                      <DatePickerInput
+                        id="coverageEndDateInput"
+                        labelText={<RequiredFieldLabel label={t('coverageEndDate', 'Coverage End Date')} t={t} />}
+                        placeholder="dd/mm/yyyy"
+                        invalid={endBeforeStart || !!errors.coverageEndDate}
+                        invalidText={t('endDateBeforeStart', 'Coverage end date cannot be before coverage start date')}
+                      />
+                    </DatePicker>
+                  </ResponsiveWrapper>
+                )}
+              />
+
+              <div className={styles.formRow}>
+                <div className={styles.formColumn}>
+                  <Controller
+                    name="hasThirdParty"
+                    control={control}
+                    render={({ field }) => (
+                      <Checkbox
+                        id="is-admitted"
+                        labelText={t('hasThirdParty', 'Has Third party?')}
+                        checked={field.value}
+                        onChange={field.onChange}
+                        className={styles.sectionField}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+              {hasThirdParty && (
+                <Controller
+                  name="thirdPartyProvider"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      id="thirdPartyProvider"
+                      labelText={<RequiredFieldLabel label={t('thirdPartyProvider', 'Third Party Provider')} t={t} />}
+                      {...field}
+                    >
+                      <SelectItem disabled hidden value="" text={t('selectAnOption', 'Select an option')} />
+                      {thirdPartyOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value} text={option.label} />
+                      ))}
+                    </Select>
+                  )}
+                />
+              )}
+              <div className={styles.subheading}>{t('ownershipSection', 'Ownership')}</div>
+
+              <TextInput id="companyName" labelText={t('companyName', 'Company Name')} {...register('companyName')} />
+
+              <TextInput
+                id="insuranceOwner"
+                labelText={t('insuranceOwner', 'Head Household Name/Insurance Owner')}
+                {...register('insuranceOwner')}
+              />
+
+              <TextInput id="family" labelText={t('family', 'Family/ Affiliation code')} {...register('family')} />
+
+              {submitError && (
+                <InlineNotification
+                  kind="error"
+                  lowContrast
+                  title={t('errorSavingInsurance', 'Error saving insurance')}
+                  subtitle={submitError}
+                  role="alert"
+                  className={styles.error}
+                />
+              )}
+            </div>
+
+            <div className={styles.formFooter}>
+              <ButtonSet className={classNames({ [styles.tablet]: isTablet, [styles.desktop]: !isTablet })}>
+                <Button
+                  className={styles.button}
+                  kind="secondary"
+                  onClick={() => closeWorkspace({ discardUnsavedChanges: true })}
+                  disabled={isLoading}
+                >
+                  {t('cancel', 'Cancel')}
+                </Button>
+
+                <Button
+                  className={styles.button}
+                  disabled={isSubmitting || endBeforeStart || !!errors.coverageEndDate}
+                  kind="primary"
+                  type="button"
+                  onClick={() => {
+                    handleSubmit(onSubmit)();
+                  }}
+                >
+                  {isSubmitting ? (
+                    <InlineLoading className={styles.spinner} description={t('saving', 'Saving') + '...'} />
+                  ) : (
+                    <span>{t('saveAndClose', 'Save & close')}</span>
+                  )}
+                </Button>
+              </ButtonSet>
+            </div>
           </div>
-        </div>
-      </form>
-    </FormProvider>
+        </form>
+      </FormProvider>
+    </Workspace2>
   );
 };
 

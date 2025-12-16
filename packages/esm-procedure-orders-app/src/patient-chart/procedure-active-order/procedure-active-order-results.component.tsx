@@ -8,7 +8,7 @@ import {
   showModal,
   useConfig,
   usePagination,
-  launchWorkspace,
+  launchWorkspace2,
 } from '@openmrs/esm-framework';
 import { mutate } from 'swr';
 import {
@@ -123,7 +123,7 @@ const LaboratoryActiveTestOrderResults: React.FC<LaboratoryActiveTestOrderResult
   };
 
   const launchLabRequestForm = () => {
-    launchWorkspace('patient-laboratory-referral-workspace', {
+    launchWorkspace2('patient-laboratory-referral-workspace', {
       workspaceTitle: 'Lab Request Form',
       mutateForm: () => {
         mutate((key) => true, undefined, {

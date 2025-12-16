@@ -25,7 +25,7 @@ import {
   ErrorState,
   ExtensionSlot,
   isDesktop,
-  launchWorkspace,
+  launchWorkspace2,
   useLayoutType,
   usePagination,
 } from '@openmrs/esm-framework';
@@ -139,7 +139,7 @@ export const InsurancePolicyTable: React.FC = () => {
   const launchCreateInsurancePolicyForm = (patientUuid) => {
     const props = { patientUuid: patientUuid, context: 'creating', mutate: () => {} };
 
-    launchWorkspace('insurance-form-workspace', { ...props });
+    launchWorkspace2('insurance-form-workspace', { ...props });
   };
 
   const handleClose = () => {

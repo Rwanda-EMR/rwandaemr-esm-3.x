@@ -19,7 +19,7 @@ import {
   Tag,
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
-import { launchWorkspace, useConfig, useDebounce, useLayoutType, usePagination } from '@openmrs/esm-framework';
+import { launchWorkspace2, useConfig, useDebounce, useLayoutType, usePagination } from '@openmrs/esm-framework';
 import { CardHeader, EmptyState, usePaginationInfo } from '@openmrs/esm-patient-common-lib';
 import styles from './admission-history.scss';
 import { usePatientTransactions } from '../api/patient-admission.resource';
@@ -113,7 +113,7 @@ const AdmissionHistory: React.FC<AdmissionHistoryProps> = ({ patientUuid }) => {
 
   // Function to handle adding a bill to an admission
   const handleAddBill = (globalBillId: string) => {
-    launchWorkspace('billing-form-workspace', {
+    launchWorkspace2('billing-form-workspace', {
       patientUuid,
       globalBillId,
     });
@@ -155,7 +155,7 @@ const AdmissionHistory: React.FC<AdmissionHistoryProps> = ({ patientUuid }) => {
       <EmptyState
         displayText={t('admissionsInLowerCase', 'admissions')}
         headerTitle={t('admissionsHistory', 'Admissions History')}
-        launchForm={() => launchWorkspace('patient-admission-workspace', { patientUuid })}
+        launchForm={() => launchWorkspace2('patient-admission-workspace', { patientUuid })}
       />
     );
   }
@@ -167,7 +167,7 @@ const AdmissionHistory: React.FC<AdmissionHistoryProps> = ({ patientUuid }) => {
         <div className={styles.headerActions}>
           <Button
             renderIcon={Add}
-            onClick={() => launchWorkspace('patient-admission-workspace', { patientUuid })}
+            onClick={() => launchWorkspace2('patient-admission-workspace', { patientUuid })}
             kind="ghost"
           >
             {t('createNewAdmission', 'Create new admission')}

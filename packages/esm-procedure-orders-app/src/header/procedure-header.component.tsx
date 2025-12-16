@@ -4,7 +4,6 @@ import {
   PageHeader,
   PageHeaderContent,
   ExtensionSlot,
-  launchWorkspace,
   useLayoutType,
   LaboratoryPictogram,
   launchWorkspace2,

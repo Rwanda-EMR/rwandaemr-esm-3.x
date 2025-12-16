@@ -1,4 +1,4 @@
-import { type Visit } from '@openmrs/esm-framework';
+import { Workspace2DefinitionProps, type Visit } from '@openmrs/esm-framework';
 import React from 'react';
 import VisitFormAdmissionSection from './visit-form-admission-section.component';
 
@@ -9,6 +9,7 @@ export interface VisitFormInsurancePolicyFieldsProps {
   setVisitFormCallbacks: (callbacks: VisitFormCallbacks) => void;
   visitFormOpenedFrom: string;
   patientUuid: string;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 /**
@@ -21,7 +22,7 @@ const VisitFormInsurancePolicyFields: React.FC<VisitFormInsurancePolicyFieldsPro
     <VisitFormAdmissionSection
       setOnSubmit={(onSubmit) => setVisitFormCallbacks({ onVisitCreatedOrUpdated: onSubmit })}
       patientUuid={props.patientUuid}
-      closeWorkspace={() => {}}
+      closeWorkspace={props.closeWorkspace}
       setExtraVisitInfo={() => {}}
     />
   );

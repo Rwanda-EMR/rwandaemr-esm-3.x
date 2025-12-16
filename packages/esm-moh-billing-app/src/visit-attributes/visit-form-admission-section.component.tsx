@@ -3,12 +3,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
-  openmrsFetch,
   showSnackbar,
   usePatient,
-  useLayoutType,
   type Visit,
-  launchWorkspace,
+  launchWorkspace2,
+  Workspace2,
+  Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import {
   getInsurances,
@@ -27,7 +27,6 @@ import {
   DatePickerInput,
   Checkbox,
   Toggle,
-  Button,
 } from '@carbon/react';
 import { z } from 'zod';
 import styles from './visit-form-admission-section.scss';
@@ -46,8 +45,7 @@ const BASE_API_URL = '/ws/rest/v1/mohbilling';
 type VisitFormAdmissionSectionProps = {
   patientUuid: string;
   onAdmissionCreated?: (admissionData: any) => void;
-  closeWorkspace: () => void;
-  closeWorkspaceWithSavedChanges?: () => void;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
   setExtraVisitInfo: (state) => void;
   setOnSubmit(onSubmit: (visit: Visit) => Promise<void>): void;
 };
@@ -83,7 +81,6 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
   patientUuid,
   onAdmissionCreated,
   closeWorkspace,
-  closeWorkspaceWithSavedChanges,
   setExtraVisitInfo,
   setOnSubmit,
 }) => {
@@ -598,11 +595,7 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
   const onSubmit = useCallback(
     async (visit: Visit) => {
       if (!includeAdmission) {
-        if (closeWorkspaceWithSavedChanges) {
-          closeWorkspaceWithSavedChanges();
-        } else {
-          closeWorkspace();
-        }
+        closeWorkspace({ discardUnsavedChanges: true });
         return Promise.resolve();
       }
 
@@ -612,14 +605,9 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
       }
       const formData = methods.getValues();
       await handleFormSubmission(formData);
-
-      if (closeWorkspaceWithSavedChanges) {
-        closeWorkspaceWithSavedChanges();
-      } else {
-        closeWorkspace();
-      }
+      closeWorkspace({ discardUnsavedChanges: false });
     },
-    [methods, closeWorkspace, closeWorkspaceWithSavedChanges, handleFormSubmission, includeAdmission],
+    [methods, closeWorkspace, handleFormSubmission, includeAdmission],
   );
 
   useEffect(() => {
@@ -627,7 +615,7 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
   }, [onSubmit, setOnSubmit]);
 
   const handleAddInsurancePolicy = useCallback(() => {
-    launchWorkspace('insurance-form-workspace', {
+    launchWorkspace2('insurance-form-workspace', {
       patientUuid: patientUuid,
       onClose: () => {
         closeWorkspace();
@@ -690,227 +678,231 @@ const VisitFormAdmissionSection: React.FC<VisitFormAdmissionSectionProps> = ({
     );
   }
   return (
-    <FormProvider {...methods}>
-      <div className={styles.form}>
-        <div className={styles.formRow}>
-          <div className={styles.formColumn}>
-            <Toggle
-              id="include-admission"
-              labelText={t('includeAdmissionInfo', 'Include admission information')}
-              toggled={includeAdmission}
-              onToggle={(toggled) => setIncludeAdmission(toggled)}
-              className={styles.sectionField}
-            />
+    <Workspace2 title={t('patientAdmissionForm', 'Patient Admission Form')}>
+      <FormProvider {...methods}>
+        <div className={styles.form}>
+          <div className={styles.formRow}>
+            <div className={styles.formColumn}>
+              <Toggle
+                id="include-admission"
+                labelText={t('includeAdmissionInfo', 'Include admission information')}
+                toggled={includeAdmission}
+                onToggle={(toggled) => setIncludeAdmission(toggled)}
+                className={styles.sectionField}
+              />
+            </div>
           </div>
-        </div>
 
-        {includeAdmission && (
-          <>
-            {existingGlobalBill && (
-              <div className={styles.errorContainer}>
-                <InlineNotification
-                  kind="info"
-                  lowContrast
-                  title={t('existingGlobalBill', 'Existing Global Bill')}
-                  subtitle={t(
-                    'existingGlobalBillInfo',
-                    `Patient has an open global bill (ID: ${existingGlobalBill.billIdentifier}) with insurance policy ${
-                      existingGlobalBill.insurance?.name || 'N/A'
-                    }. This visit will be associated with the existing bill.`,
-                  )}
-                  className={styles.error}
-                />
-              </div>
-            )}
-
-            {/* Insurance Policy Selection - Show ComboBox when multiple policies exist */}
-            {patientInsurancePolicies.length > 1 && (
-              <div className={styles.formRow}>
-                <div className={styles.formColumn}>
-                  <ComboBox
-                    titleText={t('selectInsurancePolicy', 'Select Insurance Policy')}
-                    id="insurance-policy-selector"
-                    items={patientInsurancePolicies}
-                    itemToString={(item) => getPolicyDisplayText(item)}
-                    selectedItem={selectedInsurancePolicy}
-                    onChange={({ selectedItem }) => handleInsurancePolicySelection(selectedItem)}
-                    className={styles.sectionField}
-                    placeholder={t('chooseInsurancePolicy', 'Choose insurance policy to use')}
+          {includeAdmission && (
+            <>
+              {existingGlobalBill && (
+                <div className={styles.errorContainer}>
+                  <InlineNotification
+                    kind="info"
+                    lowContrast
+                    title={t('existingGlobalBill', 'Existing Global Bill')}
+                    subtitle={t(
+                      'existingGlobalBillInfo',
+                      `Patient has an open global bill (ID: ${
+                        existingGlobalBill.billIdentifier
+                      }) with insurance policy ${
+                        existingGlobalBill.insurance?.name || 'N/A'
+                      }. This visit will be associated with the existing bill.`,
+                    )}
+                    className={styles.error}
                   />
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Display warning for expired policy attempt */}
-            {expiredPolicyAttempt && (
-              <div className={styles.formRow}>
-                <div className={styles.formColumn}>
-                  <div style={{ marginTop: '8px' }}>
-                    <InlineNotification
-                      kind="error"
-                      title={t('expiredPolicy', 'Expired Insurance Policy')}
-                      subtitle={t(
-                        'expiredPolicyWarning',
-                        `${expiredPolicyAttempt} cannot be selected. Please choose a valid insurance policy.`,
-                      )}
-                      lowContrast
-                      hideCloseButton
+              {/* Insurance Policy Selection - Show ComboBox when multiple policies exist */}
+              {patientInsurancePolicies.length > 1 && (
+                <div className={styles.formRow}>
+                  <div className={styles.formColumn}>
+                    <ComboBox
+                      titleText={t('selectInsurancePolicy', 'Select Insurance Policy')}
+                      id="insurance-policy-selector"
+                      items={patientInsurancePolicies}
+                      itemToString={(item) => getPolicyDisplayText(item)}
+                      selectedItem={selectedInsurancePolicy}
+                      onChange={({ selectedItem }) => handleInsurancePolicySelection(selectedItem)}
+                      className={styles.sectionField}
+                      placeholder={t('chooseInsurancePolicy', 'Choose insurance policy to use')}
                     />
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <div className={styles.formRow}>
-              <div className={styles.formColumn}>
-                <Controller
-                  name="insuranceName"
-                  control={control}
-                  render={({ field }) => (
-                    <TextInput
-                      id="insurance-name"
-                      labelText={t('insuranceName', 'Insurance Name')}
-                      value={field.value}
-                      readOnly
-                      className={styles.sectionField}
-                    />
-                  )}
-                />
-              </div>
-
-              <div className={styles.formColumn}>
-                <Controller
-                  name="insuranceCardNumber"
-                  control={control}
-                  render={({ field }) => (
-                    <TextInput
-                      id="insurance-card-number"
-                      labelText={<RequiredFieldLabel label={t('insuranceCardNumber', 'Insurance Card Number')} />}
-                      value={field.value}
-                      onChange={(e) => {
-                        field.onChange(e.target.value);
-                      }}
-                      invalid={!!errors.insuranceCardNumber}
-                      invalidText={errors.insuranceCardNumber?.message}
-                      className={styles.sectionField}
-                    />
-                  )}
-                />
-              </div>
-            </div>
-
-            <div className={styles.formRow}>
-              <div className={styles.formColumn}>
-                <Controller
-                  name="admissionDate"
-                  control={control}
-                  render={({ field, fieldState }) => (
-                    <DatePicker
-                      datePickerType="single"
-                      dateFormat="m/d/Y"
-                      onChange={([date]) => field.onChange(date)}
-                      value={field.value}
-                      className={styles.sectionField}
-                    >
-                      <DatePickerInput
-                        id="admission-date"
-                        labelText={t('admissionDate', 'Admission Date')}
-                        invalid={!!fieldState.error}
-                        invalidText={fieldState.error?.message}
+              {/* Display warning for expired policy attempt */}
+              {expiredPolicyAttempt && (
+                <div className={styles.formRow}>
+                  <div className={styles.formColumn}>
+                    <div style={{ marginTop: '8px' }}>
+                      <InlineNotification
+                        kind="error"
+                        title={t('expiredPolicy', 'Expired Insurance Policy')}
+                        subtitle={t(
+                          'expiredPolicyWarning',
+                          `${expiredPolicyAttempt} cannot be selected. Please choose a valid insurance policy.`,
+                        )}
+                        lowContrast
+                        hideCloseButton
                       />
-                    </DatePicker>
-                  )}
-                />
-              </div>
-            </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-            <div className={styles.formRow}>
-              <div className={styles.formColumn}>
-                <Controller
-                  name="diseaseType"
-                  control={control}
-                  render={({ field }) => (
-                    <ComboBox
-                      titleText={<RequiredFieldLabel label={t('diseaseType', 'Disease Type')} />}
-                      id="disease-type"
-                      items={diseaseTypes}
-                      itemToString={(item) => (item ? (item as any).display : '')}
-                      onChange={({ selectedItem }) => field.onChange((selectedItem as any)?.uuid || '')}
-                      invalid={!!errors.diseaseType}
-                      invalidText={errors.diseaseType?.message}
-                      className={styles.sectionField}
-                      placeholder={t('selectDiseaseType', 'Please select disease type')}
-                    />
-                  )}
-                />
-              </div>
-            </div>
-
-            <div className={styles.formRow}>
-              <div className={styles.formColumn}>
-                <Controller
-                  name="isAdmitted"
-                  control={control}
-                  render={({ field }) => (
-                    <Checkbox
-                      id="is-admitted"
-                      labelText={t('isAdmitted', 'Is admitted?')}
-                      checked={field.value}
-                      onChange={(_, { checked }) => field.onChange(checked)}
-                      className={styles.sectionField}
-                    />
-                  )}
-                />
-              </div>
-            </div>
-
-            {watch('isAdmitted') && (
               <div className={styles.formRow}>
                 <div className={styles.formColumn}>
                   <Controller
-                    name="admissionType"
+                    name="insuranceName"
                     control={control}
                     render={({ field }) => (
-                      <ComboBox
-                        titleText={t('admissionType', 'Admission Type')}
-                        id="admission-type"
-                        items={ADMISSION_TYPES}
-                        itemToString={(item) => (item ? item.text : '')}
-                        onChange={({ selectedItem }) => field.onChange(selectedItem?.id || '')}
-                        invalid={!!errors.admissionType}
-                        invalidText={errors.admissionType?.message}
+                      <TextInput
+                        id="insurance-name"
+                        labelText={t('insuranceName', 'Insurance Name')}
+                        value={field.value}
+                        readOnly
                         className={styles.sectionField}
-                        placeholder={t('selectAdmissionType', 'Please select admission type')}
+                      />
+                    )}
+                  />
+                </div>
+
+                <div className={styles.formColumn}>
+                  <Controller
+                    name="insuranceCardNumber"
+                    control={control}
+                    render={({ field }) => (
+                      <TextInput
+                        id="insurance-card-number"
+                        labelText={<RequiredFieldLabel label={t('insuranceCardNumber', 'Insurance Card Number')} />}
+                        value={field.value}
+                        onChange={(e) => {
+                          field.onChange(e.target.value);
+                        }}
+                        invalid={!!errors.insuranceCardNumber}
+                        invalidText={errors.insuranceCardNumber?.message}
+                        className={styles.sectionField}
                       />
                     )}
                   />
                 </div>
               </div>
-            )}
 
-            {/* Status information about insurance verification */}
-            {selectedInsurancePolicy && (
-              <div className={styles.errorContainer}>
-                <InlineNotification
-                  kind="info"
-                  lowContrast
-                  title={t('insuranceVerified', 'Insurance Verified')}
-                  subtitle={
-                    insurancePolicyId
-                      ? t(
-                          'insurancePolicyFound',
-                          `Insurance policy ID #${insurancePolicyId} (${selectedInsurancePolicy.insurance?.name}) will be used for global bill creation`,
-                        )
-                      : t('insuranceVerifiedNoPolicy', 'Insurance verified but policy ID not found')
-                  }
-                  className={styles.error}
-                />
+              <div className={styles.formRow}>
+                <div className={styles.formColumn}>
+                  <Controller
+                    name="admissionDate"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <DatePicker
+                        datePickerType="single"
+                        dateFormat="m/d/Y"
+                        onChange={([date]) => field.onChange(date)}
+                        value={field.value}
+                        className={styles.sectionField}
+                      >
+                        <DatePickerInput
+                          id="admission-date"
+                          labelText={t('admissionDate', 'Admission Date')}
+                          invalid={!!fieldState.error}
+                          invalidText={fieldState.error?.message}
+                        />
+                      </DatePicker>
+                    )}
+                  />
+                </div>
               </div>
-            )}
-          </>
-        )}
-      </div>
-    </FormProvider>
+
+              <div className={styles.formRow}>
+                <div className={styles.formColumn}>
+                  <Controller
+                    name="diseaseType"
+                    control={control}
+                    render={({ field }) => (
+                      <ComboBox
+                        titleText={<RequiredFieldLabel label={t('diseaseType', 'Disease Type')} />}
+                        id="disease-type"
+                        items={diseaseTypes}
+                        itemToString={(item) => (item ? (item as any).display : '')}
+                        onChange={({ selectedItem }) => field.onChange((selectedItem as any)?.uuid || '')}
+                        invalid={!!errors.diseaseType}
+                        invalidText={errors.diseaseType?.message}
+                        className={styles.sectionField}
+                        placeholder={t('selectDiseaseType', 'Please select disease type')}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.formRow}>
+                <div className={styles.formColumn}>
+                  <Controller
+                    name="isAdmitted"
+                    control={control}
+                    render={({ field }) => (
+                      <Checkbox
+                        id="is-admitted"
+                        labelText={t('isAdmitted', 'Is admitted?')}
+                        checked={field.value}
+                        onChange={(_, { checked }) => field.onChange(checked)}
+                        className={styles.sectionField}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+
+              {watch('isAdmitted') && (
+                <div className={styles.formRow}>
+                  <div className={styles.formColumn}>
+                    <Controller
+                      name="admissionType"
+                      control={control}
+                      render={({ field }) => (
+                        <ComboBox
+                          titleText={t('admissionType', 'Admission Type')}
+                          id="admission-type"
+                          items={ADMISSION_TYPES}
+                          itemToString={(item) => (item ? item.text : '')}
+                          onChange={({ selectedItem }) => field.onChange(selectedItem?.id || '')}
+                          invalid={!!errors.admissionType}
+                          invalidText={errors.admissionType?.message}
+                          className={styles.sectionField}
+                          placeholder={t('selectAdmissionType', 'Please select admission type')}
+                        />
+                      )}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Status information about insurance verification */}
+              {selectedInsurancePolicy && (
+                <div className={styles.errorContainer}>
+                  <InlineNotification
+                    kind="info"
+                    lowContrast
+                    title={t('insuranceVerified', 'Insurance Verified')}
+                    subtitle={
+                      insurancePolicyId
+                        ? t(
+                            'insurancePolicyFound',
+                            `Insurance policy ID #${insurancePolicyId} (${selectedInsurancePolicy.insurance?.name}) will be used for global bill creation`,
+                          )
+                        : t('insuranceVerifiedNoPolicy', 'Insurance verified but policy ID not found')
+                    }
+                    className={styles.error}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </FormProvider>
+    </Workspace2>
   );
 };
 

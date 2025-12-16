@@ -3,19 +3,20 @@ import { TextInput, Button, Dropdown } from '@carbon/react';
 import styles from './transactions-workspace.scss';
 import { z } from 'zod';
 import { MappedTransaction, saveTransaction, usePatientTransactions } from './transactions.resource';
-import { closeWorkspace, showSnackbar } from '@openmrs/esm-framework';
+import { showSnackbar, Workspace2, Workspace2DefinitionProps } from '@openmrs/esm-framework';
 import { useTranslation } from 'react-i18next';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { mutate } from 'swr';
 
 interface TransactionsWorkspaceProps {
   transaction: MappedTransaction | null | undefined;
   onSuccess?: () => void;
-  closeWorkspace: () => void;
 }
 
-const TransactionsWorkspace: React.FC<TransactionsWorkspaceProps> = ({ transaction, onSuccess, closeWorkspace }) => {
+const TransactionsWorkspace: React.FC<Workspace2DefinitionProps<TransactionsWorkspaceProps>> = ({
+  workspaceProps: { transaction, onSuccess },
+  closeWorkspace,
+}) => {
   const { t } = useTranslation();
   const transactionSchema = z.object({
     patientAccount: z
@@ -144,90 +145,92 @@ const TransactionsWorkspace: React.FC<TransactionsWorkspaceProps> = ({ transacti
   };
 
   return (
-    <form className={styles.container} onSubmit={handleSubmit(onSubmit)}>
-      <div className={styles.content}>
-        <TextInput id="patient-name" labelText="Patient name" value={transaction.patientName} readOnly />
+    <Workspace2 title={t('editTransaction', 'Edit Transaction')}>
+      <form className={styles.container} onSubmit={handleSubmit(onSubmit)}>
+        <div className={styles.content}>
+          <TextInput id="patient-name" labelText="Patient name" value={transaction?.patientName} readOnly />
 
-        <Controller
-          control={control}
-          name="amount"
-          render={({ field, fieldState }) => (
-            <TextInput
-              id="amount"
-              labelText="Amount"
-              type="number"
-              value={field.value === null ? '' : String(field.value)}
-              onChange={(e: any) => field.onChange(e.target.value)}
-              invalid={!!fieldState.error}
-              invalidText={fieldState.error?.message}
-            />
-          )}
-        />
+          <Controller
+            control={control}
+            name="amount"
+            render={({ field, fieldState }) => (
+              <TextInput
+                id="amount"
+                labelText="Amount"
+                type="number"
+                value={field.value === null ? '' : String(field.value)}
+                onChange={(e: any) => field.onChange(e.target.value)}
+                invalid={!!fieldState.error}
+                invalidText={fieldState.error?.message}
+              />
+            )}
+          />
 
-        <TextInput id="collected-by" labelText="Collected by" value={transaction.collectedBy} readOnly />
+          <TextInput id="collected-by" labelText="Collected by" value={transaction?.collectedBy} readOnly />
 
-        {(() => {
-          const reasonItems = [
-            { id: 'Bill Payment', label: t('billPayment', 'Bill Payment') },
-            { id: 'deposit', label: t('deposit', 'deposit') },
-            { id: 'withdrawal', label: t('withdrawal', 'withdrawal') },
-          ];
+          {(() => {
+            const reasonItems = [
+              { id: 'Bill Payment', label: t('billPayment', 'Bill Payment') },
+              { id: 'deposit', label: t('deposit', 'deposit') },
+              { id: 'withdrawal', label: t('withdrawal', 'withdrawal') },
+            ];
 
-          return (
-            <Controller
-              control={control}
-              name="reason"
-              render={({ field }) => (
-                <Dropdown
-                  id="reasonFilter"
-                  className={styles.dropdown}
-                  selectedItem={reasonItems.find((it) => it.id === field.value) || null}
-                  label=""
-                  titleText={t('reason', 'Reason') + ':'}
-                  items={reasonItems}
-                  itemToString={(item) => (item ? item.label : '')}
-                  onChange={({ selectedItem }) => field.onChange(selectedItem?.id ?? null)}
-                  size="lg"
-                />
-              )}
-            />
-          );
-        })()}
-        <Controller
-          control={control}
-          name="transactionDate"
-          render={({ field, fieldState }) => (
-            <TextInput
-              id="transaction-date"
-              labelText="Date"
-              type="date"
-              value={field.value || ''}
-              onChange={(e: any) => field.onChange(e.target.value)}
-              invalid={!!fieldState.error}
-              invalidText={fieldState.error?.message}
-            />
-          )}
-        />
-      </div>
+            return (
+              <Controller
+                control={control}
+                name="reason"
+                render={({ field }) => (
+                  <Dropdown
+                    id="reasonFilter"
+                    className={styles.dropdown}
+                    selectedItem={reasonItems.find((it) => it.id === field.value) || null}
+                    label=""
+                    titleText={t('reason', 'Reason') + ':'}
+                    items={reasonItems}
+                    itemToString={(item) => (item ? item.label : '')}
+                    onChange={({ selectedItem }) => field.onChange(selectedItem?.id ?? null)}
+                    size="lg"
+                  />
+                )}
+              />
+            );
+          })()}
+          <Controller
+            control={control}
+            name="transactionDate"
+            render={({ field, fieldState }) => (
+              <TextInput
+                id="transaction-date"
+                labelText="Date"
+                type="date"
+                value={field.value || ''}
+                onChange={(e: any) => field.onChange(e.target.value)}
+                invalid={!!fieldState.error}
+                invalidText={fieldState.error?.message}
+              />
+            )}
+          />
+        </div>
 
-      <div className={styles.actionsRow}>
-        <Button
-          kind="secondary"
-          onClick={() => {
-            if (onSuccess) {
-              onSuccess();
-            }
-            closeWorkspace();
-          }}
-          type="button"
-        >
-          Close
-        </Button>
-        <Button kind="primary" type="submit">
-          Save
-        </Button>
-      </div>
-    </form>
+        <div className={styles.actionsRow}>
+          <Button
+            kind="secondary"
+            onClick={() => {
+              if (onSuccess) {
+                onSuccess();
+              }
+              closeWorkspace();
+            }}
+            type="button"
+          >
+            Close
+          </Button>
+          <Button kind="primary" type="submit">
+            Save
+          </Button>
+        </div>
+      </form>
+    </Workspace2>
   );
 };
 

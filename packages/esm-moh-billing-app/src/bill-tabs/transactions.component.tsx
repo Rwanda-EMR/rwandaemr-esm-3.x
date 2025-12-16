@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback, act } from 'react';
 import { useTranslation } from 'react-i18next';
-import { launchWorkspace, navigate, showToast } from '@openmrs/esm-framework';
+import { launchWorkspace2, showToast } from '@openmrs/esm-framework';
 import {
   DataTable,
   Table,
@@ -149,7 +149,7 @@ const TransactionsComponent: React.FC = () => {
 
   const handleEditBill = useCallback(
     (transaction: any) => {
-      launchWorkspace('transaction-form-workspace', {
+      launchWorkspace2('transaction-form-workspace', {
         workspaceTitle: t('editTransaction', 'Edit Transaction'),
         transaction: transaction,
         onSuccess: mutateTransactionsList,
