@@ -48,7 +48,6 @@ interface InsuranceRecord {
 export const InsurancePolicyTable: React.FC = () => {
   const { t } = useTranslation();
   const [pageSize, setPageSize] = useState(50);
-  const [currentPage, setCurrentPage] = useState(1);
 
   const layout = useLayoutType();
   const isTablet = layout === 'tablet';
@@ -56,6 +55,7 @@ export const InsurancePolicyTable: React.FC = () => {
   const tableSize = isTablet ? 'lg' : isPhone ? 'lg' : 'sm';
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [activePage, setActivePage] = useState(1);
 
   const endDate = new Date().toISOString();
   const startDate = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
@@ -68,7 +68,7 @@ export const InsurancePolicyTable: React.FC = () => {
     data: policies,
     totalCount,
     mutate: tableMutate, // Get mutate function
-  } = useInsurancePolicy(startDate, endDate, searchTerm, pageSize, currentPage);
+  } = useInsurancePolicy(startDate, endDate, searchTerm, pageSize, activePage);
 
   const tableHeaders = [
     { header: t('policyNo', 'Policy No.'), key: 'policyNo' },
@@ -82,7 +82,7 @@ export const InsurancePolicyTable: React.FC = () => {
     { key: 'actions', header: t('actions', 'Actions') },
   ];
 
-  const { paginated, goTo, results } = usePagination(policies, pageSize);
+  const { results: paginatedInsurance, goTo, currentPage } = usePagination(policies, pageSize);
 
   const onEdit = (policy) => {
     setSelectedPolicyNo(policy.insurancePolicyNo);
@@ -95,7 +95,7 @@ export const InsurancePolicyTable: React.FC = () => {
     });
     setShowEditModal(true);
   };
-  const tableRows = results.map((policy, index) => ({
+  const tableRows = paginatedInsurance.map((policy, index) => ({
     id: String(index),
     policyNo: policy.insurancePolicyNo,
     coverageStartDate: policy.coverageStartDate,
@@ -166,7 +166,7 @@ export const InsurancePolicyTable: React.FC = () => {
         />
       </div>
 
-      {results?.length > 0 ? (
+      {paginatedInsurance?.length > 0 ? (
         <>
           <DataTable headers={tableHeaders} isSortable rows={tableRows} size={tableSize} useZebraStyles>
             {({ rows, headers, getHeaderProps, getRowProps, getTableProps }) => (
@@ -213,7 +213,7 @@ export const InsurancePolicyTable: React.FC = () => {
 
                           {row.isExpanded ? (
                             <TableExpandedRow colSpan={headers.length + 2}>
-                              <ExpandedPolicyDetails policy={results[index]} />
+                              <ExpandedPolicyDetails policy={paginatedInsurance[index]} />
                             </TableExpandedRow>
                           ) : (
                             <TableExpandedRow className={styles.hiddenRow} colSpan={headers.length + 2} />
@@ -240,10 +240,11 @@ export const InsurancePolicyTable: React.FC = () => {
 
           {pageSize && (
             <Pagination
-              currentItems={totalCount}
-              totalItems={totalCount}
+              currentItems={paginatedInsurance.length}
+              totalItems={paginatedInsurance.length}
               onPageNumberChange={({ page }) => {
                 goTo(page);
+                setActivePage(page);
               }}
               pageNumber={currentPage}
               pageSize={pageSize}

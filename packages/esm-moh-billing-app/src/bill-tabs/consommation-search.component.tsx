@@ -25,14 +25,14 @@ import BillItemsTable from '../consommation/bill-items-table.component';
 import styles from './search-bill-header-cards.scss';
 import { getConsommations, searchConsommations } from '../api/billing/consommations';
 
-const PAGE_SIZE_OPTIONS = [10, 20, 30];
+const PAGE_SIZE_OPTIONS = [50];
 
 const ConsommationSearch = () => {
   const { t } = useTranslation();
 
   const [rows, setRows] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(50);
   const [startIndex, setStartIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
