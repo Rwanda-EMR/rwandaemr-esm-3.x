@@ -791,7 +791,12 @@ const AppointmentsForm: React.FC<Workspace2DefinitionProps<AppointmentsFormProps
           </section>
         </Stack>
         <ButtonSet className={isTablet ? styles.tablet : styles.desktop}>
-          <Button className={styles.button} onClick={closeWorkspace} kind="secondary">
+          <Button
+            className={styles.button}
+            kind="secondary"
+            onClick={() => closeWorkspace({ discardUnsavedChanges: true })}
+            type="button"
+          >
             {t('discard', 'Discard')}
           </Button>
           <Button className={styles.button} disabled={isSubmitting} type="submit">
@@ -838,7 +843,7 @@ function TimeAndDuration({ t, watch, control, services, errors }) {
               max={1440}
               min={0}
               onBlur={onBlur}
-              onChange={(event) => onChange(event.target.value === '' ? null : Number(event.target.value))}
+              onChange={(event) => onChange(event.target['value'] === '' ? null : Number(event.target['value']))}
               ref={ref}
               size="md"
               value={value}

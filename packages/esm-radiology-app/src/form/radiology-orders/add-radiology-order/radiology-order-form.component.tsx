@@ -163,7 +163,7 @@ const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: Radiology
                       onBlur={onBlur}
                       disabled={isLoadingTestTypes}
                       onChange={({ selectedItem }) => onChange(selectedItem)}
-                      invalid={errors.testType?.message}
+                      // invalid={errors.testType?.message}
                       invalidText={errors.testType?.message}
                     />
                   )}
@@ -189,7 +189,7 @@ const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: Radiology
                         onChange(selectedItem?.value || '');
                         setShowScheduleDate(selectedItem?.label === 'Scheduled');
                       }}
-                      invalid={errors.urgency?.message}
+                      // invalid={errors.urgency?.message}
                       invalidText={errors.urgency?.message}
                     />
                   )}
@@ -210,7 +210,7 @@ const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: Radiology
                           datePickerType="single"
                           value={value}
                           onChange={([newStartDate]) => onChange(newStartDate)}
-                          onBlur={onBlur}
+                          // onBlur={onBlur}
                           ref={ref}
                         >
                           <DatePickerInput
@@ -242,7 +242,7 @@ const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: Radiology
                       items={lateralityItems}
                       onBlur={onBlur}
                       onChange={({ selectedItem }) => onChange(selectedItem?.value || '')}
-                      invalid={errors.laterality?.message}
+                      // invalid={errors.laterality?.message}
                       invalidText={errors.laterality?.message}
                       itemToString={(item) => item?.label}
                     />
@@ -266,7 +266,7 @@ const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: Radiology
                       items={!loadingBodySiteItems ? bodySiteItems : []}
                       onBlur={onBlur}
                       onChange={({ selectedItem }) => onChange(selectedItem?.uuid || '')}
-                      invalid={errors.bodySite?.message}
+                      // invalid={errors.bodySite?.message}
                       invalidText={errors.bodySite?.message}
                       itemToString={(item) => item?.display}
                     />
@@ -285,13 +285,13 @@ const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: Radiology
                     <TextArea
                       enableCounter
                       id="additionalInstructionsInput"
-                      size="lg"
+                      //size="lg"
                       labelText={t('additionalInstructions', 'Additional instructions')}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
                       maxCount={500}
-                      invalid={errors.instructions?.message}
+                      //invalid={errors.instructions?.message}
                       invalidText={errors.instructions?.message}
                     />
                   )}
@@ -309,13 +309,13 @@ const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: Radiology
                     <TextArea
                       enableCounter
                       id="commentsToFulfillerInput"
-                      size="lg"
+                      //size="lg"
                       labelText={t('commentsToFulfiller', 'Comments To Fulfiller')}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
                       maxCount={500}
-                      invalid={errors.commentsToFulfiller?.message}
+                      //invalid={errors.commentsToFulfiller?.message}
                       invalidText={errors.commentsToFulfiller?.message}
                     />
                   )}

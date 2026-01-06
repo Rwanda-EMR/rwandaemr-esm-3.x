@@ -6,6 +6,7 @@ import {
   useConfig,
   useDebounce,
   useSession,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import {
   Form,
@@ -52,6 +53,7 @@ type PostProcedureFormSchema = z.infer<typeof validationSchema>;
 type PostProcedureFormProps = DefaultWorkspaceProps & {
   patientUuid: string;
   order: Result;
+  closeWorkSpace: Workspace2DefinitionProps['closeWorkspace'];
 };
 
 const PostProcedureForm: React.FC<PostProcedureFormProps> = ({
@@ -320,6 +322,7 @@ const PostProcedureForm: React.FC<PostProcedureFormProps> = ({
                 rows={4}
                 onChange={onChange}
                 placeholder={t('procedureReportPlaceholder', 'Enter procedure report')}
+                labelText={t('procedureReportPlaceholder', 'Enter procedure report')}
                 invalid={!!errors.procedureReport}
                 invalidText={errors.procedureReport?.message}
               />
@@ -460,7 +463,7 @@ const PostProcedureForm: React.FC<PostProcedureFormProps> = ({
         </Layer>
       </Stack>
       <ButtonSet className={styles.buttonSetContainer}>
-        <Button onClick={closeWorkspace} size="md" kind="secondary">
+        <Button onClick={() => closeWorkspace()} size="md" kind="secondary" type="button">
           {t('discard', 'Discard')}
         </Button>
         <Button type="submit" size="md" kind="primary">

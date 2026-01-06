@@ -154,7 +154,7 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
   });
 
   if (isLoading) {
-    return <DataTableSkeleton role="progressbar" row={5} />;
+    return <DataTableSkeleton role="progressbar" />;
   }
 
   if (hasActiveFilters && !appointments?.length) {
@@ -283,7 +283,6 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
                                 <OverflowMenuItem
                                   className={styles.menuItem}
                                   itemText={t('editAppointment', 'Edit appointment')}
-                                  size={responsiveSize}
                                   onClick={() =>
                                     launchWorkspace2('appointments-form-workspace', {
                                       patientUuid: matchingAppointment.patient.uuid,

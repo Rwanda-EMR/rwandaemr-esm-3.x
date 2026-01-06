@@ -101,6 +101,7 @@
   "saveReport": "Report updated sucessful",
   "generateSuccessfully": "You have successfully save the report",
   "errorSavingReport": "Error occurred while saving the report",
+  "procedureReportLabelText": "Procedure Report",
   "addAttachments": "Add Attachments",
   "attachmentDescription": "Upload images (.jpg, .jpeg, .png) up to 5MB each",
   "saving": "Saving...",

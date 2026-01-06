@@ -38,6 +38,7 @@ const ResultFormField: React.FC<ResultFormFieldProps> = ({ concept, control, err
           name={concept.uuid}
           render={({ field }) => (
             <TextInput
+              id="concept"
               key={concept.uuid}
               className={styles.textInput}
               {...field}
@@ -60,12 +61,12 @@ const ResultFormField: React.FC<ResultFormFieldProps> = ({ concept, control, err
           }}
           render={({ field }) => (
             <Select
+              id=""
               key={concept.uuid}
               className={styles.textInput}
               {...field}
-              type="text"
               labelText={concept?.display}
-              rules={{ required: true }}
+              autoFocus
             >
               <SelectItem text={t('option', 'Choose an Option')} value="" />
 
@@ -91,6 +92,7 @@ const ResultFormField: React.FC<ResultFormFieldProps> = ({ concept, control, err
                 }}
                 render={({ field }) => (
                   <TextInput
+                    id=""
                     key={member.uuid}
                     className={styles.textInput}
                     {...field}
@@ -115,6 +117,7 @@ const ResultFormField: React.FC<ResultFormFieldProps> = ({ concept, control, err
                 }}
                 render={({ field }) => (
                   <Select
+                    id=""
                     key={member.uuid}
                     className={styles.textInput}
                     {...field}

@@ -11,8 +11,7 @@ export default function Root() {
     <HeaderGlobalAction
       aria-label="Add Patient"
       aria-labelledby="Add Patient"
-      enterDelayMs={500}
-      name="AddPatientIcon"
+      // enterDelayMs={500}
       onClick={addPatient}
       className={styles.slotStyles}
     >

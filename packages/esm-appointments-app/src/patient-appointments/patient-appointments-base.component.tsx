@@ -59,6 +59,7 @@ const PatientAppointmentsBase: React.FC<PatientAppointmentsBaseProps> = ({ patie
       <CardHeader title={headerTitle}>
         <div className={styles.contentSwitcherWrapper}>
           <ContentSwitcher
+            selectedIndex={1}
             size={isTablet ? 'md' : 'sm'}
             onChange={({ index }) => {
               setContentSwitcherValue(index);

@@ -90,7 +90,7 @@ export const DobField: React.FC = () => {
           <div className={styles.dobContentSwitcherLabel}>
             <span className={styles.label01}>{t('dobToggleLabelText', 'Date of Birth Known?')}</span>
           </div>
-          <ContentSwitcher onChange={onToggle} selectedIndex={dobUnknown ? 1 : 0}>
+          <ContentSwitcher onChange={onToggle} selectedIndex={dobUnknown ? 1 : 0} size="md">
             <Switch name="known" text={t('yes', 'Yes')} />
             <Switch name="unknown" text={t('no', 'No')} />
           </ContentSwitcher>

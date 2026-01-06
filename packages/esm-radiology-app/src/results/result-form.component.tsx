@@ -271,11 +271,9 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
               <TextArea
                 id="procedureReport"
                 name="procedureReport"
-                rules={{
-                  required: true,
-                }}
+                required={true}
                 invalidText="Required"
-                autofocus
+                labelText={t('procedureReportLabelText', 'Procedure Report')}
                 onChange={(e) => setProcedureReport(e.target.value)}
               />
 

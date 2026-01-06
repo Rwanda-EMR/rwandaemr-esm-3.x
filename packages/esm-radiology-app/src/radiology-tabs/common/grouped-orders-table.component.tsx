@@ -104,8 +104,7 @@ const GroupedOrdersTable: React.FC<GroupedOrdersTableProps> = (props) => {
           <div className={styles.elementContainer}>
             <OrdersDateRangePicker />
             <Search
-              expanded
-              persistent={true}
+              labelText={t('searchByPatientName', 'Search by patient name')}
               onChange={(event) => setSearchString(event.target.value)}
               placeholder={t('searchByPatientName', 'Search by patient name')}
               size="md"
@@ -114,7 +113,7 @@ const GroupedOrdersTable: React.FC<GroupedOrdersTableProps> = (props) => {
         </CardHeader>
       </div>
 
-      <DataTable size="md" useZebraStyle rows={rowData} headers={tableColumns}>
+      <DataTable size="md" useZebraStyles rows={rowData} headers={tableColumns}>
         {({
           rows,
           headers,

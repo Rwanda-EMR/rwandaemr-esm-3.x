@@ -192,7 +192,7 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                       onBlur={onBlur}
                       disabled={isLoadingTestTypes}
                       onChange={({ selectedItem }) => onChange(selectedItem)}
-                      invalid={errors.testType?.message}
+                      //invalid={errors.testType?.message}
                       invalidText={errors.testType?.message}
                     />
                   )}
@@ -214,7 +214,7 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                       placeholder={t('categoryPlaceholder', 'Select category')}
                       onBlur={onBlur}
                       onChange={({ selectedItem }) => onChange(selectedItem?.value || '')}
-                      invalid={error?.message}
+                      //invalid={error?.message}
                       invalidText={error?.message}
                     />
                   )}
@@ -240,7 +240,7 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                         onChange(selectedItem?.value || '');
                         setShowScheduleDate(selectedItem?.label === 'Scheduled');
                       }}
-                      invalid={errors.urgency?.message}
+                      //invalid={errors.urgency?.message}
                       invalidText={errors.urgency?.message}
                     />
                   )}
@@ -261,7 +261,7 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                           datePickerType="single"
                           value={value}
                           onChange={([newStartDate]) => onChange(newStartDate)}
-                          onBlur={onBlur}
+                          //onBlur={onBlur}
                           ref={ref}
                         >
                           <DatePickerInput
@@ -290,12 +290,11 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                         size="lg"
                         id="orderReasonInput"
                         titleText={t('orderReason', 'Order reason')}
-                        selectedItem={''}
                         itemToString={(item) => item?.display}
                         items={orderReasons ?? []}
                         onBlur={onBlur}
                         onChange={({ selectedItem }) => onChange(selectedItem?.uuid || '')}
-                        invalid={errors.orderReason?.message}
+                        //invalid={errors.orderReason?.message}
                         invalidText={errors.orderReason?.message}
                       />
                     )}
@@ -319,7 +318,7 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                       items={bodySiteItems ?? []}
                       onBlur={onBlur}
                       onChange={({ selectedItem }) => onChange(selectedItem?.uuid || '')}
-                      invalid={errors.bodySite?.message}
+                      // invalid={errors.bodySite?.message}
                       invalidText={errors.bodySite?.message}
                       itemToString={(item) => item?.display}
                     />
@@ -336,7 +335,6 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <NumberInput
-                      enableCounter
                       id="numberOfRepeats"
                       label={t('numberOfRepeats', 'Number Of Repeats')}
                       min={0}
@@ -344,7 +342,7 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
-                      invalid={errors.numberOfRepeats?.message}
+                      // invalid={errors.numberOfRepeats?.message}
                       invalidText={errors.numberOfRepeats?.message}
                     />
                   )}
@@ -367,7 +365,7 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                       items={orderFrequencies ?? []}
                       onBlur={onBlur}
                       onChange={({ selectedItem }) => onChange(selectedItem?.value || '')}
-                      invalid={errors.frequency?.message}
+                      // invalid={errors.frequency?.message}
                       invalidText={errors.frequency?.message}
                       itemToString={(item) => item?.value}
                       disabled={isLoadingOrderConfig}
@@ -388,15 +386,13 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                   control={control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextArea
-                      enableCounter
                       id="orderReasonNonCodedInput"
-                      size="lg"
                       labelText={'Order Reason'}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
                       maxCount={500}
-                      invalid={errors.orderReasonNonCoded?.message}
+                      // invalid={errors.orderReasonNonCoded?.message}
                       invalidText={errors.orderReasonNonCoded?.message}
                     />
                   )}
@@ -414,13 +410,12 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                     <TextArea
                       enableCounter
                       id="additionalInstructionsInput"
-                      size="lg"
                       labelText={t('additionalInstructions', 'Additional instructions')}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
                       maxCount={500}
-                      invalid={errors.instructions?.message}
+                      // invalid={errors.instructions?.message}
                       invalidText={errors.instructions?.message}
                     />
                   )}
@@ -438,13 +433,12 @@ export function ProceduresOrderForm({ initialOrder, closeWorkspace, patient }: P
                     <TextArea
                       enableCounter
                       id="commentsToFulfillerInput"
-                      size="lg"
                       labelText={t('commentsToFulfiller', 'Comments To Fulfiller')}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
                       maxCount={500}
-                      invalid={errors.commentsToFulfiller?.message}
+                      // invalid={errors.commentsToFulfiller?.message}
                       invalidText={errors.commentsToFulfiller?.message}
                     />
                   )}

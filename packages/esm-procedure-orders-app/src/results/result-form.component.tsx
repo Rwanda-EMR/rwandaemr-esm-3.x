@@ -93,13 +93,11 @@ const PostProcedureForm: React.FC<ResultFormProps> = ({ order, patientUuid }) =>
               <FormLabel className={styles.textArea}>{concept?.display}</FormLabel>
               {Object.keys(errors).length > 0 && <div className={styles.errorDiv}>Procedure report is required</div>}
               <TextArea
+                labelText=""
                 id="procedureReport"
                 name="procedureReport"
-                rules={{
-                  required: true,
-                }}
+                required={true}
                 invalidText="Required"
-                autofocus
                 onChange={(e) => setProcedureReport(e.target.value)}
               />
             </form>

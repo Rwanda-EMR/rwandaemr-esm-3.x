@@ -49,6 +49,8 @@ const OrdersDataTable: React.FC<OrdersDataTableProps> = ({
   const [activatedOnOrAfterDate, setActivatedOnOrAfterDate] = useState('');
 
   return (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // @ts-expect-error -- rows and headers come from various APIs and do not yet match Carbon generics
     <DataTable rows={rows} headers={columns} useZebraStyles>
       {({ rows, headers, getHeaderProps, getTableProps, getRowProps }) => (
         <TableContainer className={styles.tableContainer}>
@@ -64,7 +66,6 @@ const OrdersDataTable: React.FC<OrdersDataTableProps> = ({
                       setActivatedOnOrAfterDate(event?.target?.value);
                     }}
                     type="date"
-                    value={activatedOnOrAfterDate}
                   />
                 </DatePicker>
               </Layer>
@@ -77,7 +78,9 @@ const OrdersDataTable: React.FC<OrdersDataTableProps> = ({
             <TableHead>
               <TableRow>
                 {headers.map((header) => (
-                  <TableHeader {...getHeaderProps({ header })}>{header.header?.content ?? header.header}</TableHeader>
+                  <TableHeader {...getHeaderProps({ header })}>
+                    {header.header?.['content'] ?? header.header}
+                  </TableHeader>
                 ))}
               </TableRow>
             </TableHead>

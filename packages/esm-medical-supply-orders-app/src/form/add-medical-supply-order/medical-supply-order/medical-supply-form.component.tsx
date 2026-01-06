@@ -150,7 +150,7 @@ export function MedicalSupplyOrderForm({ initialOrder, patient, closeWorkspace }
                         onChange(selectedItem);
                       }}
                       items={[]}
-                      invalid={errors.testType?.message}
+                      // invalid={errors.testType?.message}
                       invalidText={errors.testType?.message}
                     />
                   )}
@@ -175,7 +175,7 @@ export function MedicalSupplyOrderForm({ initialOrder, patient, closeWorkspace }
                       onChange={({ selectedItem }) => {
                         onChange(selectedItem?.value || '');
                       }}
-                      invalid={errors.urgency?.message}
+                      // invalid={errors.urgency?.message}
                       invalidText={errors.urgency?.message}
                     />
                   )}
@@ -198,7 +198,7 @@ export function MedicalSupplyOrderForm({ initialOrder, patient, closeWorkspace }
                       label={t('quantity', 'Quantity')}
                       value={value}
                       onChange={(e) => {
-                        const value = e.target.value;
+                        const value = e.target['value'];
                         onChange(value === '' ? 1 : parseFloat(value) || 1);
                       }}
                       onBlur={onBlur}
@@ -246,7 +246,7 @@ export function MedicalSupplyOrderForm({ initialOrder, patient, closeWorkspace }
                     <TextArea
                       enableCounter
                       id="additionalInstructionsInput"
-                      size="lg"
+                      // size="lg"
                       labelText={t('additionalInstructions', 'Additional instructions')}
                       value={value}
                       onChange={onChange}

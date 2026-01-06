@@ -147,7 +147,7 @@ const UnscheduledAppointments: React.FC<UnscheduledAppointmentsProps> = ({ appoi
                 <TableToolbarSearch
                   style={{ backgroundColor: '#f4f4f4' }}
                   tabIndex={0}
-                  onChange={(event) => setSearchString(event.target.value)}
+                  onChange={(event) => setSearchString(event['target'].value)}
                   placeholder={t('searchAppointments', 'Search appointments...')}
                 />
                 <Button

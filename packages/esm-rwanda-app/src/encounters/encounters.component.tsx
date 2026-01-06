@@ -224,7 +224,7 @@ const EncountersTable: React.FC<EncountersTableProps> = ({ patientUuid }) => {
                             >
                               {selectedEncounter?.form && (
                                 <OverflowMenuItem
-                                  size={desktopLayout ? 'sm' : 'lg'}
+                                  // size={desktopLayout ? 'sm' : 'lg'}
                                   className={styles.menuItem}
                                   itemText={t('viewThisEncounter', 'View this encounter')}
                                   onClick={() => {
@@ -240,7 +240,7 @@ const EncountersTable: React.FC<EncountersTableProps> = ({ patientUuid }) => {
                                 <OverflowMenuItem
                                   className={styles.menuItem}
                                   itemText={t('editThisEncounter', 'Edit this encounter')}
-                                  size={desktopLayout ? 'sm' : 'lg'}
+                                  // size={desktopLayout ? 'sm' : 'lg'}
                                   onClick={() => {
                                     launchWorkspace2('patient-form-entry-workspace', {
                                       form: selectedEncounter.form,
@@ -252,7 +252,7 @@ const EncountersTable: React.FC<EncountersTableProps> = ({ patientUuid }) => {
                               )}
                               {
                                 <OverflowMenuItem
-                                  size={desktopLayout ? 'sm' : 'lg'}
+                                  // size={desktopLayout ? 'sm' : 'lg'}
                                   className={styles.menuItem}
                                   itemText={t('deleteThisEncounter', 'Delete this encounter')}
                                   onClick={() =>

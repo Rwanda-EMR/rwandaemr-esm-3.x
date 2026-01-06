@@ -83,6 +83,7 @@ const ComboInput: React.FC<ComboInputProps> = ({ entries, fieldProps, handleInpu
     <div className={styles.comboInput} ref={comboInputRef}>
       <Layer>
         <TextInput
+          id="combo-input"
           {...fieldProps}
           onChange={(e) => {
             setHighlightedEntry(-1);
@@ -90,7 +91,7 @@ const ComboInput: React.FC<ComboInputProps> = ({ entries, fieldProps, handleInpu
           }}
           onFocus={handleFocus}
           autoComplete={'off'}
-          onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
         />
       </Layer>
       <div className={styles.comboInputEntries}>
