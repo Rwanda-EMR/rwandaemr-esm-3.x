@@ -1,4 +1,4 @@
-@use '@carbon/styles/scss/spacing';
+@use '@carbon/layout';
 
 .container {
   display: flex;
@@ -8,7 +8,7 @@
 }
 
 .orderBasketContainer {
-  margin: spacing.$spacing-05;
+  margin: layout.$spacing-05;
 }
 
 .orderBasketContainer :global(.cds--btn-set .cds--btn) {

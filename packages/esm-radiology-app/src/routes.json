@@ -137,5 +137,23 @@
       "component": "root",
       "route": "radiology"
     }
+  ],
+  "workspaces2": [
+    {
+      "name": "add-radiology-order-workspace",
+      "component": "addRadiologyOrderWorkspace",
+      "window": "add-radiology-order"
+    }
+  ],
+  "workspaceWindows2": [
+    {
+      "name": "add-radiology-order",
+      "group": "radiology"
+    }
+  ],
+  "workspaceGroups2": [
+    {
+      "name": "radiology"
+    }
   ]
 }

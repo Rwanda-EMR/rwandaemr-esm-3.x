@@ -56,7 +56,8 @@ const PatientVerification: React.FC<PatientVerificationProps> = ({ props }) => {
             <Search
               id="clientRegistrySearch"
               autoFocus
-              placeHolderText={t('searchClientRegistry', 'Search client registry')}
+              labelText={t('searchClientRegistry', 'Search client registry')}
+              placeholder={t('searchClientRegistry', 'Search client registry')}
               onChange={(event) => setVerificationCriteria({ ...verificationCriteria, searchTerm: event.target.value })}
             />
           </Layer>

@@ -1,44 +1,35 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tile } from '@carbon/react';
-import { ResponsiveWrapper, useConfig, useConnectivity } from '@openmrs/esm-framework';
-import {
-  type DefaultPatientWorkspaceProps,
-  EmptyDataIllustration,
-  type Form,
-  launchFormEntryOrHtmlForms,
-  mapFormsToHtmlFormEntryForms,
-  useVisitOrOfflineVisit,
-} from '@openmrs/esm-patient-common-lib';
-import type { ConfigObject } from '../config-schema';
+import { ResponsiveWrapper, useConfig, useConnectivity, type Visit } from '@openmrs/esm-framework';
+import { EmptyDataIllustration, type Form } from '@openmrs/esm-patient-common-lib';
+import type { FormEntryConfigSchema } from '../config-schema';
 import { useForms, useInfiniteForms } from '../hooks/use-forms';
 import FormsList from './forms-list.component';
 import styles from './forms-dashboard.scss';
 
-interface FormsDashboardProps extends DefaultPatientWorkspaceProps {
-  clinicalFormsWorkspaceName?: string;
-  formEntryWorkspaceName?: string;
-  htmlFormEntryWorkspaceName?: string;
-  enableInfiniteScrolling?: boolean;
+interface FormsDashbaordProps {
+  handleFormOpen: (form: Form, encounterUuid: string) => void;
+  patient: fhir.Patient;
+  visitContext: Visit;
 }
 
-const FormsDashboard: React.FC<FormsDashboardProps> = ({
-  patientUuid,
-  clinicalFormsWorkspaceName,
-  formEntryWorkspaceName,
-  htmlFormEntryWorkspaceName,
-  enableInfiniteScrolling,
-}) => {
+const FormsDashboard: React.FC<FormsDashbaordProps> = ({ handleFormOpen, patient, visitContext }) => {
   const { t } = useTranslation();
-  const config = useConfig<ConfigObject>();
+  const config = useConfig<FormEntryConfigSchema>();
   const isOnline = useConnectivity();
-  const { currentVisit } = useVisitOrOfflineVisit(patientUuid);
+  const { enableInfiniteScrolling, formSections } = config;
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const {
+    data: forms,
+    error,
+    isValidating,
+    mutateForms,
+  } = useForms(patient.id, visitContext?.uuid, undefined, undefined, !isOnline, config.orderBy);
 
-  const useInfiniteScrolling = enableInfiniteScrolling ?? config.enableInfiniteScrolling;
   const infiniteFormsResult = useInfiniteForms(
-    patientUuid,
-    currentVisit?.uuid,
+    patient.id,
+    visitContext?.uuid,
     undefined,
     undefined,
     !isOnline,
@@ -46,74 +37,40 @@ const FormsDashboard: React.FC<FormsDashboardProps> = ({
     searchQuery,
   );
 
-  const regularFormsResult = useForms(patientUuid, currentVisit?.uuid, undefined, undefined, !isOnline, config.orderBy);
-
-  const {
-    data: forms,
-    allForms,
-    error,
-    mutateForms,
-    isValidating,
-    loadMore,
-    hasMore,
-    isLoading,
-    totalLoaded,
-  } = useInfiniteScrolling
-    ? infiniteFormsResult
+  const displayData = enableInfiniteScrolling
+    ? {
+        forms: infiniteFormsResult.data,
+        error: infiniteFormsResult.isError,
+        isValidating: infiniteFormsResult.isValidating,
+        loadMore: infiniteFormsResult.loadMore,
+        hasMore: infiniteFormsResult.hasMore,
+        isLoading: infiniteFormsResult.isLoading,
+        totalLoaded: infiniteFormsResult.totalLoaded,
+      }
     : {
-        ...regularFormsResult,
+        forms: forms,
+        error: error,
+        isValidating: isValidating,
         loadMore: undefined,
         hasMore: false,
         isLoading: false,
-        totalLoaded: regularFormsResult.allForms?.length || 0,
+        totalLoaded: forms?.length || 0,
       };
-
-  const htmlFormEntryForms = useMemo(() => {
-    return mapFormsToHtmlFormEntryForms(allForms, config.htmlFormEntryForms);
-  }, [config.htmlFormEntryForms, allForms]);
-
-  const handleFormOpen = useCallback(
-    (form: Form, encounterUuid: string) => {
-      launchFormEntryOrHtmlForms(
-        htmlFormEntryForms,
-        patientUuid,
-        form,
-        currentVisit?.uuid,
-        encounterUuid,
-        currentVisit?.visitType.uuid,
-        currentVisit?.startDatetime,
-        currentVisit?.stopDatetime,
-        mutateForms,
-        clinicalFormsWorkspaceName,
-        formEntryWorkspaceName,
-        htmlFormEntryWorkspaceName,
-      );
-    },
-    [
-      currentVisit,
-      htmlFormEntryForms,
-      mutateForms,
-      patientUuid,
-      clinicalFormsWorkspaceName,
-      formEntryWorkspaceName,
-      htmlFormEntryWorkspaceName,
-    ],
-  );
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
   }, []);
 
   const sections = useMemo(() => {
-    return config.formSections?.map((formSection) => ({
+    return formSections?.map((formSection) => ({
       ...formSection,
-      availableForms: forms?.filter((formInfo) =>
+      availableForms: displayData.forms?.filter((formInfo) =>
         formSection.forms.some((formConfig) => formInfo.form.uuid === formConfig || formInfo.form.name === formConfig),
       ),
     }));
-  }, [config.formSections, forms]);
+  }, [formSections, displayData.forms]);
 
-  if (forms?.length === 0 && !searchQuery) {
+  if (displayData.forms?.length === 0 && !searchQuery) {
     return (
       <ResponsiveWrapper>
         <Tile className={styles.emptyState}>
@@ -128,38 +85,39 @@ const FormsDashboard: React.FC<FormsDashboardProps> = ({
     <div className={styles.container}>
       {sections.length === 0 ? (
         <FormsList
-          completedForms={forms}
-          error={error}
+          forms={displayData.forms}
+          error={displayData.error}
           handleFormOpen={handleFormOpen}
           onSearch={handleSearch}
-          isValidating={isValidating}
-          loadMore={loadMore}
-          hasMore={hasMore}
-          isLoading={isLoading}
-          totalLoaded={totalLoaded}
-          enableInfiniteScrolling={useInfiniteScrolling}
+          isValidating={displayData.isValidating}
+          loadMore={displayData.loadMore}
+          hasMore={displayData.hasMore}
+          isLoading={displayData.isLoading}
+          totalLoaded={displayData.totalLoaded}
+          enableInfiniteScrolling={enableInfiniteScrolling}
         />
       ) : (
         sections.map((section) => {
-          // Get forms for this section only
           const sectionForms = section.availableForms;
-          // Pass section-specific hasMore flag for RFE forms
-          const sectionHasMore = section.name === 'RFE Forms' ? sectionForms?.length < totalLoaded && hasMore : hasMore;
+          const sectionHasMore =
+            section.name === 'RFE Forms'
+              ? sectionForms?.length < displayData.totalLoaded && displayData.hasMore
+              : displayData.hasMore;
 
           return (
             <FormsList
               key={`form-section-${section.name}`}
               sectionName={section.name}
-              completedForms={sectionForms}
-              error={error}
+              forms={section.availableForms}
+              error={displayData.error}
               handleFormOpen={handleFormOpen}
               onSearch={handleSearch}
-              isValidating={isValidating}
-              loadMore={loadMore}
+              isValidating={displayData.isValidating}
+              loadMore={displayData.loadMore}
               hasMore={sectionHasMore}
-              isLoading={isLoading}
-              totalLoaded={section.name === 'RFE Forms' ? sectionForms?.length || 0 : totalLoaded}
-              enableInfiniteScrolling={useInfiniteScrolling}
+              isLoading={displayData.isLoading}
+              totalLoaded={displayData.totalLoaded}
+              enableInfiniteScrolling={enableInfiniteScrolling}
             />
           );
         })

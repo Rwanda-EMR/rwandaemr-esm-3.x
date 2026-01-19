@@ -13,10 +13,9 @@ import {
   TableExpandHeader,
   TableExpandRow,
   InlineLoading,
-  Pagination,
   Tag,
 } from '@carbon/react';
-import { showSnackbar } from '@openmrs/esm-framework';
+import { showSnackbar, Pagination, usePagination } from '@openmrs/esm-framework';
 import ReportFilterForm from './report-filter-form.component';
 import { EmptyState } from '@openmrs/esm-patient-common-lib';
 import { type ServiceRevenueRow, fetchServiceRevenueReport } from './api/billing-reports';
@@ -39,6 +38,7 @@ const ServiceRevenueReport: React.FC = () => {
     totalRecords: 0,
     totalPages: 1,
   });
+  const { results: paginatedServiceRevenue, currentPage, goTo } = usePagination(reportData, 50);
 
   const headerTitle = t('serviceRevenueReport', 'Service Revenue Report');
 
@@ -360,15 +360,15 @@ const ServiceRevenueReport: React.FC = () => {
                   </Table>
                 </TableContainer>
 
-                {pagination.totalRecords > pagination.pageSize && (
-                  <Pagination
-                    page={pagination.currentPage}
-                    pageSize={pagination.pageSize}
-                    pageSizes={[10, 25, 50, 100]}
-                    totalItems={pagination.totalRecords}
-                    onChange={handlePageChange}
-                  />
-                )}
+                <Pagination
+                  currentItems={paginatedServiceRevenue.length}
+                  totalItems={reportData.length}
+                  onPageNumberChange={({ page }) => {
+                    goTo(page);
+                  }}
+                  pageNumber={currentPage}
+                  pageSize={50}
+                />
               </>
             )}
           </DataTable>

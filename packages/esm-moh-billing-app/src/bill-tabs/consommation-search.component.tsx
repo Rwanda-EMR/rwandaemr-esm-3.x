@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { showToast, useDebounce } from '@openmrs/esm-framework';
+import { showToast, useDebounce, Pagination, usePagination } from '@openmrs/esm-framework';
 import {
   DataTable,
   Table,
@@ -13,7 +13,6 @@ import {
   TableExpandRow,
   TableExpandedRow,
   DataTableSkeleton,
-  Pagination,
   Search,
   Dropdown,
   Tag,
@@ -26,14 +25,14 @@ import BillItemsTable from '../consommation/bill-items-table.component';
 import styles from './search-bill-header-cards.scss';
 import { getConsommations, searchConsommations } from '../api/billing/consommations';
 
-const PAGE_SIZE_OPTIONS = [10, 20, 30];
+const PAGE_SIZE_OPTIONS = [50];
 
 const ConsommationSearch = () => {
   const { t } = useTranslation();
 
   const [rows, setRows] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(50);
   const [startIndex, setStartIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -42,6 +41,7 @@ const ConsommationSearch = () => {
   const [expandedDetails, setExpandedDetails] = useState<Record<string, any>>({});
 
   const [searchTerm, setSearchTerm] = useState('');
+  const { results: paginatedRows, currentPage, goTo } = usePagination(rows, pageSize);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
@@ -503,14 +503,13 @@ const ConsommationSearch = () => {
 
           <div className={styles.paginationContainer}>
             <Pagination
-              pageSizes={PAGE_SIZE_OPTIONS}
-              totalItems={total}
-              pageSize={pageSize}
-              onChange={({ page, pageSize: newPageSize }) => {
-                const newStart = (page - 1) * newPageSize;
-                setPageSize(newPageSize);
-                setStartIndex(newStart);
+              currentItems={paginatedRows.length}
+              totalItems={paginatedRows.length}
+              onPageNumberChange={({ page }) => {
+                goTo(page);
               }}
+              pageNumber={currentPage}
+              pageSize={pageSize}
             />
           </div>
         </>

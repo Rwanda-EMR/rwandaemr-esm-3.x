@@ -8,15 +8,14 @@ import {
   TableRow,
   TableCell,
   Button,
-  Pagination,
   TableExpandHeader,
   TableExpandRow,
   TableExpandedRow,
   DataTable,
   TableContainer,
 } from '@carbon/react';
+import { Pagination, usePagination } from '@openmrs/esm-framework';
 import { fetchAllInsuranceReportData, fetchInsuranceReport } from '../api/billing';
-import dayjs from 'dayjs';
 import { exportSingleRecordToPDF, exportToExcel, formatToYMD, formatValue } from './utils/download-utils';
 import styles from './billing-reports.scss';
 import { useTranslation } from 'react-i18next';
@@ -56,6 +55,8 @@ const InsuranceReport: React.FC = () => {
     const value = found?.value;
     return formatValue(value);
   };
+
+  const { results: paginatedInsuranceReport, currentPage, goTo } = usePagination(results, pageSize);
 
   const hiddenColumns = [
     'first_closing_date_id',
@@ -321,18 +322,13 @@ const InsuranceReport: React.FC = () => {
           </DataTable>
 
           <Pagination
-            backwardText={t('previousPage', 'Previous page')}
-            forwardText={t('nextPage', 'Next page')}
-            itemsPerPageText={t('itemsPerPage', 'Items per page') + ':'}
-            page={page}
-            pageNumberText={t('pageNumber', 'Page number')}
-            pageSize={pageSize}
-            pageSizes={getPageSizes(totalRecords, pageSize)}
-            onChange={({ page, pageSize }) => {
-              goToPage(page);
-              setPageSize(pageSize);
+            currentItems={paginatedInsuranceReport.length}
+            totalItems={results.length}
+            onPageNumberChange={({ page }) => {
+              goTo(page);
             }}
-            totalItems={totalRecords}
+            pageNumber={currentPage}
+            pageSize={pageSize}
           />
         </div>
       )}

@@ -1,7 +1,7 @@
 import { openmrsFetch, useConfig } from '@openmrs/esm-framework';
 import useSWR from 'swr';
-import { Result } from '../radiology-tabs/work-list/work-list.resource';
-import { RadiologyConfig } from '../config-schema';
+import { type Result } from '../radiology-tabs/work-list/work-list.resource';
+import { type RadiologyConfig } from '../config-schema';
 
 export function useOrdersWorklist(activatedOnOrAfterDate: string, fulfillerStatus: string, patientUuid?: string) {
   const {

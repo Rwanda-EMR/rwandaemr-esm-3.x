@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { Button, Tile } from '@carbon/react';
 import { Add, ChevronDown, ChevronUp } from '@carbon/react/icons';
-import { useLayoutType, closeWorkspace, launchWorkspace } from '@openmrs/esm-framework';
+import { useLayoutType, closeWorkspace, launchWorkspace2 } from '@openmrs/esm-framework';
 import { type OrderBasketItem, useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import { ProceduresOrderBasketItemTile } from './procedures-order-basket-item-tile.component';
 import { prepProceduresOrderPostData } from '../api';
@@ -11,10 +11,19 @@ import LabIcon from './procedures-icon.component';
 import styles from './procedures-order-basket-panel.scss';
 import { type ProcedureOrderBasketItem } from '../../../types';
 
-export default function ProceduresOrderBasketPanelExtension() {
+export interface ProceduresOrderBasketPanelExtensionProps {
+  patient: fhir.Patient;
+}
+
+function ProceduresOrderBasketPanelExtension({ patient }: ProceduresOrderBasketPanelExtensionProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
-  const { orders, setOrders } = useOrderBasket<ProcedureOrderBasketItem>('procedures', prepProceduresOrderPostData);
+
+  const { orders, setOrders } = useOrderBasket<ProcedureOrderBasketItem>(
+    patient,
+    'procedures',
+    prepProceduresOrderPostData,
+  );
   const [isExpanded, setIsExpanded] = useState(orders.length > 0);
   const {
     incompleteOrderBasketItems,
@@ -32,13 +41,13 @@ export default function ProceduresOrderBasketPanelExtension() {
     orders.forEach((order) => {
       if (order?.isOrderIncomplete) {
         incompleteOrderBasketItems.push(order);
-      } else if (order.action === 'NEW') {
+      } else if (order?.action === 'NEW') {
         newOrderBasketItems.push(order);
-      } else if (order.action === 'RENEW') {
+      } else if (order?.action === 'RENEW') {
         renewedOrderBasketItems.push(order);
-      } else if (order.action === 'REVISE') {
+      } else if (order?.action === 'REVISE') {
         revisedOrderBasketItems.push(order);
-      } else if (order.action === 'DISCONTINUE') {
+      } else if (order?.action === 'DISCONTINUE') {
         discontinuedOrderBasketItems.push(order);
       }
     });
@@ -53,20 +62,28 @@ export default function ProceduresOrderBasketPanelExtension() {
   }, [orders]);
 
   const openNewProceduresForm = useCallback(() => {
-    closeWorkspace('order-basket', {
-      ignoreChanges: true,
-      onWorkspaceClose: () => {
-        launchWorkspace('add-procedures-order');
+    closeWorkspace('order-basket');
+    launchWorkspace2(
+      'add-radiology-order-workspace',
+      {},
+      {},
+      {
+        patientUuid: patient?.id,
+        patient,
       },
-    });
-  }, []);
+    );
+  }, [patient]);
 
-  const openEditProceduresForm = useCallback((order: OrderBasketItem) => {
-    closeWorkspace('order-basket', {
-      ignoreChanges: true,
-      onWorkspaceClose: () => launchWorkspace('add-procedures-order', { order }),
-    });
-  }, []);
+  const openEditProceduresForm = useCallback(
+    (order: OrderBasketItem) => {
+      closeWorkspace('order-basket', {
+        ignoreChanges: true,
+        onWorkspaceClose: () =>
+          launchWorkspace2('add-procedure-order-workspace', {}, {}, { patientUuid: patient.id, patient, order }),
+      });
+    },
+    [patient],
+  );
 
   const removeLabOrder = useCallback(
     (order: ProcedureOrderBasketItem) => {
@@ -90,7 +107,7 @@ export default function ProceduresOrderBasketPanelExtension() {
       <div className={styles.container}>
         <div className={styles.iconAndLabel}>
           <LabIcon isTablet={isTablet} />
-          <h4 className={styles.heading}>{`${t('proceduresOrders', 'Procedures orders')} (${orders.length})`}</h4>
+          <h4 className={styles.heading}>{`${t('proceduresOrders', 'Procedures orders')} (${orders?.length})`}</h4>
         </div>
         <div className={styles.buttonContainer}>
           <Button
@@ -191,3 +208,5 @@ export default function ProceduresOrderBasketPanelExtension() {
     </Tile>
   );
 }
+
+export default ProceduresOrderBasketPanelExtension;

@@ -8,7 +8,8 @@ import {
   showModal,
   useConfig,
   usePagination,
-  launchWorkspace,
+  launchWorkspace2,
+  Pagination,
 } from '@openmrs/esm-framework';
 import { mutate } from 'swr';
 import {
@@ -28,7 +29,6 @@ import {
   Tag,
   Tile,
   Tooltip,
-  Pagination,
   TableExpandHeader,
   TableExpandRow,
   TableExpandedRow,
@@ -123,7 +123,7 @@ const LaboratoryActiveTestOrderResults: React.FC<LaboratoryActiveTestOrderResult
   };
 
   const launchLabRequestForm = () => {
-    launchWorkspace('patient-laboratory-referral-workspace', {
+    launchWorkspace2('patient-laboratory-referral-workspace', {
       workspaceTitle: 'Lab Request Form',
       mutateForm: () => {
         mutate((key) => true, undefined, {
@@ -380,19 +380,13 @@ const LaboratoryActiveTestOrderResults: React.FC<LaboratoryActiveTestOrderResult
                 </div>
               ) : null}
               <Pagination
-                page={currentPage}
-                pageSize={currentPageSize}
-                pageSizes={pageSizes}
+                currentItems={filteredActiveTestOrderResults?.length}
                 totalItems={filteredActiveTestOrderResults?.length}
-                onChange={({ pageSize, page }) => {
-                  if (pageSize !== currentPageSize) {
-                    setPageSize(pageSize);
-                  }
-                  if (page !== currentPage) {
-                    goTo(page);
-                  }
+                onPageNumberChange={({ page }) => {
+                  goTo(page);
                 }}
-                className={styles.paginationOverride}
+                pageNumber={currentPage}
+                pageSize={currentPageSize}
               />
             </TableContainer>
           )}

@@ -8,8 +8,8 @@ import {
   useLayoutType,
   useSession,
   ResponsiveWrapper,
-  closeWorkspace,
-  launchWorkspace,
+  type Visit,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import { prepProceduresOrderPostData } from '../api';
@@ -19,12 +19,14 @@ import styles from './procedures-type-search.scss';
 import { type ProcedureOrderBasketItem } from '../../../types';
 
 export interface TestTypeSearchProps {
-  openLabForm: (searchResult: ProcedureOrderBasketItem) => void;
+  openOrderForm: (searchResult: ProcedureOrderBasketItem) => void;
+  patient: fhir.Patient;
+  visit: Visit;
+  closeWorkspace?: Workspace2DefinitionProps['closeWorkspace'];
 }
 
-export function TestTypeSearch({ openLabForm }: TestTypeSearchProps) {
+export function TestTypeSearch({ openOrderForm, visit, patient, closeWorkspace }: TestTypeSearchProps) {
   const { t } = useTranslation();
-  const isTablet = useLayoutType() === 'tablet';
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm);
   const searchInputRef = useRef(null);
@@ -53,20 +55,30 @@ export function TestTypeSearch({ openLabForm }: TestTypeSearchProps) {
       </ResponsiveWrapper>
       <TestTypeSearchResults
         searchTerm={debouncedSearchTerm}
-        openOrderForm={openLabForm}
+        openOrderForm={openOrderForm}
         focusAndClearSearchInput={focusAndClearSearchInput}
+        patient={patient}
+        visit={visit}
+        closeWorkspace={closeWorkspace}
       />
     </>
   );
 }
 
-interface TestTypeSearchResultsProps {
+interface TestTypeSearchResultsProps extends TestTypeSearchProps {
   searchTerm: string;
   openOrderForm: (searchResult: ProcedureOrderBasketItem) => void;
   focusAndClearSearchInput: () => void;
 }
 
-function TestTypeSearchResults({ searchTerm, openOrderForm, focusAndClearSearchInput }: TestTypeSearchResultsProps) {
+function TestTypeSearchResults({
+  searchTerm,
+  openOrderForm,
+  focusAndClearSearchInput,
+  patient,
+  visit,
+  closeWorkspace,
+}: TestTypeSearchResultsProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
   const { testTypes, isLoading, error } = useProceduresTypes(searchTerm);
@@ -111,7 +123,13 @@ function TestTypeSearchResults({ searchTerm, openOrderForm, focusAndClearSearchI
           )}
           <div className={styles.resultsContainer}>
             {testTypes.map((testType) => (
-              <TestTypeSearchResultItem key={testType.conceptUuid} testType={testType} openOrderForm={openOrderForm} />
+              <TestTypeSearchResultItem
+                testType={testType}
+                openOrderForm={openOrderForm}
+                patient={patient}
+                visit={visit}
+                closeWorkspace={closeWorkspace}
+              />
             ))}
           </div>
         </div>
@@ -141,22 +159,35 @@ function TestTypeSearchResults({ searchTerm, openOrderForm, focusAndClearSearchI
 interface TestTypeSearchResultItemProps {
   testType: ProceduresType;
   openOrderForm: (searchResult: ProcedureOrderBasketItem) => void;
+  patient: fhir.Patient;
+  visit: Visit;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
-const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({ testType, openOrderForm }) => {
+const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({
+  testType,
+  openOrderForm,
+  patient,
+  visit,
+  closeWorkspace,
+}) => {
   const isTablet = useLayoutType() === 'tablet';
   const session = useSession();
-  const { orders, setOrders } = useOrderBasket<ProcedureOrderBasketItem>('procedures', prepProceduresOrderPostData);
+  const { orders, setOrders } = useOrderBasket<ProcedureOrderBasketItem>(
+    patient,
+    'procedures',
+    prepProceduresOrderPostData,
+  );
   const testTypeAlreadyInBasket = useMemo(
-    () => orders?.some((order) => order.testType.conceptUuid === testType.conceptUuid),
+    () => orders?.some((order) => order?.testType?.conceptUuid === testType.conceptUuid),
     [orders, testType],
   );
 
   const createLabOrder = useCallback(
     (testType: ProceduresType) => {
-      return createEmptyLabOrder(testType, session.currentProvider.uuid);
+      return createEmptyLabOrder(testType, session.currentProvider.uuid, visit);
     },
-    [session.currentProvider?.uuid],
+    [session.currentProvider?.uuid, visit],
   );
 
   const { t } = useTranslation();
@@ -165,11 +196,8 @@ const TestTypeSearchResultItem: React.FC<TestTypeSearchResultItemProps> = ({ tes
     const labOrder = createLabOrder(testType);
     labOrder.isOrderIncomplete = true;
     setOrders([...orders, labOrder]);
-    closeWorkspace('add-procedures-order', {
-      ignoreChanges: true,
-      onWorkspaceClose: () => launchWorkspace('order-basket'),
-    });
-  }, [orders, setOrders, createLabOrder, testType]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [orders, setOrders, createLabOrder, testType, closeWorkspace]);
 
   const removeFromBasket = useCallback(() => {
     setOrders(orders.filter((order) => order.testType.conceptUuid !== testType.conceptUuid));

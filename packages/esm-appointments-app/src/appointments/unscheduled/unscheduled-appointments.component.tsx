@@ -4,7 +4,6 @@ import {
   Button,
   DataTable,
   DataTableSkeleton,
-  Pagination,
   Table,
   TableBody,
   TableCell,
@@ -17,7 +16,7 @@ import {
   TableToolbarSearch,
 } from '@carbon/react';
 import { Download } from '@carbon/react/icons';
-import { ConfigurableLink, useConfig, usePagination } from '@openmrs/esm-framework';
+import { ConfigurableLink, useConfig, usePagination, Pagination } from '@openmrs/esm-framework';
 import { useUnscheduledAppointments } from '../../hooks/useUnscheduledAppointments';
 import { exportUnscheduledAppointmentsToSpreadsheet } from '../../helpers/excel';
 import { EmptyState } from '../../empty-state/empty-state.component';
@@ -148,7 +147,7 @@ const UnscheduledAppointments: React.FC<UnscheduledAppointmentsProps> = ({ appoi
                 <TableToolbarSearch
                   style={{ backgroundColor: '#f4f4f4' }}
                   tabIndex={0}
-                  onChange={(event) => setSearchString(event.target.value)}
+                  onChange={(event) => setSearchString(event['target'].value)}
                   placeholder={t('searchAppointments', 'Search appointments...')}
                 />
                 <Button
@@ -187,17 +186,13 @@ const UnscheduledAppointments: React.FC<UnscheduledAppointmentsProps> = ({ appoi
       </DataTable>
 
       <Pagination
-        backwardText={t('previousPage', 'Previous page')}
-        forwardText={t('nextPage', 'Next page')}
-        page={currentPage}
-        pageNumberText={t('pageNumber', 'Page Number')}
-        pageSize={pageSize}
-        onChange={({ page, pageSize: newPageSize }) => {
-          goTo(page);
-          setPageSize(newPageSize);
-        }}
-        pageSizes={getPageSizes(filteredAppointments, pageSize) ?? []}
+        currentItems={filteredAppointments.length}
         totalItems={filteredAppointments.length ?? 0}
+        onPageNumberChange={({ page }) => {
+          goTo(page);
+        }}
+        pageNumber={currentPage}
+        pageSize={pageSize}
       />
     </div>
   );

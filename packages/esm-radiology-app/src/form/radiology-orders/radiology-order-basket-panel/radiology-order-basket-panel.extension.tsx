@@ -5,10 +5,11 @@ import { Button, Tile } from '@carbon/react';
 import {
   useLayoutType,
   closeWorkspace,
-  launchWorkspace,
   AddIcon,
   ChevronDownIcon,
   ChevronUpIcon,
+  Visit,
+  launchWorkspace2,
 } from '@openmrs/esm-framework';
 import { type OrderBasketItem, useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import { RadiologyOrderBasketItemTile } from './radiology-order-basket-item-tile.component';
@@ -17,13 +18,17 @@ import ImagingIcon from './radiology-icon.component';
 import styles from './radiology-order-basket-panel.scss';
 import { type RadiologyOrderBasketItem } from '../../../types';
 
-/**
- * Designs: https://app.zeplin.io/project/60d59321e8100b0324762e05/screen/648c44d9d4052c613e7f23da
- */
-export default function RadiologyOrderBasketPanelExtension() {
+export interface RadiologyOrderBasketPanelExtensionProps {
+  patient: fhir.Patient;
+}
+export default function RadiologyOrderBasketPanelExtension({ patient }: RadiologyOrderBasketPanelExtensionProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
-  const { orders, setOrders } = useOrderBasket<RadiologyOrderBasketItem>('radiology', prepRadiologyOrderPostData);
+  const { orders, setOrders } = useOrderBasket<RadiologyOrderBasketItem>(
+    patient,
+    'radiology',
+    prepRadiologyOrderPostData,
+  );
   const [isExpanded, setIsExpanded] = useState(orders.length > 0);
   const {
     incompleteOrderBasketItems,
@@ -41,13 +46,13 @@ export default function RadiologyOrderBasketPanelExtension() {
     orders.forEach((order) => {
       if (order?.isOrderIncomplete) {
         incompleteOrderBasketItems.push(order);
-      } else if (order.action === 'NEW') {
+      } else if (order?.action === 'NEW') {
         newOrderBasketItems.push(order);
-      } else if (order.action === 'RENEW') {
+      } else if (order?.action === 'RENEW') {
         renewedOrderBasketItems.push(order);
-      } else if (order.action === 'REVISE') {
+      } else if (order?.action === 'REVISE') {
         revisedOrderBasketItems.push(order);
-      } else if (order.action === 'DISCONTINUE') {
+      } else if (order?.action === 'DISCONTINUE') {
         discontinuedOrderBasketItems.push(order);
       }
     });
@@ -62,18 +67,27 @@ export default function RadiologyOrderBasketPanelExtension() {
   }, [orders]);
 
   const openNewRadiologyForm = useCallback(() => {
-    closeWorkspace('order-basket', {
-      ignoreChanges: true,
-      onWorkspaceClose: () => launchWorkspace('add-radiology-order'),
-    });
-  }, []);
+    launchWorkspace2(
+      'add-radiology-order-workspace',
+      {},
+      {},
+      {
+        patientUuid: patient?.id,
+        patient,
+      },
+    );
+  }, [patient]);
 
-  const openEditRadiologyForm = useCallback((order: OrderBasketItem) => {
-    closeWorkspace('order-basket', {
-      ignoreChanges: true,
-      onWorkspaceClose: () => launchWorkspace('add-radiology-order', { order }),
-    });
-  }, []);
+  const openEditRadiologyForm = useCallback(
+    (order: OrderBasketItem) => {
+      closeWorkspace('order-basket', {
+        ignoreChanges: true,
+        onWorkspaceClose: () =>
+          launchWorkspace2('add-radiology-order-workspace', {}, {}, { patientUuid: patient.id, patient, order }),
+      });
+    },
+    [patient],
+  );
 
   const removeLabOrder = useCallback(
     (order: RadiologyOrderBasketItem) => {

@@ -118,9 +118,9 @@ export const configSchema = {
   },
   enableInfiniteScrolling: {
     _type: Type.Boolean,
-    _default: true,
+    _default: false,
     _description:
-      'Whether to enable infinite scrolling for forms with server-side search. When disabled, uses client-side pagination and search. Note: Infinite scrolling only applies to forms not included in any section. Forms within sections will always use client-side pagination and filtering.',
+      'Whether to enable infinite scrolling for forms with server-side search. When disabled, uses client-side pagination and search.',
   },
 };
 
@@ -129,7 +129,7 @@ export interface FormsSection {
   forms: Array<string>;
 }
 
-export interface ConfigObject {
+export interface FormEntryConfigSchema {
   htmlFormEntryForms: Array<HtmlFormEntryForm>;
   formSections: Array<FormsSection>;
   customFormsUrl: string;

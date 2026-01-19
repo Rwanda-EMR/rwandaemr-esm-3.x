@@ -1,5 +1,4 @@
-@use '@carbon/styles/scss/type';
-@use '@carbon/styles/scss/spacing';
+@use '@carbon/type';
 @use '@carbon/layout';
 @use '@carbon/colors';
 
@@ -16,7 +15,7 @@
 }
 
 .cell {
-  padding: spacing.$spacing-05;
+  padding: layout.$spacing-05;
 }
 
 .loadingText {

@@ -6,7 +6,6 @@ import {
   Layer,
   OverflowMenu,
   OverflowMenuItem,
-  Pagination,
   Search,
   Table,
   TableBody,
@@ -19,7 +18,7 @@ import {
 } from '@carbon/react';
 import { Add, Edit, TrashCan } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
-import { showToast, showSnackbar, showModal } from '@openmrs/esm-framework';
+import { showToast, showSnackbar, showModal, Pagination, usePagination } from '@openmrs/esm-framework';
 import { getInsurances, type Insurance as InsuranceType } from '../api/billing';
 import styles from './Insurance.scss';
 
@@ -133,6 +132,7 @@ const Insurance: React.FC<InsuranceProps> = ({ showAddButton = true }) => {
   const startIndex = (currentPage - 1) * pageSize;
   const endIndex = startIndex + pageSize;
   const paginatedRows = rows.slice(startIndex, endIndex);
+  const { results: paginatedInsurance, goTo } = usePagination(insurances, pageSize);
 
   const handlePageChange = ({ page, pageSize: newPageSize }) => {
     if (newPageSize !== pageSize) {
@@ -294,14 +294,13 @@ const Insurance: React.FC<InsuranceProps> = ({ showAddButton = true }) => {
         {rows.length > 0 && (
           <div className={styles.paginationWrapper}>
             <Pagination
-              itemsPerPageText={t('itemsPerPage', 'Items per page:')}
-              page={currentPage}
-              pageNumberText={t('pageNumber', 'Page Number')}
+              currentItems={paginatedInsurance.length}
+              totalItems={insurances.length}
+              onPageNumberChange={({ page }) => {
+                goTo(page);
+              }}
+              pageNumber={currentPage}
               pageSize={pageSize}
-              pageSizes={[10, 20, 30, 40, 50]}
-              totalItems={totalItems}
-              onChange={handlePageChange}
-              size="md"
             />
           </div>
         )}

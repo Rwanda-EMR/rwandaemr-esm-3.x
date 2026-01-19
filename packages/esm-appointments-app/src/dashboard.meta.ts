@@ -1,5 +1,5 @@
 import { Calendar } from '@carbon/react/icons';
-import { DashboardLinkConfig } from '@openmrs/esm-patient-common-lib';
+import { type DashboardLinkConfig } from '@openmrs/esm-patient-common-lib';
 
 export const dashboardMeta = {
   name: 'appointments',

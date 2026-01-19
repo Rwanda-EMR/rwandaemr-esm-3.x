@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import {
   DataTable,
   DataTableSkeleton,
-  Pagination,
   Table,
   TableHead,
   TableRow,
@@ -25,9 +24,10 @@ import {
   ErrorState,
   ExtensionSlot,
   isDesktop,
-  launchWorkspace,
+  launchWorkspace2,
   useLayoutType,
   usePagination,
+  Pagination,
 } from '@openmrs/esm-framework';
 import { EmptyDataIllustration } from '@openmrs/esm-patient-common-lib';
 import { Umbrella } from '@carbon/react/icons';
@@ -48,7 +48,6 @@ interface InsuranceRecord {
 export const InsurancePolicyTable: React.FC = () => {
   const { t } = useTranslation();
   const [pageSize, setPageSize] = useState(50);
-  const [currentPage, setCurrentPage] = useState(1);
 
   const layout = useLayoutType();
   const isTablet = layout === 'tablet';
@@ -56,6 +55,7 @@ export const InsurancePolicyTable: React.FC = () => {
   const tableSize = isTablet ? 'lg' : isPhone ? 'lg' : 'sm';
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [activePage, setActivePage] = useState(1);
 
   const endDate = new Date().toISOString();
   const startDate = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
@@ -68,7 +68,7 @@ export const InsurancePolicyTable: React.FC = () => {
     data: policies,
     totalCount,
     mutate: tableMutate, // Get mutate function
-  } = useInsurancePolicy(startDate, endDate, searchTerm, pageSize, currentPage);
+  } = useInsurancePolicy(startDate, endDate, searchTerm, pageSize, activePage);
 
   const tableHeaders = [
     { header: t('policyNo', 'Policy No.'), key: 'policyNo' },
@@ -82,7 +82,7 @@ export const InsurancePolicyTable: React.FC = () => {
     { key: 'actions', header: t('actions', 'Actions') },
   ];
 
-  const { paginated, goTo, results } = usePagination(policies, pageSize);
+  const { results: paginatedInsurance, goTo, currentPage } = usePagination(policies, pageSize);
 
   const onEdit = (policy) => {
     setSelectedPolicyNo(policy.insurancePolicyNo);
@@ -95,7 +95,7 @@ export const InsurancePolicyTable: React.FC = () => {
     });
     setShowEditModal(true);
   };
-  const tableRows = results.map((policy, index) => ({
+  const tableRows = paginatedInsurance.map((policy, index) => ({
     id: String(index),
     policyNo: policy.insurancePolicyNo,
     coverageStartDate: policy.coverageStartDate,
@@ -139,7 +139,7 @@ export const InsurancePolicyTable: React.FC = () => {
   const launchCreateInsurancePolicyForm = (patientUuid) => {
     const props = { patientUuid: patientUuid, context: 'creating', mutate: () => {} };
 
-    launchWorkspace('insurance-form-workspace', { ...props });
+    launchWorkspace2('insurance-form-workspace', { ...props });
   };
 
   const handleClose = () => {
@@ -166,7 +166,7 @@ export const InsurancePolicyTable: React.FC = () => {
         />
       </div>
 
-      {results?.length > 0 ? (
+      {paginatedInsurance?.length > 0 ? (
         <>
           <DataTable headers={tableHeaders} isSortable rows={tableRows} size={tableSize} useZebraStyles>
             {({ rows, headers, getHeaderProps, getRowProps, getTableProps }) => (
@@ -213,7 +213,7 @@ export const InsurancePolicyTable: React.FC = () => {
 
                           {row.isExpanded ? (
                             <TableExpandedRow colSpan={headers.length + 2}>
-                              <ExpandedPolicyDetails policy={results[index]} />
+                              <ExpandedPolicyDetails policy={paginatedInsurance[index]} />
                             </TableExpandedRow>
                           ) : (
                             <TableExpandedRow className={styles.hiddenRow} colSpan={headers.length + 2} />
@@ -240,20 +240,14 @@ export const InsurancePolicyTable: React.FC = () => {
 
           {pageSize && (
             <Pagination
-              forwardText={t('nextPage', 'Next page')}
-              backwardText={t('previousPage', 'Previous page')}
-              page={currentPage}
-              pageSize={pageSize}
-              pageSizes={[50]}
-              totalItems={totalCount}
-              size="sm"
-              onChange={({ page, pageSize: newPageSize }) => {
-                if (newPageSize !== pageSize) {
-                  setPageSize(newPageSize);
-                }
-                setCurrentPage(page);
+              currentItems={paginatedInsurance.length}
+              totalItems={paginatedInsurance.length}
+              onPageNumberChange={({ page }) => {
                 goTo(page);
+                setActivePage(page);
               }}
+              pageNumber={currentPage}
+              pageSize={pageSize}
             />
           )}
         </>

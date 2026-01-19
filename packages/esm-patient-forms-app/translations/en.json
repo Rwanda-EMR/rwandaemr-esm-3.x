@@ -10,6 +10,7 @@
   "loadingMoreForms": "Loading more forms...",
   "never": "Never",
   "noFormsToDisplay": "There are no forms to display.",
+  "off": "Off",
   "offlineForms": "Offline forms",
   "offlineForms__lower": "offline forms",
   "offlineFormsOverviewCardAvailableOffline": "Available offline",
@@ -19,6 +20,7 @@
   "offlinePatientsTableSearchLabel": "Search this list",
   "offlinePatientsTableSearchPlaceholder": "Search this list",
   "offlineToggle": "Offline toggle",
+  "on": "On",
   "scrollToLoadMore": "Scroll to load more forms...",
   "searching": "Searching...",
   "searchThisList": "Search this list"

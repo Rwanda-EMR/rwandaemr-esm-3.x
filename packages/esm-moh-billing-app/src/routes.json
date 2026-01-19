@@ -169,6 +169,34 @@
       "type": "form"
     }
   ],
+  "workspaces2": [
+    {
+      "name": "patient-admission-workspace",
+      "component": "patientAdmissionFormWorkspace",
+      "window": "billing-window"
+    },
+    {
+      "name": "insurance-form-workspace",
+      "component": "insuranceFormWorkspace",
+      "window": "billing-window"
+    },
+    {
+      "name": "transaction-form-workspace",
+      "component": "transactionsWorkspace",
+      "window": "billing-window"
+    }
+  ],
+  "workspaceWindows2": [
+    {
+      "name": "billing-window",
+      "group": "billing-group"
+    }
+  ],
+  "workspaceGroups2": [
+    {
+      "name": "billing-group"
+    }
+  ],
   "modals": [
     {
       "name": "department-form-modal",

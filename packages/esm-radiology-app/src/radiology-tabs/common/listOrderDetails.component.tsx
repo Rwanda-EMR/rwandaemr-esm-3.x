@@ -3,7 +3,7 @@ import styles from './listOrderDetails.scss';
 
 import { useTranslation } from 'react-i18next';
 import { formatDate, parseDate, showModal } from '@openmrs/esm-framework';
-import { ListOrdersDetailsProps } from './radiologyProps.resource';
+import { type ListOrdersDetailsProps } from './radiologyProps.resource';
 import { launchOverlay } from '../../components/overlay/hook';
 import ProcedureReportForm from '../../results/result-form.component';
 import { Button, Tile } from '@carbon/react';

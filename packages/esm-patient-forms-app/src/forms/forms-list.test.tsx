@@ -1,13 +1,13 @@
 import React from 'react';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithSwr } from '../../../../tools/test-utils';
 import FormsList, { type FormsListProps } from './forms-list.component';
+import { renderWithSwr } from '../../../../tools';
 
 jest.mock('lodash-es/debounce', () => jest.fn((fn) => fn));
 
 const defaultProps: FormsListProps & { reset: () => void } = {
-  completedForms: [],
+  forms: [],
   handleFormOpen: jest.fn(),
   reset() {
     this.completedForms = [];
@@ -25,7 +25,7 @@ beforeEach(async () => {
 it('renders a list of forms fetched from the server', async () => {
   const user = userEvent.setup();
 
-  renderFormsList({ completedForms: forms.map((form) => ({ form, associatedEncounters: [] })) });
+  renderFormsList({ forms: forms.map((form) => ({ form, associatedEncounters: [] })) });
 
   const searchbox = screen.getByRole('searchbox');
   expect(searchbox).toBeInTheDocument();

@@ -26,7 +26,7 @@ import {
   useSession,
   type UploadedFile,
 } from '@openmrs/esm-framework';
-import { Result } from '../radiology-tabs/work-list/work-list.resource';
+import { type Result } from '../radiology-tabs/work-list/work-list.resource';
 import { useForm } from 'react-hook-form';
 import { saveProcedureReport, useGetOrderConceptByUuid, updateObsWithOrder } from './result-form.resource';
 import { type RadiologyConfig } from '../config-schema';
@@ -271,11 +271,9 @@ const ProcedureReportForm: React.FC<ResultFormProps> = ({ order, patientUuid }) 
               <TextArea
                 id="procedureReport"
                 name="procedureReport"
-                rules={{
-                  required: true,
-                }}
+                required={true}
                 invalidText="Required"
-                autofocus
+                labelText={t('procedureReportLabelText', 'Procedure Report')}
                 onChange={(e) => setProcedureReport(e.target.value)}
               />
 

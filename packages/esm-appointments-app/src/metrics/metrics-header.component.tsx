@@ -1,10 +1,18 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import dayjs from 'dayjs';
 import isToday from 'dayjs/plugin/isToday';
-import { useTranslation } from 'react-i18next';
+import { TFunction, useTranslation } from 'react-i18next';
 import { Calendar, Hospital } from '@carbon/react/icons';
 import { Button } from '@carbon/react';
-import { ExtensionSlot, isDesktop, launchWorkspace, navigate, useLayoutType } from '@openmrs/esm-framework';
+import {
+  closeWorkspace,
+  ExtensionSlot,
+  isDesktop,
+  launchWorkspace2,
+  navigate,
+  useLayoutType,
+  type Workspace2DefinitionProps,
+} from '@openmrs/esm-framework';
 import { spaHomePage } from '../constants';
 import { useSelectedDateContext } from '../hooks/selected-date-context';
 import styles from './metrics-header.scss';
@@ -21,15 +29,18 @@ const MetricsHeader: React.FC<MetricsHeaderProps> = ({ onAppointmentCreated }) =
   const layout = useLayoutType();
   const responsiveSize = isDesktop(layout) ? 'sm' : 'md';
 
-  const launchCreateAppointmentForm = (patientUuid) => {
-    const props = {
-      patientUuid: patientUuid,
-      context: 'creating',
-      mutate: onAppointmentCreated || (() => {}), // Use the prop with fallback
-    };
-
-    launchWorkspace('appointments-form-workspace', { ...props });
-  };
+  const launchCreateAppointmentForm = useCallback(
+    async (patient) => {
+      const props = {
+        patientUuid: patient,
+        context: 'creating',
+        mutate: onAppointmentCreated || (() => {}), // Use the prop with fallback
+      };
+      closeWorkspace('patient-search-workspace');
+      launchWorkspace2('appointments-form-workspace', { ...props });
+    },
+    [onAppointmentCreated],
+  );
 
   return (
     <div className={styles.metricsContainer}>

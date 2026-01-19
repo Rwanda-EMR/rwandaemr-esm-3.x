@@ -11,7 +11,6 @@
       "slot": "order-basket-slot",
       "order": 5
     }
-
   ],
   "workspaces": [
     {
@@ -19,13 +18,30 @@
       "type": "order",
       "component": "addMedicalSupplyOrderWorkspace",
       "title": "Add medical supply order"
-
     }
   ],
   "pages": [
     {
       "component": "root",
       "route": "medicalsupply"
+    }
+  ],
+  "workspaces2": [
+    {
+      "name": "add-medical-supply-order-workspace",
+      "component": "addMedicalSupplyOrderWorkspace",
+      "window": "add-medical-supply-order"
+    }
+  ],
+  "workspaceWindows2": [
+    {
+      "name": "add-medical-supply-order",
+      "group": "medical-supply"
+    }
+  ],
+  "workspaceGroups2": [
+    {
+      "name": "medical-supply"
     }
   ]
 }

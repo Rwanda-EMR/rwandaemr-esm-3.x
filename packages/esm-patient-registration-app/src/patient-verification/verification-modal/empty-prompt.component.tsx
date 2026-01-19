@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@carbon/react';
 
 interface EmptyPromptProps {
-  onConfirm: void;
-  close: void;
+  onConfirm: () => void;
+  close: () => void;
 }
 
 const EmptyPrompt: React.FC<EmptyPromptProps> = ({ close, onConfirm }) => {

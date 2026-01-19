@@ -6,7 +6,6 @@ import {
   Layer,
   OverflowMenu,
   OverflowMenuItem,
-  Pagination,
   Search,
   Table,
   TableBody,
@@ -19,7 +18,7 @@ import {
 } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
 import { useTranslation } from 'react-i18next';
-import { showToast, showModal } from '@openmrs/esm-framework';
+import { showToast, showModal, usePagination, Pagination } from '@openmrs/esm-framework';
 import { getServices, type HopService } from '../api/billing';
 import styles from './Service.scss';
 
@@ -74,6 +73,7 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const { results: paginatedServices, goTo } = usePagination(services, pageSize);
 
   const headers = [
     { key: 'id', header: '#' },
@@ -253,14 +253,13 @@ const Service: React.FC<ServiceProps> = ({ showAddButton = true }) => {
         {rows.length > 0 && (
           <div className={styles.paginationWrapper}>
             <Pagination
-              itemsPerPageText={t('itemsPerPage', 'Items per page:')}
-              page={currentPage}
-              pageNumberText={t('pageNumber', 'Page Number')}
+              currentItems={paginatedServices.length}
+              totalItems={services.length}
+              onPageNumberChange={({ page }) => {
+                goTo(page);
+              }}
+              pageNumber={currentPage}
               pageSize={pageSize}
-              pageSizes={[10, 20, 30, 40, 50]}
-              totalItems={totalItems}
-              onChange={handlePageChange}
-              size="md"
             />
           </div>
         )}

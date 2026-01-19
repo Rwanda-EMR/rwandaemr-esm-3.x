@@ -1,7 +1,6 @@
+import { useCallback, useMemo } from 'react';
 import dayjs from 'dayjs';
-import { useMemo, useCallback } from 'react';
 import useSWR from 'swr';
-import useSWRInfinite from 'swr/infinite';
 import {
   getDynamicOfflineDataEntries,
   interpolateUrl,
@@ -11,7 +10,7 @@ import {
   userHasAccess,
   useSession,
 } from '@openmrs/esm-framework';
-import type { ConfigObject } from '../config-schema';
+import type { FormEntryConfigSchema } from '../config-schema';
 import type { ListResponse, Form, EncounterWithFormRef, CompletedFormInfo } from '../types';
 import {
   customEncounterRepresentation,
@@ -20,11 +19,12 @@ import {
   formEncounterUrlPoc,
 } from '../constants';
 import { isValidOfflineFormEncounter } from '../offline-forms/offline-form-helpers';
+import useSWRInfinite from 'swr/infinite';
 
 const PAGE_SIZE = 50;
 
 function useCustomFormsUrl(patientUuid: string, visitUuid: string) {
-  const { customFormsUrl, showHtmlFormEntryForms } = useConfig<ConfigObject>();
+  const { customFormsUrl, showHtmlFormEntryForms } = useConfig<FormEntryConfigSchema>();
   const hasCustomFormsUrl = Boolean(customFormsUrl);
 
   const baseUrl = hasCustomFormsUrl ? customFormsUrl : showHtmlFormEntryForms ? formEncounterUrl : formEncounterUrlPoc;
@@ -115,7 +115,7 @@ export function useForms(
   cachedOfflineFormsOnly = false,
   orderBy: 'name' | 'most-recent' = 'name',
 ) {
-  const { htmlFormEntryForms } = useConfig<ConfigObject>();
+  const { htmlFormEntryForms } = useConfig<FormEntryConfigSchema>();
   const allFormsRes = useFormEncounters(cachedOfflineFormsOnly, patientUuid, visitUuid);
   const encountersRes = useEncountersWithFormRef(patientUuid, startDate, endDate);
   const pastEncounters = encountersRes.data?.data?.results ?? [];
@@ -173,7 +173,7 @@ export function useInfiniteForms(
   orderBy: 'name' | 'most-recent' = 'name',
   searchQuery?: string,
 ) {
-  const { htmlFormEntryForms } = useConfig<ConfigObject>();
+  const { htmlFormEntryForms } = useConfig<FormEntryConfigSchema>();
   const { url: baseUrl, hasCustomFormsUrl } = useCustomFormsUrl(patientUuid, visitUuid);
   const session = useSession();
 
@@ -336,14 +336,15 @@ export function useInfiniteForms(
 
   return {
     data: processedForms,
-    error,
+    isError: error,
     isValidating: isValidating || encountersRes.isValidating,
     isLoading,
     loadMore,
     canLoadMore,
     hasMore: canLoadMore,
     allForms: allLoadedForms,
-    mutateForms,
+    mutateScrollableForms: mutateForms,
+    isValidatingScrollableForms: isValidating,
     totalLoaded: allLoadedForms.length,
   };
 }

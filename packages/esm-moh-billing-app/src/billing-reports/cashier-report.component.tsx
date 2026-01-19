@@ -16,14 +16,13 @@ import {
   TableExpandRow,
   DataTableSkeleton,
   Button,
-  Pagination,
   InlineNotification,
   Tag,
 } from '@carbon/react';
 import styles from './billing-reports.scss';
 import * as XLSX from 'xlsx';
 import { fetchCashierReport, fetchAllCashierReport, type CashierReportRow } from './api/billing-reports';
-import { showSnackbar } from '@openmrs/esm-framework';
+import { showSnackbar, Pagination, usePagination } from '@openmrs/esm-framework';
 
 interface FilterData {
   startDate?: Date;
@@ -39,12 +38,7 @@ const CashierReport: React.FC = () => {
   const [hasSearched, setHasSearched] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<FilterData | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [pagination, setPagination] = useState({
-    currentPage: 1,
-    pageSize: 50,
-    totalRecords: 0,
-    totalPages: 1,
-  });
+  const { results: paginatedReports, currentPage, goTo } = usePagination(reportData, 50);
 
   const hasRequiredFilters = useMemo(() => !!(currentFilters?.startDate && currentFilters?.endDate), [currentFilters]);
 
@@ -73,15 +67,9 @@ const CashierReport: React.FC = () => {
       const startDateStr = filters.startDate.toISOString().split('T')[0];
       const endDateStr = filters.endDate.toISOString().split('T')[0];
 
-      const response = await fetchCashierReport(startDateStr, endDateStr, 1, pagination.pageSize);
+      const response = await fetchCashierReport(startDateStr, endDateStr, 1, 50);
 
       setReportData(response.results);
-      setPagination((prev) => ({
-        ...prev,
-        currentPage: 1,
-        totalRecords: response.total,
-        totalPages: Math.ceil(response.total / prev.pageSize),
-      }));
 
       if (response.results.length === 0) {
         showSnackbar({
@@ -118,12 +106,6 @@ const CashierReport: React.FC = () => {
       const response = await fetchCashierReport(startDateStr, endDateStr, page, pageSize);
 
       setReportData(response.results);
-      setPagination({
-        currentPage: page,
-        pageSize,
-        totalRecords: response.total,
-        totalPages: Math.ceil(response.total / pageSize),
-      });
     } catch (error) {
       const errorMsg =
         error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load cashier report.');
@@ -300,7 +282,7 @@ const CashierReport: React.FC = () => {
         <div className={styles.billingReportTableContainer}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <p>
-              {t('totalRecords', 'Total Records')}: {pagination.totalRecords.toLocaleString()}
+              {t('totalRecords', 'Total Records')}: {reportData.length.toLocaleString()}
             </p>
             <Button onClick={handleExportToExcel} kind="secondary">
               {t('exportExcel', 'Export to Excel')}
@@ -470,21 +452,21 @@ const CashierReport: React.FC = () => {
                   </Table>
                 </TableContainer>
 
-                {pagination.totalRecords > pagination.pageSize && (
-                  <Pagination
-                    page={pagination.currentPage}
-                    pageSize={pagination.pageSize}
-                    pageSizes={[25, 50, 100]}
-                    totalItems={pagination.totalRecords}
-                    onChange={handlePageChange}
-                  />
-                )}
+                <Pagination
+                  currentItems={paginatedReports.length}
+                  totalItems={paginatedReports.length}
+                  onPageNumberChange={({ page }) => {
+                    goTo(page);
+                  }}
+                  pageNumber={currentPage}
+                  pageSize={50}
+                />
               </>
             )}
           </DataTable>
 
           <div style={{ marginTop: '1rem', fontSize: '0.875rem', color: '#6c6c6c' }}>
-            {t('totalRecords', 'Total Records')}: {pagination.totalRecords.toLocaleString()}
+            {t('totalRecords', 'Total Records')}: {reportData.length?.toLocaleString()}
             <br />
             <em>{t('expandRowsHint', 'Click the expand icon (▶) to view services breakdown and identifiers')}</em>
           </div>

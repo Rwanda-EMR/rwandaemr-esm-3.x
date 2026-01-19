@@ -123,5 +123,28 @@
       "title": "createNewAppointment",
       "type": "form"
     }
+  ],
+  "workspaces2": [
+    {
+      "name": "appointments-form-workspace",
+      "component": "appointmentsFormWorkspace",
+      "window": "appointments-window"
+    },
+    {
+      "name": "appointments-patient-search-workspace",
+      "component": "@openmrs/esm-patient-search-app#patientSearchWorkspace2",
+      "window": "appointments-window"
+    }
+  ],
+  "workspaceWindows2": [
+    {
+      "name": "appointments-window",
+      "group": "appointments-group"
+    }
+  ],
+  "workspaceGroups2": [
+    {
+      "name": "appointments-group"
+    }
   ]
 }

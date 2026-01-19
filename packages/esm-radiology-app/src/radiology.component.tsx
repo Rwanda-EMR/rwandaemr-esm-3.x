@@ -4,7 +4,7 @@ import { RadiologyTabs } from './radiology-tabs/radiology-tabs.component';
 import RadiologySummaryTiles from './summary-tiles/radiology-summary-tiles.component';
 import dayjs from 'dayjs';
 import { useDefineAppContext } from '@openmrs/esm-framework';
-import { DateFilterContext } from './types';
+import { type DateFilterContext } from './types';
 
 const Radiology: React.FC = () => {
   const [dateRange, setDateRange] = useState<Date[]>([dayjs().startOf('day').toDate(), new Date()]);

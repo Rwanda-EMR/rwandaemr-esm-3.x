@@ -22,12 +22,8 @@ const Overlay: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <Header
-              onClick={() => closeOverlay()}
-              aria-label={t('tabletOverlay', 'Tablet overlay')}
-              className={styles.tabletOverlayHeader}
-            >
-              <Button hasIconOnly>
+            <Header aria-label={t('tabletOverlay', 'Tablet overlay')} className={styles.tabletOverlayHeader}>
+              <Button hasIconOnly onClick={() => closeOverlay()}>
                 <ArrowLeft size={16} />
               </Button>
               <div className={styles.headerContent}>{header}</div>

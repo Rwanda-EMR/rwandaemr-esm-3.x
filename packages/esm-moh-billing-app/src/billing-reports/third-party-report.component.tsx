@@ -16,12 +16,11 @@ import {
   TableExpandRow,
   DataTableSkeleton,
   Button,
-  Pagination,
   InlineNotification,
   Tag,
 } from '@carbon/react';
 import { getThirdParties } from '../api/billing/insurance';
-import { showSnackbar } from '@openmrs/esm-framework';
+import { showSnackbar, Pagination, usePagination } from '@openmrs/esm-framework';
 import { fetchThirdPartyReport, fetchAllThirdPartyReport, type ThirdPartyReportRow } from './api/billing-reports';
 import styles from './billing-reports.scss';
 import * as XLSX from 'xlsx';
@@ -41,14 +40,9 @@ const ThirdPartyReport: React.FC = () => {
   const [hasSearched, setHasSearched] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<FilterData | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [pagination, setPagination] = useState({
-    currentPage: 1,
-    pageSize: 50,
-    totalRecords: 0,
-    totalPages: 1,
-  });
 
   const headerTitle = t('thirdPartyReport', 'Third Party Report');
+  const { results: paginatedAppointments, currentPage, goTo } = usePagination(reportData, 10);
 
   // Fetch third parties on component mount
   useEffect(() => {
@@ -106,21 +100,9 @@ const ThirdPartyReport: React.FC = () => {
       const startDateStr = filters.startDate.toISOString().split('T')[0];
       const endDateStr = filters.endDate.toISOString().split('T')[0];
 
-      const response = await fetchThirdPartyReport(
-        startDateStr,
-        endDateStr,
-        filters.thirdParty,
-        1,
-        pagination.pageSize,
-      );
+      const response = await fetchThirdPartyReport(startDateStr, endDateStr, filters.thirdParty, 1);
 
       setReportData(response.results);
-      setPagination((prev) => ({
-        ...prev,
-        currentPage: 1,
-        totalRecords: response.total,
-        totalPages: Math.ceil(response.total / prev.pageSize),
-      }));
 
       if (response.results.length === 0) {
         showSnackbar({
@@ -165,13 +147,6 @@ const ThirdPartyReport: React.FC = () => {
       );
 
       setReportData(response.results);
-      setPagination((prev) => ({
-        ...prev,
-        currentPage: page,
-        pageSize: pageSize,
-        totalRecords: response.total,
-        totalPages: Math.ceil(response.total / pageSize),
-      }));
     } catch (error) {
       const errorMsg =
         error instanceof Error ? error.message : t('errorFetchingReport', 'Failed to load third party report data.');
@@ -365,7 +340,7 @@ const ThirdPartyReport: React.FC = () => {
         <div className={styles.reportTableContainer}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <p>
-              {t('totalRecords', 'Total Records')}: {pagination.totalRecords.toLocaleString()}
+              {t('totalRecords', 'Total Records')}: {reportData?.length.toLocaleString()}
             </p>
             <Button onClick={handleExportToExcel} kind="secondary">
               {t('exportExcel', 'Export to Excel')}
@@ -603,21 +578,21 @@ const ThirdPartyReport: React.FC = () => {
                   </Table>
                 </TableContainer>
 
-                {pagination.totalRecords > pagination.pageSize && (
-                  <Pagination
-                    page={pagination.currentPage}
-                    pageSize={pagination.pageSize}
-                    pageSizes={[25, 50, 100]}
-                    totalItems={pagination.totalRecords}
-                    onChange={handlePageChange}
-                  />
-                )}
+                <Pagination
+                  currentItems={reportData?.length}
+                  totalItems={reportData?.length}
+                  onPageNumberChange={({ page }) => {
+                    goTo(page);
+                  }}
+                  pageNumber={currentPage}
+                  pageSize={10}
+                />
               </>
             )}
           </DataTable>
 
           <div style={{ marginTop: '1rem', fontSize: '0.875rem', color: '#6c6c6c' }}>
-            {t('totalRecords', 'Total Records')}: {pagination.totalRecords.toLocaleString()}
+            {t('totalRecords', 'Total Records')}: {reportData?.length.toLocaleString()}
             <br />
             <em>
               {t(

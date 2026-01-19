@@ -12,8 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@carbon/react';
-import { PatientChartPagination } from '@openmrs/esm-patient-common-lib';
-import { formatDatetime, parseDate, useLayoutType, usePagination } from '@openmrs/esm-framework';
+import { Pagination, formatDatetime, parseDate, useLayoutType, usePagination } from '@openmrs/esm-framework';
 import { type Appointment } from '../types';
 import { PatientAppointmentsActionMenu } from './patient-appointments-action-menu.component';
 import styles from './patient-appointments-table.scss';
@@ -71,7 +70,7 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
     }
   }, [switchedView, goTo, currentPage]);
 
-  const tableHeaders: Array<typeof DataTableHeader> = useMemo(
+  const tableHeaders: Array<any> = useMemo(
     () => [
       { key: 'date', header: t('date', 'Date') },
       { key: 'reason', header: t('reason', 'Reason') },
@@ -84,7 +83,7 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
 
   const tableRows = useMemo(
     () =>
-      (paginatedAppointments as AppointmentWithExtras[])?.map((appointment) => {
+      (paginatedAppointments as AppointmentWithExtras[])?.map((appointment, index) => {
         // Helper function to safely convert any value to string
         const safeStringify = (value: any): string => {
           if (value === null || value === undefined) {
@@ -174,7 +173,7 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
         };
 
         return {
-          id: appointment.uuid || appointment.appointmentId,
+          id: String(appointment.uuid || appointment.appointmentId || index),
           date: formatAppointmentDateTime(appointment),
           reason: reasonValue,
           service: safeStringify(appointment.service?.name) || '——',
@@ -199,10 +198,10 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
                       className={classNames(styles.productiveHeading01, styles.text02)}
                       {...getHeaderProps({
                         header,
-                        isSortable: header.isSortable,
+                        isSortable: header['isSortable'],
                       })}
                     >
-                      {header.header?.content ?? header.header}
+                      {header.header?.['content'] ?? header.header}
                     </TableHeader>
                   ))}
                   <TableHeader />
@@ -238,7 +237,7 @@ const PatientAppointmentsTable: React.FC<AppointmentTableProps> = ({
           </TableContainer>
         )}
       </DataTable>
-      <PatientChartPagination
+      <Pagination
         currentItems={paginatedAppointments.length}
         totalItems={filteredAppointments.length}
         onPageNumberChange={({ page }) => {

@@ -23,7 +23,7 @@ import {
   Layer,
   OverflowMenuItem,
 } from '@carbon/react';
-import { useLayoutType, isDesktop, showSnackbar, showModal, launchWorkspace } from '@openmrs/esm-framework';
+import { useLayoutType, isDesktop, showSnackbar, showModal, launchWorkspace2 } from '@openmrs/esm-framework';
 import { ErrorState, EmptyState } from '@openmrs/esm-patient-common-lib';
 
 import { transformToMappedEncounter, useInfiniteEncounters, deleteEncounter } from './encounters.resource';
@@ -224,20 +224,14 @@ const EncountersTable: React.FC<EncountersTableProps> = ({ patientUuid }) => {
                             >
                               {selectedEncounter?.form && (
                                 <OverflowMenuItem
-                                  size={desktopLayout ? 'sm' : 'lg'}
+                                  // size={desktopLayout ? 'sm' : 'lg'}
                                   className={styles.menuItem}
                                   itemText={t('viewThisEncounter', 'View this encounter')}
                                   onClick={() => {
-                                    launchWorkspace('patient-form-entry-workspace', {
-                                      workspaceTitle: selectedEncounter.form.display,
-                                      formInfo: {
-                                        encounterUuid: selectedEncounter.uuid,
-                                        formUuid: '097eb43d-27bd-342a-9057-50fa0d90727d',
-                                        patientUuid: 'e430d14b-cf5e-4ea8-96df-bb5cf1d63ba5',
-                                        additionalProps: {
-                                          mode: 'view',
-                                        },
-                                      },
+                                    launchWorkspace2('patient-form-entry-workspace', {
+                                      form: selectedEncounter.form,
+                                      encounterUuid: selectedEncounter.uuid,
+                                      formContext: 'editing',
                                     });
                                   }}
                                 />
@@ -246,22 +240,19 @@ const EncountersTable: React.FC<EncountersTableProps> = ({ patientUuid }) => {
                                 <OverflowMenuItem
                                   className={styles.menuItem}
                                   itemText={t('editThisEncounter', 'Edit this encounter')}
-                                  size={desktopLayout ? 'sm' : 'lg'}
+                                  // size={desktopLayout ? 'sm' : 'lg'}
                                   onClick={() => {
-                                    launchWorkspace('patient-form-entry-workspace', {
-                                      workspaceTitle: selectedEncounter.form.display,
-                                      formInfo: {
-                                        encounterUuid: selectedEncounter.uuid,
-                                        formUuid: '097eb43d-27bd-342a-9057-50fa0d90727d',
-                                        patientUuid: 'e430d14b-cf5e-4ea8-96df-bb5cf1d63ba5',
-                                      },
+                                    launchWorkspace2('patient-form-entry-workspace', {
+                                      form: selectedEncounter.form,
+                                      encounterUuid: selectedEncounter.uuid,
+                                      formContext: 'editing',
                                     });
                                   }}
                                 />
                               )}
                               {
                                 <OverflowMenuItem
-                                  size={desktopLayout ? 'sm' : 'lg'}
+                                  // size={desktopLayout ? 'sm' : 'lg'}
                                   className={styles.menuItem}
                                   itemText={t('deleteThisEncounter', 'Delete this encounter')}
                                   onClick={() =>

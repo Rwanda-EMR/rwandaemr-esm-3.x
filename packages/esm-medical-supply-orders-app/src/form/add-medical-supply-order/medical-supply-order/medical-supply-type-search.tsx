@@ -8,8 +8,8 @@ import {
   useLayoutType,
   useSession,
   ResponsiveWrapper,
-  closeWorkspace,
-  launchWorkspace,
+  type Visit,
+  type Workspace2DefinitionProps,
 } from '@openmrs/esm-framework';
 import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import styles from './medical-supply-type-search.scss';
@@ -21,9 +21,17 @@ import { useMedicalSupplySearch } from './medical-supply-order.resource';
 
 export interface MedicalSupplyTypeSearchProps {
   openMedicalSupplyForm: (searchResult: MedicalSupplyOrderBasketItem) => void;
+  visit: Visit;
+  patient: fhir.Patient;
+  closeWorkspace?: Workspace2DefinitionProps['closeWorkspace'];
 }
 
-export function MedicalSupplyTypeSearch({ openMedicalSupplyForm }: MedicalSupplyTypeSearchProps) {
+export function MedicalSupplyTypeSearch({
+  openMedicalSupplyForm,
+  visit,
+  patient,
+  closeWorkspace,
+}: MedicalSupplyTypeSearchProps) {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm);
@@ -55,6 +63,9 @@ export function MedicalSupplyTypeSearch({ openMedicalSupplyForm }: MedicalSupply
         searchTerm={debouncedSearchTerm}
         openOrderForm={openMedicalSupplyForm}
         focusAndClearSearchInput={focusAndClearSearchInput}
+        visit={visit}
+        patient={patient}
+        closeWorkspace={closeWorkspace}
       />
     </>
   );
@@ -64,12 +75,18 @@ interface MedicalSupplyTypeSearchResultsProps {
   searchTerm: string;
   openOrderForm: (searchResult: MedicalSupplyOrderBasketItem) => void;
   focusAndClearSearchInput: () => void;
+  patient: fhir.Patient;
+  visit: Visit;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 function MedicalSupplyTypeSearchResults({
   searchTerm,
   openOrderForm,
   focusAndClearSearchInput,
+  patient,
+  visit,
+  closeWorkspace,
 }: MedicalSupplyTypeSearchResultsProps) {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
@@ -122,6 +139,9 @@ function MedicalSupplyTypeSearchResults({
                 key={testType.conceptUuid}
                 testType={testType}
                 openOrderForm={openOrderForm}
+                patient={patient}
+                visit={visit}
+                closeWorkspace={closeWorkspace}
               />
             ))}
           </div>
@@ -152,28 +172,35 @@ function MedicalSupplyTypeSearchResults({
 interface MedicalSupplyTypeSearchResultItemProps {
   testType: MedicalSupplyType;
   openOrderForm: (searchResult: MedicalSupplyOrderBasketItem) => void;
+  patient: fhir.Patient;
+  visit: Visit;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
 const MedicalSupplyTypeSearchResultItem: React.FC<MedicalSupplyTypeSearchResultItemProps> = ({
   testType,
   openOrderForm,
+  patient,
+  visit,
+  closeWorkspace,
 }) => {
   const isTablet = useLayoutType() === 'tablet';
   const session = useSession();
   const { orders, setOrders } = useOrderBasket<MedicalSupplyOrderBasketItem>(
+    patient,
     'medicalsupply',
     prepMedicalSupplyOrderPostData,
   );
   const testTypeAlreadyInBasket = useMemo(
-    () => orders?.some((order) => order.testType.conceptUuid === testType.conceptUuid),
+    () => orders?.some((order) => order?.testType?.conceptUuid === testType?.conceptUuid),
     [orders, testType],
   );
 
   const createMedicalSupplyOrder = useCallback(
     (testType: MedicalSupplyType) => {
-      return createEmptyMedicalSupplyOrder(testType, session.currentProvider.uuid);
+      return createEmptyMedicalSupplyOrder(testType, session.currentProvider.uuid, visit);
     },
-    [session.currentProvider?.uuid],
+    [session.currentProvider?.uuid, visit],
   );
 
   const { t } = useTranslation();
@@ -182,11 +209,8 @@ const MedicalSupplyTypeSearchResultItem: React.FC<MedicalSupplyTypeSearchResultI
     const medicalSupplyOrder = createMedicalSupplyOrder(testType);
     medicalSupplyOrder.isOrderIncomplete = true;
     setOrders([...orders, medicalSupplyOrder]);
-    closeWorkspace('add-medical-supply-order', {
-      ignoreChanges: true,
-      onWorkspaceClose: () => launchWorkspace('order-basket'),
-    });
-  }, [orders, setOrders, createMedicalSupplyOrder, testType]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [orders, setOrders, createMedicalSupplyOrder, testType, closeWorkspace]);
 
   const removeFromBasket = useCallback(() => {
     setOrders(orders.filter((order) => order.testType.conceptUuid !== testType.conceptUuid));

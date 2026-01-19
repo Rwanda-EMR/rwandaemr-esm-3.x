@@ -1,15 +1,12 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { getDefaultsFromConfigSchema, launchWorkspace, useConfig } from '@openmrs/esm-framework';
-import { useVisitOrOfflineVisit } from '@openmrs/esm-patient-common-lib';
-import { configSchema, type ConfigObject } from '../config-schema';
-import { mockCurrentVisit } from '../../../../__mocks__/visits.mock';
+import { getDefaultsFromConfigSchema, useConfig } from '@openmrs/esm-framework';
+import { configSchema, type FormEntryConfigSchema } from '../config-schema';
 import FormsDashboard from './forms-dashboard.component';
-import { mockPatient } from '../../../../tools/index';
+import { mockFhirPatient } from '../../../../__mocks__/patient.mock';
+import { mockVisit } from '../../../../__mocks__/visits.mock';
 
-const mockUseConfig = jest.mocked(useConfig<ConfigObject>);
-const mockLaunchWorkspace = jest.mocked(launchWorkspace);
-const mockUseVisitOrOfflineVisit = useVisitOrOfflineVisit as jest.Mock;
+const mockUseConfig = jest.mocked(useConfig<FormEntryConfigSchema>);
 
 jest.mock('../hooks/use-forms', () => ({
   useForms: jest.fn().mockReturnValue({
@@ -19,78 +16,92 @@ jest.mock('../hooks/use-forms', () => ({
     allForms: [],
   }),
   useInfiniteForms: jest.fn().mockReturnValue({
-    data: [],
-    error: null,
+    data: [
+      {
+        form: {
+          uuid: '031e4464-ab80-3424-9137-31e2b45dc2d7',
+          name: 'A React demo form',
+          display: 'A React demo form',
+          encounterType: {
+            uuid: 'dd528487-82a5-4082-9c72-ed246bd49591',
+            name: 'Consultation',
+            viewPrivilege: null,
+            editPrivilege: null,
+          },
+          version: '02.07.12:38(dd.mm.HH)',
+          published: true,
+          retired: false,
+          resources: [
+            {
+              uuid: '367f3569-54a4-4528-8cf2-2fc5e0fda821',
+              name: 'JSON schema',
+              dataType: 'AmpathJsonSchema',
+              valueReference: '4cad3e5e-f560-4f77-9057-3c7bf0201366',
+            },
+          ],
+        },
+        associatedEncounters: [],
+      },
+      {
+        form: {
+          uuid: '5fa12f85-1ea7-4aec-960e-08ceba8d9ab6',
+          name: 'ANC flowsheet',
+          display: 'ANC flowsheet',
+          encounterType: {
+            uuid: 'a703372d-28b7-4831-9817-ee385c8c47d8',
+            name: 'ANC visit',
+            viewPrivilege: null,
+            editPrivilege: null,
+          },
+          version: '1.0',
+          published: true,
+          retired: false,
+          resources: [
+            {
+              uuid: '4e4b93c2-2e02-494b-a1ed-45635704ad73',
+              name: 'formEngine',
+              dataType: 'org.openmrs.customdatatype.datatype.FreeTextDatatype',
+              valueReference: 'htmlformentry',
+            },
+          ],
+        },
+        associatedEncounters: [],
+      },
+    ],
+    isError: null,
     isValidating: false,
     isLoading: false,
-    loadMore: jest.fn(),
-    canLoadMore: false,
+    loadMore: undefined,
     hasMore: false,
-    allForms: [],
-    mutateForms: jest.fn(),
+    mutateScrollableForms: jest.fn(),
+    isValidatingScrollableForms: false,
     totalLoaded: 0,
   }),
 }));
 
-jest.mock('@openmrs/esm-patient-common-lib', () => {
-  const originalModule = jest.requireActual('@openmrs/esm-patient-common-lib');
-
-  return {
-    ...originalModule,
-    useVisitOrOfflineVisit: jest.fn(),
-  };
-});
-
-mockUseConfig.mockReturnValue({
-  ...getDefaultsFromConfigSchema(configSchema),
-  htmlFormEntryForms: [],
-  enableInfiniteScrolling: false,
-});
+mockUseConfig.mockReturnValue({ ...getDefaultsFromConfigSchema(configSchema), htmlFormEntryForms: [] });
 
 describe('FormsDashboard', () => {
   test('renders an empty state if there are no forms persisted on the server', async () => {
-    mockUseVisitOrOfflineVisit.mockReturnValue({
-      currentVisit: mockCurrentVisit,
-      error: null,
+    mockUseConfig.mockReturnValueOnce({
+      ...getDefaultsFromConfigSchema(configSchema),
+      enableInfiniteScrolling: false,
+      htmlFormEntryForms: [],
     });
-
-    render(
-      <FormsDashboard
-        promptBeforeClosing={jest.fn()}
-        closeWorkspace={jest.fn()}
-        closeWorkspaceWithSavedChanges={jest.fn()}
-        patientUuid={mockPatient.id}
-        patient={mockPatient}
-        setTitle={jest.fn()}
-      />,
-    );
+    render(<FormsDashboard handleFormOpen={jest.fn()} patient={mockFhirPatient} visitContext={null} />);
 
     expect(screen.getByText(/there are no forms to display/i)).toBeInTheDocument();
   });
 
-  test('renders an empty state when infinite scrolling is enabled', async () => {
-    mockUseConfig.mockReturnValue({
+  test('renders all forms if infinite scroll is enabled', async () => {
+    mockUseConfig.mockReturnValueOnce({
       ...getDefaultsFromConfigSchema(configSchema),
-      htmlFormEntryForms: [],
       enableInfiniteScrolling: true,
+      htmlFormEntryForms: [],
     });
+    render(<FormsDashboard handleFormOpen={jest.fn()} patient={mockFhirPatient} visitContext={mockVisit} />);
 
-    mockUseVisitOrOfflineVisit.mockReturnValue({
-      currentVisit: mockCurrentVisit,
-      error: null,
-    });
-
-    render(
-      <FormsDashboard
-        promptBeforeClosing={jest.fn()}
-        closeWorkspace={jest.fn()}
-        closeWorkspaceWithSavedChanges={jest.fn()}
-        patientUuid={mockPatient.id}
-        patient={mockPatient}
-        setTitle={jest.fn()}
-      />,
-    );
-
-    expect(screen.getByText(/there are no forms to display/i)).toBeInTheDocument();
+    expect(screen.getByText(/A React demo form/i)).toBeInTheDocument();
+    expect(screen.getByText(/ANC flowsheet/i)).toBeInTheDocument();
   });
 });

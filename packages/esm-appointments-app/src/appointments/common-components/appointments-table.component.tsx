@@ -10,7 +10,6 @@ import {
   Layer,
   OverflowMenu,
   OverflowMenuItem,
-  Pagination,
   Search,
   Table,
   TableBody,
@@ -33,8 +32,9 @@ import {
   parseDate,
   useConfig,
   useLayoutType,
-  launchWorkspace,
+  launchWorkspace2,
   usePagination,
+  Pagination,
 } from '@openmrs/esm-framework';
 import { EmptyState } from '../../empty-state/empty-state.component';
 import { exportAppointmentsToSpreadsheet } from '../../helpers/excel';
@@ -154,7 +154,7 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
   });
 
   if (isLoading) {
-    return <DataTableSkeleton role="progressbar" row={5} />;
+    return <DataTableSkeleton role="progressbar" />;
   }
 
   if (hasActiveFilters && !appointments?.length) {
@@ -181,7 +181,7 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
             ? t('appointmentsScheduledForToday', 'appointments scheduled for today')
             : `${t(tableHeading)} ${t('appointments_lower', 'appointments')}`
         }
-        launchForm={() => launchWorkspace('search-patient')}
+        launchForm={() => launchWorkspace2('search-patient')}
       />
     );
   }
@@ -283,9 +283,8 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
                                 <OverflowMenuItem
                                   className={styles.menuItem}
                                   itemText={t('editAppointment', 'Edit appointment')}
-                                  size={responsiveSize}
                                   onClick={() =>
-                                    launchWorkspace('appointments-form-workspace', {
+                                    launchWorkspace2('appointments-form-workspace', {
                                       patientUuid: matchingAppointment.patient.uuid,
                                       appointment: matchingAppointment,
                                       context: 'editing',
@@ -326,18 +325,13 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({
         )}
       </DataTable>
       <Pagination
-        backwardText={t('previousPage', 'Previous page')}
-        forwardText={t('nextPage', 'Next page')}
-        itemsPerPageText={t('itemsPerPage', 'Items per page') + ':'}
-        page={currentPage}
-        pageNumberText={t('pageNumber', 'Page number')}
-        pageSize={pageSize}
-        pageSizes={getPageSizes(appointments, pageSize) ?? []}
-        onChange={({ page, pageSize }) => {
-          goTo(page);
-          setPageSize(pageSize);
-        }}
+        currentItems={appointments.length}
         totalItems={appointments.length ?? 0}
+        onPageNumberChange={({ page }) => {
+          goTo(page);
+        }}
+        pageNumber={currentPage}
+        pageSize={pageSize}
       />
     </Layer>
   );

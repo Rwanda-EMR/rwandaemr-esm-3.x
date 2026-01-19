@@ -7,14 +7,14 @@
   "source": true,
   "browser": "dist/openmrs-esm-radiology-app.js",
   "scripts": {
-    "analyze": "webpack --mode=production --env analyze=true",
-    "build": "webpack --mode production",
+    "analyze": "rspack --mode=production --env analyze=true",
+    "build": "rspack --mode production",
     "coverage": "yarn test --coverage",
     "extract-translations": "i18next 'src/**/*.component.tsx' 'src/**/*.extension.tsx' 'src/**/*.workspace.tsx' 'src/index.ts' --config ./i18next-parser.config.js",
     "lint": "TIMING=1 eslint src --ext js,jsx,ts,tsx",
     "prepare": "husky install",
     "prettier": "prettier --write \"src/**/*.{ts,tsx}\" --list-different",
-    "serve": "webpack serve --mode=development",
+    "serve": "rspack serve --mode=development",
     "start": "openmrs develop --port=8090 --config-url=https://rwandaemr.globalhealthapp.net/openmrs/spa/config.json --backend https://rwandaemr.globalhealthapp.net",
     "test": "jest --config jest.config.js --passWithNoTests",
     "test-e2e": "playwright test",
@@ -42,17 +42,19 @@
     "extends browserslist-config-openmrs"
   ],
   "dependencies": {
+    "@carbon/react": "^1.83.0",
     "lodash-es": "^4.17.15"
   },
   "peerDependencies": {
-    "@carbon/react": "1.x",
     "@openmrs/esm-framework": "8.x",
+    "@openmrs/esm-patient-common-lib": "11.x",
     "react": "^18.1.0",
     "react-i18next": "11.x",
     "react-router-dom": "6.x",
     "swr": "2.x"
   },
   "devDependencies": {
+    "@openmrs/esm-patient-common-lib": "next",
     "@rspack/cli": "^1.3.11",
     "@rspack/core": "^1.3.11",
     "webpack": "^5.99.9"

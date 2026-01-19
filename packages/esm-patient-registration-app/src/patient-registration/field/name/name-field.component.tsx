@@ -116,6 +116,7 @@ export const NameField = () => {
                 className={styles.contentSwitcher}
                 selectedIndex={isPatientUnknown ? 1 : 0}
                 onChange={toggleNameKnown}
+                size="md"
               >
                 <Switch name="known" text={t('yes', 'Yes')} />
                 <Switch name="unknown" text={t('no', 'No')} />

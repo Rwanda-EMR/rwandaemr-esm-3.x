@@ -8,20 +8,17 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/ohri/openmrs-esm-patient-management#readme",
   "scripts": {
-    "start": "openmrs develop --backend https://rwandaemr.globalhealthapp.net --port 9090 --config-url https://rwandaemr.globalhealthapp.net/openmrs/spa/config.json",
-    "serve": "webpack serve --mode=development",
+    "start": "openmrs develop",
+    "serve": "rspack serve --mode=development",
     "debug": "npm run serve",
-    "build": "webpack --mode production",
-    "analyze": "webpack --mode=production --env analyze=true",
-    "lint": "eslint src --ext js,jsx,ts,tsx --max-warnings 0",
-    "prettier": "prettier --write \"src/**/*.{ts,tsx}\" --list-different",
-    "test": "jest --config jest.config.js --passWithNoTests",
-    "test-watch": "cross-env TZ=UTC jest --watch --config jest.config.js",
+    "build": "rspack --mode production",
+    "analyze": "rspack --mode=production --env.analyze=true",
+    "lint": "cross-env eslint src --ext ts,tsx",
+    "test": "cross-env TZ=UTC jest --config jest.config.js --verbose false --passWithNoTests --color",
+    "test:watch": "cross-env TZ=UTC jest --watch --config jest.config.js --color",
     "coverage": "yarn test --coverage",
     "typescript": "tsc",
-    "prepare": "husky install",
-    "extract-translations": "i18next 'src/**/*.component.tsx' 'src/**/*.extension.tsx' 'src/**/*modal.tsx' 'src/**/*.workspace.tsx' 'src/index.ts' --config ./i18next-parser.config.js",
-    "verify": "turbo lint typescript coverage"
+    "extract-translations": "i18next 'src/**/*.component.tsx' 'src/**/*.resource.tsx' 'src/**/*.extension.tsx' 'src/**/*modal.tsx' 'src/**/*.workspace.tsx' 'src/index.ts' --config ../../tools/i18next-parser.config.js"
   },
   "browserslist": [
     "extends browserslist-config-openmrs"
@@ -40,10 +37,10 @@
     "url": "https://github.com/ohri/openmrs-esm-patient-management/issues"
   },
   "dependencies": {
+    "@carbon/react": "^1.83.0",
     "lodash-es": "^4.17.15"
   },
   "peerDependencies": {
-    "@carbon/react": "1.x",
     "@openmrs/esm-framework": "8.x",
     "react": "^18.1.0",
     "react-i18next": "11.x",

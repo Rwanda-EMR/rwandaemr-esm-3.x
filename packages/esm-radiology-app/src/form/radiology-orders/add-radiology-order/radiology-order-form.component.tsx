@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import classNames from 'classnames';
 import { useOrderBasket } from '@openmrs/esm-patient-common-lib';
 import {
@@ -6,9 +6,8 @@ import {
   useLayoutType,
   useSession,
   useConfig,
-  DefaultWorkspaceProps,
   ExtensionSlot,
-  launchWorkspace,
+  launchWorkspace2,
 } from '@openmrs/esm-framework';
 import { careSettingUuid, prepRadiologyOrderPostData, useConceptById } from '../api';
 import {
@@ -35,27 +34,23 @@ import { type RadiologyConfig } from '../../../config-schema';
 import styles from './radiology-order-form.scss';
 import type { RadiologyOrderBasketItem } from '../../../types';
 import { BLEEDING_SITE } from '../../../utils/functions';
+import { type Workspace2DefinitionProps } from '@openmrs/esm-styleguide';
 
 export interface RadiologyOrderFormProps {
   initialOrder: RadiologyOrderBasketItem;
-  closeWorkspace: DefaultWorkspaceProps['closeWorkspace'];
-  closeWorkspaceWithSavedChanges: DefaultWorkspaceProps['closeWorkspaceWithSavedChanges'];
-  promptBeforeClosing: DefaultWorkspaceProps['promptBeforeClosing'];
+  patient: fhir.Patient;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
 }
 
-// Designs:
-//   https://app.zeplin.io/project/60d5947dd636aebbd63dce4c/screen/640b06c440ee3f7af8747620
-//   https://app.zeplin.io/project/60d5947dd636aebbd63dce4c/screen/640b06d286e0aa7b0316db4a
-export function RadiologyOrderForm({
-  initialOrder,
-  closeWorkspace,
-  closeWorkspaceWithSavedChanges,
-  promptBeforeClosing,
-}: RadiologyOrderFormProps) {
+const RadiologyOrderForm = ({ initialOrder, patient, closeWorkspace }: RadiologyOrderFormProps) => {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
   const session = useSession();
-  const { orders, setOrders } = useOrderBasket<RadiologyOrderBasketItem>('radiology', prepRadiologyOrderPostData);
+  const { orders, setOrders } = useOrderBasket<RadiologyOrderBasketItem>(
+    patient,
+    'radiology',
+    prepRadiologyOrderPostData,
+  );
   const { testTypes, isLoading: isLoadingTestTypes, error: errorLoadingTestTypes } = useRadiologyTypes();
   const [showErrorNotification, setShowErrorNotification] = useState(false);
 
@@ -116,35 +111,21 @@ export function RadiologyOrderForm({
       const orderIndex = existingOrder ? orders.indexOf(existingOrder) : orders.length;
       newOrders[orderIndex] = data;
       setOrders(newOrders);
-      closeWorkspaceWithSavedChanges({
-        onWorkspaceClose: () => launchWorkspace('order-basket'),
-      });
+      closeWorkspace({ discardUnsavedChanges: true });
     },
-    [
-      session.currentProvider.uuid,
-      orders,
-      setOrders,
-      closeWorkspaceWithSavedChanges,
-      defaultValues.testType.conceptUuid,
-    ],
+    [session.currentProvider.uuid, orders, setOrders, defaultValues.testType.conceptUuid, closeWorkspace],
   );
 
   const cancelOrder = useCallback(() => {
     setOrders((orders || []).filter((order) => order.testType.conceptUuid !== defaultValues.testType.conceptUuid));
-    closeWorkspace({
-      onWorkspaceClose: () => launchWorkspace('order-basket'),
-    });
-  }, [closeWorkspace, orders, setOrders, defaultValues]);
+    closeWorkspace({ discardUnsavedChanges: true });
+  }, [closeWorkspace, orders, setOrders, defaultValues.testType.conceptUuid]);
 
   const onError = (errors: FieldErrors<RadiologyOrderBasketItem>) => {
     if (errors) {
       setShowErrorNotification(true);
     }
   };
-
-  useEffect(() => {
-    promptBeforeClosing(() => isDirty);
-  }, [isDirty, promptBeforeClosing]);
 
   const [showScheduleDate, setShowScheduleDate] = useState(false);
 
@@ -182,7 +163,7 @@ export function RadiologyOrderForm({
                       onBlur={onBlur}
                       disabled={isLoadingTestTypes}
                       onChange={({ selectedItem }) => onChange(selectedItem)}
-                      invalid={errors.testType?.message}
+                      // invalid={errors.testType?.message}
                       invalidText={errors.testType?.message}
                     />
                   )}
@@ -208,7 +189,7 @@ export function RadiologyOrderForm({
                         onChange(selectedItem?.value || '');
                         setShowScheduleDate(selectedItem?.label === 'Scheduled');
                       }}
-                      invalid={errors.urgency?.message}
+                      // invalid={errors.urgency?.message}
                       invalidText={errors.urgency?.message}
                     />
                   )}
@@ -229,7 +210,7 @@ export function RadiologyOrderForm({
                           datePickerType="single"
                           value={value}
                           onChange={([newStartDate]) => onChange(newStartDate)}
-                          onBlur={onBlur}
+                          // onBlur={onBlur}
                           ref={ref}
                         >
                           <DatePickerInput
@@ -261,7 +242,7 @@ export function RadiologyOrderForm({
                       items={lateralityItems}
                       onBlur={onBlur}
                       onChange={({ selectedItem }) => onChange(selectedItem?.value || '')}
-                      invalid={errors.laterality?.message}
+                      // invalid={errors.laterality?.message}
                       invalidText={errors.laterality?.message}
                       itemToString={(item) => item?.label}
                     />
@@ -285,7 +266,7 @@ export function RadiologyOrderForm({
                       items={!loadingBodySiteItems ? bodySiteItems : []}
                       onBlur={onBlur}
                       onChange={({ selectedItem }) => onChange(selectedItem?.uuid || '')}
-                      invalid={errors.bodySite?.message}
+                      // invalid={errors.bodySite?.message}
                       invalidText={errors.bodySite?.message}
                       itemToString={(item) => item?.display}
                     />
@@ -304,13 +285,13 @@ export function RadiologyOrderForm({
                     <TextArea
                       enableCounter
                       id="additionalInstructionsInput"
-                      size="lg"
+                      //size="lg"
                       labelText={t('additionalInstructions', 'Additional instructions')}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
                       maxCount={500}
-                      invalid={errors.instructions?.message}
+                      //invalid={errors.instructions?.message}
                       invalidText={errors.instructions?.message}
                     />
                   )}
@@ -328,13 +309,13 @@ export function RadiologyOrderForm({
                     <TextArea
                       enableCounter
                       id="commentsToFulfillerInput"
-                      size="lg"
+                      //size="lg"
                       labelText={t('commentsToFulfiller', 'Comments To Fulfiller')}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
                       maxCount={500}
-                      invalid={errors.commentsToFulfiller?.message}
+                      //invalid={errors.commentsToFulfiller?.message}
                       invalidText={errors.commentsToFulfiller?.message}
                     />
                   )}
@@ -368,7 +349,9 @@ export function RadiologyOrderForm({
       </Form>
     </>
   );
-}
+};
+
+export default RadiologyOrderForm;
 
 function InputWrapper({ children }) {
   const isTablet = useLayoutType() === 'tablet';

@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './orders-date-range-picker.scss';
-import { DateFilterContext } from '../../types';
+import { type DateFilterContext } from '../../types';
 
 export const OrdersDateRangePicker = () => {
   const currentDate = new Date();
@@ -30,8 +30,18 @@ export const OrdersDateRangePicker = () => {
           maxDate={currentDate.toISOString()}
           value={dateRange}
         >
-          <DatePickerInput id="date-picker-input-id-start" placeholder="dd/mm/yyyy" size="md" />
-          <DatePickerInput id="date-picker-input-id-finish" placeholder="dd/mm/yyyy" size="md" />
+          <DatePickerInput
+            labelText={t('startDate', 'Start Date')}
+            id="date-picker-input-id-start"
+            placeholder="dd/mm/yyyy"
+            size="md"
+          />
+          <DatePickerInput
+            labelText={t('endDate', 'End Date')}
+            id="date-picker-input-id-finish"
+            placeholder="dd/mm/yyyy"
+            size="md"
+          />
         </DatePicker>
       </div>
     </>

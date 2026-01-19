@@ -1,7 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './procedure-order-referals.scss';
-import { formatDate, parseDate, ErrorState, showModal, useConfig, launchWorkspace } from '@openmrs/esm-framework';
+import {
+  formatDate,
+  parseDate,
+  ErrorState,
+  showModal,
+  useConfig,
+  launchWorkspace2,
+  Pagination,
+} from '@openmrs/esm-framework';
 
 import {
   DataTable,
@@ -19,7 +27,6 @@ import {
   Layer,
   Tag,
   Tile,
-  Pagination,
   TableExpandHeader,
   TableExpandRow,
   TableExpandedRow,
@@ -129,7 +136,7 @@ const LaboratoryOrderReferalResults: React.FC<LaboratoryOrderReferalResultsProps
 
   const EditReferralAction: React.FC<EditReferralActionProps> = ({ formUuid, encounterUuid }) => {
     const launchForm = () => {
-      launchWorkspace('patient-laboratory-referral-workspace', {
+      launchWorkspace2('patient-laboratory-referral-workspace', {
         workspaceTitle: 'Edit Referral Form',
         mutateForm: () => {
           mutate((key) => true, undefined, {
@@ -375,19 +382,13 @@ const LaboratoryOrderReferalResults: React.FC<LaboratoryOrderReferalResultsProps
                 </div>
               ) : null}
               <Pagination
-                page={currentPage}
-                pageSize={currentPageSize}
-                pageSizes={pageSizes}
+                currentItems={totalItems}
                 totalItems={totalItems}
-                onChange={({ pageSize, page }) => {
-                  if (pageSize !== currentPageSize) {
-                    setPageSize(pageSize);
-                  }
-                  if (page !== currentPage) {
-                    goTo(page);
-                  }
+                onPageNumberChange={({ page }) => {
+                  goTo(page);
                 }}
-                className={styles.paginationOverride}
+                pageNumber={currentPage}
+                pageSize={currentPageSize}
               />
             </TableContainer>
           )}

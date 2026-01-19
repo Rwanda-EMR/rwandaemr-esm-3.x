@@ -1,7 +1,11 @@
 {
+  "add": "Add",
   "additionalInstructions": "Additional instructions",
+  "addMedicalSupplyOrder": "Add Medical Supply Order",
+  "backToOrderBasket": "Back to order basket",
   "discard": "Discard",
   "error": "Error",
+  "medicalSupplyOrders": "Medical supply orders",
   "medicalSupplyType": "Medical supply type",
   "orderActionDiscontinue": "Discontinue",
   "orderActionIncomplete": "Incomplete",

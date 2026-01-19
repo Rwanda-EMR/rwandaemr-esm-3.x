@@ -1,18 +1,41 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "https://turborepo.org/schema.json",
   "tasks": {
     "build": {
-      "outputs": ["dist/**"]
+      "outputs": [
+        "dist/**"
+      ]
     },
-    "lint": {},
-    "extract-translations": {
-      "outputs": ["./translations/*"]
-    },
-    "test": {},
     "coverage": {
-      "outputs": ["coverage/**"]
+      "outputs": [
+        "coverage/**"
+      ],
+      "dependsOn": [
+        "test"
+      ]
     },
-    "typescript": {},
-    "verify": {}
+    "extract-translations": {},
+    "lint": {
+      "dependsOn": [
+        "^lint"
+      ]
+    },
+    "typescript": {
+      "dependsOn": [
+        "^typescript"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^test"
+      ]
+    },
+    "test:watch": {
+      "dependsOn": [
+        "^test:watch"
+      ],
+      "cache": false,
+      "persistent": true
+    }
   }
 }

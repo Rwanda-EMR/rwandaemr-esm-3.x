@@ -10,5 +10,9 @@
   "selectOrTypeInsuranceCategory": "Select or type insurance category",
   "company": "Company",
   "mainDiagnosis": "Main Diagnosis",
-  "action": "Action"
+  "action": "Action",
+  "nextPage": "Next page",
+  "previousPage": "Previous page",
+  "itemsPerPage": "Items per page",
+  "pageNumber": "Page number"
 }

@@ -151,11 +151,11 @@ const RelationshipView: React.FC<RelationshipViewProps> = ({
     <InlineNotification
       kind="info"
       title={t('relationshipRemovedText', 'Relationship removed')}
-      actions={
-        <NotificationActionButton onClick={restoreRelationship}>
-          {t('restoreRelationshipActionButton', 'Undo')}
-        </NotificationActionButton>
-      }
+      // actions={
+      //   <NotificationActionButton onClick={restoreRelationship}>
+      //     {t('restoreRelationshipActionButton', 'Undo')}
+      //   </NotificationActionButton>
+      // }
     />
   );
 };
@@ -192,7 +192,7 @@ export const RelationshipsSection = () => {
   if (!relationshipTypes) {
     return (
       <section aria-label="Loading relationships section">
-        <SkeletonText role="progressbar" />
+        <SkeletonText />
       </section>
     );
   }

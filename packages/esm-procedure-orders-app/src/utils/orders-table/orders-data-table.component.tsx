@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
   DataTable,
-  Pagination,
   Table,
   TableBody,
   TableCell,
@@ -14,12 +13,12 @@ import {
   TableToolbarContent,
   Layer,
   TableToolbarSearch,
-  Dropdown,
   DatePicker,
   DatePickerInput,
 } from '@carbon/react';
 import styles from './orders-data-table.scss';
 import { useTranslation } from 'react-i18next';
+import { Pagination } from '@openmrs/esm-framework';
 
 interface OrdersDataTableProps {
   tabTitle: string;
@@ -50,6 +49,8 @@ const OrdersDataTable: React.FC<OrdersDataTableProps> = ({
   const [activatedOnOrAfterDate, setActivatedOnOrAfterDate] = useState('');
 
   return (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // @ts-expect-error -- rows and headers come from various APIs and do not yet match Carbon generics
     <DataTable rows={rows} headers={columns} useZebraStyles>
       {({ rows, headers, getHeaderProps, getTableProps, getRowProps }) => (
         <TableContainer className={styles.tableContainer}>
@@ -65,7 +66,6 @@ const OrdersDataTable: React.FC<OrdersDataTableProps> = ({
                       setActivatedOnOrAfterDate(event?.target?.value);
                     }}
                     type="date"
-                    value={activatedOnOrAfterDate}
                   />
                 </DatePicker>
               </Layer>
@@ -78,7 +78,9 @@ const OrdersDataTable: React.FC<OrdersDataTableProps> = ({
             <TableHead>
               <TableRow>
                 {headers.map((header) => (
-                  <TableHeader {...getHeaderProps({ header })}>{header.header?.content ?? header.header}</TableHeader>
+                  <TableHeader {...getHeaderProps({ header })}>
+                    {header.header?.['content'] ?? header.header}
+                  </TableHeader>
                 ))}
               </TableRow>
             </TableHead>
@@ -104,21 +106,13 @@ const OrdersDataTable: React.FC<OrdersDataTableProps> = ({
             </div>
           ) : null}
           <Pagination
-            forwardText="Next page"
-            backwardText="Previous page"
-            page={currentPage}
-            pageSize={currentPageSize}
-            pageSizes={pageSizes}
+            currentItems={totalItems}
             totalItems={totalItems}
-            className={styles.pagination}
-            onChange={({ pageSize, page }) => {
-              if (pageSize !== currentPageSize) {
-                setPageSize(pageSize);
-              }
-              if (page !== currentPage) {
-                goTo(page);
-              }
+            onPageNumberChange={({ page }) => {
+              goTo(page);
             }}
+            pageNumber={currentPage}
+            pageSize={50}
           />
         </TableContainer>
       )}

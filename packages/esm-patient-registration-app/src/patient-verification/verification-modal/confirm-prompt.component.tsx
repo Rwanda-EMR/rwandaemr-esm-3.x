@@ -15,8 +15,8 @@ const PatientInfo: React.FC<{ label: string; value: string }> = ({ label, value 
 };
 
 interface ConfirmPromptProps {
-  onConfirm: void;
-  close: void;
+  onConfirm: () => void;
+  close: () => void;
   patient: any;
 }
 

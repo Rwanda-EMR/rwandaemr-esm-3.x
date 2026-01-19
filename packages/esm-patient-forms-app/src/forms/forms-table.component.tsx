@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DataTable,
+  InlineLoading,
   Link,
   Table,
   TableBody,
@@ -13,13 +14,9 @@ import {
   TableToolbar,
   TableToolbarContent,
   TableToolbarSearch,
-  InlineLoading,
-  Tile,
 } from '@carbon/react';
 import { type Form } from '../types';
 import styles from './forms-table.scss';
-import { ResponsiveWrapper } from '@openmrs/esm-framework';
-import { EmptyDataIllustration } from '@openmrs/esm-patient-common-lib';
 
 interface FormsTableProps {
   tableHeaders: Array<{
@@ -35,10 +32,8 @@ interface FormsTableProps {
     form: Form;
   }>;
   isTablet: boolean;
-  handleSearch?: (search: string) => void;
+  handleSearch: (search: string) => void;
   handleFormOpen: (form: Form, encounterUuid: string) => void;
-  customSearchComponent?: React.ReactNode;
-  totalLoaded?: number;
   isSearching?: boolean;
 }
 
@@ -48,7 +43,6 @@ const FormsTable = ({
   isTablet,
   handleSearch,
   handleFormOpen,
-  customSearchComponent,
   isSearching,
 }: FormsTableProps) => {
   const { t } = useTranslation();
@@ -56,31 +50,26 @@ const FormsTable = ({
     <DataTable rows={tableRows} headers={tableHeaders} size={isTablet ? 'lg' : 'sm'} useZebraStyles>
       {({ rows, headers, getTableProps, getHeaderProps, getRowProps }) => (
         <>
-          {customSearchComponent && <div className={styles.customSearchWrapper}>{customSearchComponent}</div>}
           <TableContainer className={styles.tableContainer}>
-            {!customSearchComponent && (
-              <div className={styles.toolbarWrapper}>
-                <TableToolbar className={styles.tableToolbar}>
-                  <TableToolbarContent>
-                    <div className={styles.searchContainer}>
-                      <TableToolbarSearch
-                        className={styles.search}
-                        expanded
-                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleSearch?.(event.target.value)}
-                        placeholder={t('searchThisList', 'Search this list')}
-                        size="sm"
-                      />
-                      {isSearching && (
-                        <div className={styles.searchingIndicator}>
-                          <InlineLoading description={t('searching', 'Searching...')} />
-                        </div>
-                      )}
+            <div className={styles.toolbarWrapper}>
+              <TableToolbar className={styles.tableToolbar}>
+                <TableToolbarContent>
+                  <TableToolbarSearch
+                    className={styles.search}
+                    expanded
+                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleSearch(event.target.value)}
+                    placeholder={t('searchThisList', 'Search this list')}
+                    size="sm"
+                  />
+                  {isSearching && (
+                    <div className={styles.searchingIndicator}>
+                      <InlineLoading description={t('searching', 'Searching...')} />
                     </div>
-                  </TableToolbarContent>
-                </TableToolbar>
-              </div>
-            )}
-            {rows.length > 0 ? (
+                  )}
+                </TableToolbarContent>
+              </TableToolbar>
+            </div>
+            {rows.length > 0 && (
               <Table aria-label="forms" {...getTableProps()} className={styles.table}>
                 <TableHead>
                   <TableRow>
@@ -96,7 +85,7 @@ const FormsTable = ({
                         <Link
                           style={{ cursor: 'pointer' }}
                           onClick={() => {
-                            handleFormOpen(tableRows[i].form, '');
+                            handleFormOpen(tableRows[i].form, null);
                           }}
                           role="presentation"
                           className={styles.formName}
@@ -105,19 +94,12 @@ const FormsTable = ({
                         </Link>
                       </TableCell>
                       <TableCell className={styles.editCell}>
-                        <label>{row.cells[1].value ?? t('never', 'Never')}</label>
+                        <span>{row.cells[1].value ?? t('never', 'Never')}</span>
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
-            ) : (
-              <ResponsiveWrapper>
-                <Tile className={styles.emptyState}>
-                  <EmptyDataIllustration />
-                  <p className={styles.emptyStateContent}>{t('noFormsToDisplay', 'There are no forms to display.')}</p>
-                </Tile>
-              </ResponsiveWrapper>
             )}
           </TableContainer>
         </>

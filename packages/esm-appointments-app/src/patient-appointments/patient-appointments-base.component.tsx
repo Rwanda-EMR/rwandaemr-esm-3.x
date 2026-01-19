@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { Button, ContentSwitcher, DataTableSkeleton, Layer, Switch, Tile } from '@carbon/react';
 import { Add } from '@carbon/react/icons';
-import { launchWorkspace, useLayoutType } from '@openmrs/esm-framework';
+import { launchWorkspace2, useLayoutType } from '@openmrs/esm-framework';
 import { CardHeader, EmptyDataIllustration, ErrorState } from '@openmrs/esm-patient-common-lib';
 import { usePatientAppointments } from './patient-appointments.resource';
 import { PatientAppointmentContextTypes, usePatientAppointmentContext } from '../hooks/patient-appointment-context';
@@ -36,9 +36,9 @@ const PatientAppointmentsBase: React.FC<PatientAppointmentsBaseProps> = ({ patie
     if (
       (patientAppointmentContext as PatientAppointmentContextTypes) === PatientAppointmentContextTypes.PATIENT_CHART
     ) {
-      launchWorkspace('appointments-form-workspace');
+      launchWorkspace2('appointments-form-workspace');
     } else {
-      launchWorkspace('appointments-form-workspace', {
+      launchWorkspace2('appointments-form-workspace', {
         context: 'creating',
         patientUuid,
         workspaceTitle: t('createNewAppointment', 'Create new appointment'),
@@ -59,6 +59,7 @@ const PatientAppointmentsBase: React.FC<PatientAppointmentsBaseProps> = ({ patie
       <CardHeader title={headerTitle}>
         <div className={styles.contentSwitcherWrapper}>
           <ContentSwitcher
+            selectedIndex={1}
             size={isTablet ? 'md' : 'sm'}
             onChange={({ index }) => {
               setContentSwitcherValue(index);

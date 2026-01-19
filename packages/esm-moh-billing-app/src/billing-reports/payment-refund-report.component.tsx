@@ -8,7 +8,6 @@ import {
   TableRow,
   TableCell,
   Button,
-  Pagination,
   DataTable,
   TableContainer,
   Modal,
@@ -23,7 +22,7 @@ import { exportToExcel, formatValue, formatToYMD, exportSingleRecordToPDF } from
 import styles from './billing-reports.scss';
 import { useTranslation } from 'react-i18next';
 import { fetchRefundPaymentReport, fetchAllRefundPaymentReport } from './api/billing-reports';
-import { showSnackbar } from '@openmrs/esm-framework';
+import { showSnackbar, Pagination, usePagination } from '@openmrs/esm-framework';
 
 export interface ReportRecord {
   column: string;
@@ -71,6 +70,7 @@ const PaymentRefundReport: React.FC = () => {
     const value = found?.value;
     return formatValue(value);
   };
+  const { results: paginatedPaymentFund, currentPage, goTo } = usePagination(results, pageSize);
 
   const handleExportClick = async () => {
     if (!currentFilters) {
@@ -364,18 +364,13 @@ const PaymentRefundReport: React.FC = () => {
           </DataTable>
 
           <Pagination
-            backwardText={t('previousPage', 'Previous page')}
-            forwardText={t('nextPage', 'Next page')}
-            itemsPerPageText={t('itemsPerPage', 'Items per page') + ':'}
-            page={page}
-            pageNumberText={t('pageNumber', 'Page number')}
-            pageSize={pageSize}
-            pageSizes={getPageSizes()}
-            onChange={({ page, pageSize }) => {
-              goToPage(page);
-              setPageSize(pageSize);
+            currentItems={paginatedPaymentFund.length}
+            totalItems={results.length}
+            onPageNumberChange={({ page }) => {
+              goTo(page);
             }}
-            totalItems={rows.length}
+            pageNumber={currentPage}
+            pageSize={pageSize}
           />
         </div>
       )}
